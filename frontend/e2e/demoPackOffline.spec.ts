@@ -85,6 +85,8 @@ test.afterAll(async () => {
 });
 
 test('Build it on a pack row renders the body offline, as a saved asset', async ({ page }) => {
+  // A SwiftShader build on a CI runner outlasts the 30 s default (30 s search + 60 s build).
+  test.setTimeout(150_000);
   const statuses: string[] = [];
   let albedoUrl = '';
   await page.route(
