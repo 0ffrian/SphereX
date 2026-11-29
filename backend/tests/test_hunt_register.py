@@ -9,9 +9,12 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import TypeAdapter
 
+from app.api import hunts as hunts_api
 from app.contract.hunt_register_schema import HuntId, HuntRegister
 from app.core.card.validate import ContractViolation, check, errors
 from app.core.hunts.register import SCHEMA, register
+from app.main import create_app
+from app.settings import Settings
 
 
 def test_reply_validates_and_holds_every_hunt(client: TestClient) -> None:
@@ -90,6 +93,20 @@ def test_a_disabled_hunt_without_a_reason_is_rejected() -> None:
     assert errors(body, SCHEMA)
     with pytest.raises(ContractViolation):
         check(body, SCHEMA)
+
+
+def test_an_invalid_register_is_not_served(
+    offline_settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Q-40: a reply that fails its schema is a server error, never sent.
+    body = register()
+    body[0]["availability"] = {"state": "disabled"}
+    monkeypatch.setattr(hunts_api, "register", lambda: body)
+    app = create_app(offline_settings)
+    with TestClient(app, raise_server_exceptions=False) as client:
+        reply = client.get("/v1/hunts")
+    assert reply.status_code == 500
+    assert "variables" not in reply.text
 
 
 def test_callers_cannot_change_the_register() -> None:

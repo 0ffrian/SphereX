@@ -102,4 +102,17 @@ Each entry except Q-529 is the A22.15 row **verbatim**, so where wording is late
 
 | ID | Decision | Owner | Status |
 |---|---|---|---|
-| Q-529 | **Hunt register values the spec does not state** (issue #221, [A22.7.1](../architecture/discovery-hunts.md#a2271-endpoints)). A hunt whose code is not merged is `disabled` with `hunt:<id>:not_built` (new code in A22.7.4), version `0.0.0` and level `off` ([A22.10.1](../architecture/discovery-hunts.md#a2210-calibration-and-proof): every other level requires merged code), as is H10 while it waits for its release. H4 is level `characterisation`. **Spec conflict:** the [A22.7.1](../architecture/discovery-hunts.md#a2271-endpoints) reply shape left `off` out of `level`, while the `Hunt` protocol of [A22.4.1](../architecture/discovery-hunts.md#a2241-the-hunt-interface-proposed) and A22.10.1 have it; the schema follows those two and A22.7.1 now lists it. H2's `kind` is `search`. `weight` is `light` for H2 and H9 (their catalogue stages) and for H7 and H10. H4 is version `1.0.0`. A route is listed only where A22.9 marks it verified and gives its URL (VSX only). The `asteroids` title and summary say only what runs today, Discovery as in A17; the predict-first stage, spectra and precovery (HN-5, HN-11) are not built, so the title is shorter than the A22.2 name until they are. `weight` holds one value per hunt, but H2 and H9 also have heavy pixel stages ([A22.4.2](../architecture/discovery-hunts.md#a2242-jobs-and-scheduling-decided-r-9-extends-q-470-6-and-7)), so HN-1 lane scheduling must not rely on this field alone. Kevin and Moon to confirm the wording before the picker (#225) shows it. | Kevin, Moon | Open (built) |
+| Q-529 | **Hunt register values the spec does not state** (issue #221, [A22.7.1](../architecture/discovery-hunts.md#a2271-endpoints)): the ten points below. Kevin and Moon to confirm the wording before the picker (#225) shows it. | Kevin, Moon | Open (built) |
+
+### Q-529 points
+
+1. **Unbuilt hunts' code.** A hunt whose code is not merged is `disabled` with `hunt:<id>:not_built` (new code in A22.7.4) and version `0.0.0`.
+2. **Unbuilt hunts' level.** They are level `off` ([A22.10.1](../architecture/discovery-hunts.md#a2210-calibration-and-proof): every other level requires merged code), as is H10 while it waits for its release. **Spec conflict:** the [A22.7.1](../architecture/discovery-hunts.md#a2271-endpoints) reply shape left `off` out of `level`, while the `Hunt` protocol of [A22.4.1](../architecture/discovery-hunts.md#a2241-the-hunt-interface-proposed) and A22.10.1 have it; the schema follows those two and A22.7.1 now lists it.
+3. **H4's level** is `characterisation`.
+4. **H4's version** is `1.0.0`.
+5. **`asteroids` title and summary** say only what runs today, Discovery as in A17. The predict-first stage, spectra and precovery (HN-5, HN-11) are not built, so the title is shorter than the A22.2 name until they are.
+6. **`weight` of H2 and H9** is `light` (their catalogue stages). `weight` holds one value per hunt, but both also have heavy pixel stages ([A22.4.2](../architecture/discovery-hunts.md#a2242-jobs-and-scheduling-decided-r-9-extends-q-470-6-and-7)), so HN-1 lane scheduling must not rely on this field alone.
+7. **Other values.** `weight` is `light` for H7 and H10, and H2's `kind` is `search`.
+8. **Routes.** A route is listed only where A22.9 marks it verified and gives its URL (VSX only).
+9. **Summaries** come from the mock-up, except `variables` (reworded to "checked against", A22.3.6), `asteroids` (point 5) and `active_asteroids` (newly written).
+10. **Releases** are short names taken from the A22.2 "Main data" column.
