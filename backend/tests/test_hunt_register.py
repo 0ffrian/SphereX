@@ -39,16 +39,16 @@ def test_only_asteroids_is_available_and_the_rest_say_why() -> None:
 
 # id: kind, level, weight, version (A22.2, A22.4.2, Q-529).
 EXPECTED = {
-    "variables": ("search", "experimental", "light", "0.0.0"),
-    "cold_worlds": ("search", "experimental", "light", "0.0.0"),
+    "variables": ("search", "off", "light", "0.0.0"),
+    "cold_worlds": ("search", "off", "light", "0.0.0"),
     "asteroids": ("characterisation", "characterisation", "heavy", "1.0.0"),
-    "runaways": ("search", "experimental", "light", "0.0.0"),
-    "ir_excess": ("characterisation", "characterisation", "light", "0.0.0"),
-    "dimmers": ("search", "experimental", "light", "0.0.0"),
-    "active_asteroids": ("search", "experimental", "heavy", "0.0.0"),
-    "slow_movers": ("search", "experimental", "heavy", "0.0.0"),
-    "transients": ("context", "context", "light", "0.0.0"),
-    "dark_companions": ("context", "context", "light", "0.0.0"),
+    "runaways": ("search", "off", "light", "0.0.0"),
+    "ir_excess": ("characterisation", "off", "light", "0.0.0"),
+    "dimmers": ("search", "off", "light", "0.0.0"),
+    "active_asteroids": ("search", "off", "heavy", "0.0.0"),
+    "slow_movers": ("search", "off", "heavy", "0.0.0"),
+    "transients": ("context", "off", "light", "0.0.0"),
+    "dark_companions": ("context", "off", "light", "0.0.0"),
 }
 
 
@@ -60,6 +60,12 @@ def test_values_are_the_ones_of_the_spec_and_q529() -> None:
         if hunt["id"] not in ("asteroids", "dark_companions"):
             assert hunt["availability"]["reason"] == f"hunt:{hunt['id']}:not_built"
         assert [r["id"] for r in hunt["routes"]] == (["vsx"] if hunt["id"] == "variables" else [])
+
+
+def test_a_disabled_hunt_is_off() -> None:
+    # A22.10.1: every other level requires merged code.
+    for hunt in register():
+        assert (hunt["level"] == "off") == (hunt["availability"]["state"] == "disabled")
 
 
 def test_an_available_hunt_with_a_reason_is_rejected() -> None:

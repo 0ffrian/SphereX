@@ -131,7 +131,7 @@
         },
         "level": {
           "type": "string",
-          "enum": ["validated", "characterisation", "experimental", "context"]
+          "enum": ["off", "validated", "characterisation", "experimental", "context"]
         },
         "weight": {
           "type": "string",

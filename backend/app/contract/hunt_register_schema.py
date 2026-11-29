@@ -61,7 +61,7 @@ class HuntEntry(BaseModel):
     title: str = Field(..., min_length=1)
     summary: str = Field(..., min_length=1)
     kind: Literal["search", "characterisation", "context"]
-    level: Literal["validated", "characterisation", "experimental", "context"]
+    level: Literal["off", "validated", "characterisation", "experimental", "context"]
     weight: Literal["light", "heavy"]
     version: str = Field(..., pattern="^[0-9]+\\.[0-9]+\\.[0-9]+$")
     releases: list[Release]

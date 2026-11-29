@@ -1741,7 +1741,7 @@ export interface HuntEntry {
   title: string;
   summary: string;
   kind: 'search' | 'characterisation' | 'context';
-  level: 'validated' | 'characterisation' | 'experimental' | 'context';
+  level: 'off' | 'validated' | 'characterisation' | 'experimental' | 'context';
   weight: 'light' | 'heavy';
   version: string;
   releases: string[];
