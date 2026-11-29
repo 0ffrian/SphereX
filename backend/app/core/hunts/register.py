@@ -78,8 +78,8 @@ _REGISTER: tuple[dict[str, Any], ...] = (
     ),
     _hunt(
         "asteroids",
-        "Known rocks: spectra and precovery",
-        "Measures known asteroids on their predicted paths: 0.75 to 5 µm spectra.",
+        "Known rocks",
+        "Searches the patch for moving objects and matches them to known asteroids.",
         kind="characterisation",
         level="characterisation",
         weight="heavy",
