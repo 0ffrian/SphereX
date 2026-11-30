@@ -8,7 +8,12 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
-import { GOLDEN_MAX_COLOUR_DELTA, GOLDEN_MIN_CHANNEL_SSIM, GOLDEN_MIN_SSIM } from './golden';
+import {
+  BACKGROUND_TOLERANCE,
+  GOLDEN_MAX_COLOUR_DELTA,
+  GOLDEN_MIN_CHANNEL_SSIM,
+  GOLDEN_MIN_SSIM,
+} from './golden';
 import { scoreFrames, type Rgb } from './ssim';
 
 const CASES = [
@@ -71,10 +76,21 @@ for (const c of CASES) {
       return;
     }
     expect(existsSync(path), `missing golden ${path}: run with SX_UPDATE_GOLDENS=1`).toBe(true);
-    const sc = scoreFrames(await decode(page, readFileSync(path)), got);
+    const want = await decode(page, readFileSync(path));
+    const sc = scoreFrames(want, got);
     const line = `luma ${sc.luma.toFixed(5)} channelMin ${sc.channelMin.toFixed(5)} colourDelta ${sc.colourDelta.toFixed(4)}`;
+    // On every run, so the margin to the limits shows in the CI log.
+    console.log(`engine golden ${c.name}: ${line}`);
     expect(sc.luma, line).toBeGreaterThanOrEqual(GOLDEN_MIN_SSIM);
     expect(sc.channelMin, line).toBeGreaterThanOrEqual(GOLDEN_MIN_CHANNEL_SSIM);
     expect(sc.colourDelta, line).toBeLessThanOrEqual(GOLDEN_MAX_COLOUR_DELTA);
+    // SSIM and the colour term both ignore dark flat regions, so the background needs its own check
+    // (Q-69): the four corners against the golden's.
+    for (const at of [0, SIZE - 1, SIZE * (SIZE - 1), SIZE * SIZE - 1])
+      for (let k = 0; k < 3; k++)
+        expect(
+          Math.abs(got.rgba[at * 4 + k]! - want.rgba[at * 4 + k]!),
+          `background at pixel ${at}`,
+        ).toBeLessThanOrEqual(BACKGROUND_TOLERANCE);
   });
 }

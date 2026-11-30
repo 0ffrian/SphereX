@@ -34,7 +34,7 @@ flowchart TB
       FBuild["src/app/build (BuildPane, SelectedCard, MouldStrip, MouldAnimation, mouldBody, ExploreIcon, exploreMotion, HearPanel + hearAudio (opened from Details since Q-450), useMould, selectedBody, focus; Q-415, Q-416, Q-419, Q-450) : issue #60, R5.8, Moon"]
       FTrack["src/app/track (Track pane, A20.13, to build) : Atish, proposed"]
       FArea["src/app/sky/area (Area search tool and layer, A18, to build) : Moon"]
-      FDev["fixtures/ (dev-only synthetic fixture server), scripts/ (check-dist), src/test (test helpers), src/fixtures.test.ts, e2e/ (Playwright) : dev and test only"]
+      FDev["fixtures/ (dev-only synthetic fixture server), scripts/ (check-dist, check-engine-speed for CI, engine-bench), src/test (test helpers), src/fixtures.test.ts, e2e/ (Playwright) : dev and test only"]
       FPhysics["src/physics : A7 physics layer, derivePhysics, slider registry (D-26, D-27) : Moon"]
       FContract["src/contract : generated from shared/schemas (D-18), assertTagged next to it : follows the schemas owner"]
       FEngine["src/engine (D-37, raw WebGL2) : worlds/ (WorldEngine, cardToWorld, core.js, gas.js, shaders.js, presets.js, terrain.js, helpers.js), stars/ (StarEngine, cardToStar, protoStar1-4), rocks/ (RockView, cardToRock, source.ts), parity/ (dev only) : Moon"]

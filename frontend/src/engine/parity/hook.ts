@@ -8,7 +8,8 @@ import { WorldEngine, WORLD_PRESETS } from '../worlds/WorldEngine';
 
 interface ParityCase {
   kind: string;
-  id: string;
+  /** Preset id, or the preset a searched card must map to; absent for a card that maps to none. */
+  id?: string;
   search?: string | null;
   fly?: number;
 }
@@ -32,12 +33,12 @@ async function load(c: ParityCase): Promise<void> {
     ).json()) as ObjectCard;
     const out = cardToWorld(card);
     if (!out.ok) throw new Error('cardToWorld refused ' + r.id + ': ' + out.missing.join(', '));
-    if (out.artifact !== c.id)
+    if (c.id !== undefined && out.artifact !== c.id)
       throw new Error('card ' + r.id + ' mapped to ' + String(out.artifact) + ', expected ' + c.id);
     preset = out.preset;
   } else {
     preset = WORLD_PRESETS.find((p) => p.id === c.id);
-    if (!preset) throw new Error('no preset ' + c.id);
+    if (!preset) throw new Error('no preset ' + String(c.id));
   }
   engine?.dispose();
   canvas?.remove();
