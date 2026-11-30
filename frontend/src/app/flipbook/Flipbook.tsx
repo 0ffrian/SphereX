@@ -87,6 +87,8 @@ export function Flipbook({ onClose, onBuild }: { onClose(): void; onBuild?: () =
             detail={sky.error.detail}
             onRetry={() => void retry()}
           />
+          {/* Resolved, so only the frames request failed: the body can still be built (#184). */}
+          {sky.resolved && onBuild && <BuildItButton onBuild={onBuild} />}
         </div>
       </>
     );

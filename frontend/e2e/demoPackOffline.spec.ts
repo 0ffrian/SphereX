@@ -3,8 +3,8 @@
 // routes (resolve, card, render-params) and /data/demo-textures are passed through to a backend
 // this spec starts: its cache is a copy of backend/tests/fixtures/cache with the SPHEREx frame
 // entries removed, so the only way "WISE 0855-0714" can build is its committed pack asset.
-// Expect X-SX-Asset-Status: saved and the baked maps fetched from /data/demo-textures. (UNVERIFIED
-// after the D-38 redesign: it needs the Python backend, which was not run here.)
+// Expect X-SX-Asset-Status: saved and the baked maps fetched from /data/demo-textures. The frames
+// request answers 503 there, so "Build it" comes from the Flipbook's error state (#184).
 // Needs `uv` and the backend's environment (`uv sync` in backend/). Run it with --workers=1.
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { cpSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
@@ -50,6 +50,8 @@ test.beforeAll(async () => {
     {
       env: { ...process.env, SX_OFFLINE: '1', SX_CACHE_DIR: cache, SX_BAKE_TEXTURES: '0' },
       stdio: 'ignore',
+      // Its own process group outside Windows, so the whole tree can be killed (killTree).
+      detached: process.platform !== 'win32',
     },
   );
   const deadline = Date.now() + 60_000;
@@ -65,16 +67,26 @@ test.beforeAll(async () => {
   }
 });
 
-test.afterAll(() => {
-  server?.kill();
+/** `uv run` starts uvicorn as a child: killing `uv` alone leaves a stale server on the port. */
+async function killTree(child: ChildProcess) {
+  if (child.pid === undefined || child.exitCode !== null || child.signalCode !== null) return;
+  const exited = new Promise((resolve) => child.once('exit', resolve));
+  if (process.platform === 'win32') {
+    execFileSync('taskkill', ['/pid', String(child.pid), '/t', '/f'], { stdio: 'ignore' });
+  } else {
+    process.kill(-child.pid, 'SIGKILL');
+  }
+  await exited;
+}
+
+test.afterAll(async () => {
+  if (server) await killTree(server);
   if (cacheRoot) rmSync(cacheRoot, { recursive: true, force: true });
 });
 
-// Expected to fail until #184: offline, a 503 on the frame list leaves the Flipbook with no Build it,
-// and CI's e2e job has no uv for the backend this spec starts. Re-enable with the #184 fix.
-test.fixme('Build it on a pack row renders the body offline, as a saved asset', async ({
-  page,
-}) => {
+test('Build it on a pack row renders the body offline, as a saved asset', async ({ page }) => {
+  // A SwiftShader build on a CI runner outlasts the 30 s default (30 s search + 60 s build).
+  test.setTimeout(150_000);
   const statuses: string[] = [];
   let albedoUrl = '';
   await page.route(
