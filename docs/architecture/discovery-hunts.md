@@ -404,7 +404,7 @@ All of this section is **Proposed** (R-11 decides the Measured-only rule in it).
 }
 ```
 
-- **Hunt states:** `queued`, `running`, `paused`, `done`, `failed`, `stopped`, `not_covered`. The level (`validated`, `characterisation`, `experimental`, `context`) is the hunt version's and is copied into the record so a later reader knows what the run could return.
+- **Hunt states:** `queued`, `running`, `paused`, `done`, `failed`, `stopped`, `not_covered`. The level (`validated`, `characterisation`, `experimental`, `context`; the register's `off` marks a hunt that does not run) is the hunt version's and is copied into the record so a later reader knows what the run could return.
 - **`totals`** are read from the stored rows after the merge, never computed in the API (as Q-471 (5)); null until the hunt is done.
 - **Events** (`{t, type, hunt, ...}`): `hunt_started`, `hunt_unit_done` (`{hunt, unit, n_rows}`), `hunt_done`, `hunt_failed`, `hunt_not_covered`, and **`rows_ready`** (`{hunt, rows: [{row_id, status, ra, dec}]}`), written **once, after the hunt's merge** (Atish, item 5): row ids are assigned only after duplicates from overlapping units are joined, so an id never changes and replay never shows a row that was later merged away. The existing `square_*` and `found` events are unchanged and belong to H4.
 - **Restart rule:** as Q-471 (6).

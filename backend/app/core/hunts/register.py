@@ -144,7 +144,7 @@ _REGISTER: tuple[dict[str, Any], ...] = (
     _hunt(
         "dark_companions",
         "Gaia DR4 dark companions",
-        "Cross-match with Gaia's own black-hole table.",
+        "Cross-match with DPAC's dark-companion table.",
         kind="context",
         level="off",
         weight="light",
