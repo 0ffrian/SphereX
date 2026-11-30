@@ -32,6 +32,8 @@ The sub-pages are R11.1 [reference frames](reference/README.md), R11.2 the [visu
 **Automated gates (Playwright, `frontend/e2e/`)**
 
 - `golden.spec.ts`: every fixture with a 3D view at each honesty state, compared with `e2e/__goldens__/` by SSIM (R11.1; thresholds Q-69).
+- `engineGolden.spec.ts` (#185): three frames drawn by the D-37 world engine itself (two fixture cards through `cardToWorld`, one gas-giant preset) through the dev-only parity hook, on a virtual clock, compared the same way. It does not cover the app's stage component, the fly view, or the star and rock engines.
+- `frontend/scripts/check-engine-speed.js` (#185; the `engine speed against the base` CI job, not Playwright's runner): on each PR and merge-queue run, the world engine of the PR and of its base are timed in turn on one runner (SwiftShader; an Earth-like and a gas-giant preset). It fails when the median forming or frame time is more than 1.5 times the base's in two measurements in a row. It does not measure a real GPU or the star and rock engines, and a slowdown spread over several PRs, each under the limit, passes. The build tests' time limits are unchanged, because runner speed varies too much to tighten them.
 - `determinism.spec.ts`: the settled frame depends only on what is shown (Q-66).
 - `build.spec.ts`: the final frame of a build equals the normal render of the same card and seed, by SSIM (R5.8, Q-113).
 - `shaderKinds.spec.ts`, `shaderLibrary.spec.ts`: the shader kinds draw and stay deterministic.

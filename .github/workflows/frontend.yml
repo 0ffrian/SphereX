@@ -67,3 +67,28 @@ jobs:
           name: playwright-report-${{ matrix.shard }}
           path: frontend/playwright-report
           retention-days: 7
+
+  engine-speed:
+    # Issue #185: the world engine in the PR against the one in its base, both timed on this runner.
+    # A time limit cannot do this: runners differ in speed by up to 2x.
+    name: engine speed against the base
+    if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: check out and install the base
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE"
+          git worktree add --detach "$RUNNER_TEMP/base" "$BASE"
+          cd "$RUNNER_TEMP/base/frontend" && npm ci
+      - run: node scripts/check-engine-speed.js --base "$RUNNER_TEMP/base/frontend"

@@ -64,3 +64,29 @@ The skip is opt-in since issue #93 (Q-387): on main bloom runs on every frame, a
 | Star (no HDR)        | to measure    | to measure  |
 | Rocky world (no HDR) | to measure    | to measure  |
 | Gas giant (skips bloom under the gate) | to measure | to measure |
+
+### World engine on the reference laptop (#185)
+
+Measured 30 Nov 2026 at commit `098c47bb` with `frontend/scripts/engine-bench/forming.js`. This is not the A15: it does not fill the A15 column above.
+
+**Machine:** Intel Core Ultra 7 155H, Intel Arc Graphics (Meteor Lake), 14 GiB usable RAM, Zorin OS 18.1 (kernel 7.0.0-44), 2880×1800 panel at 120 Hz, power profile balanced, plugged in. Playwright's Chromium 156, ANGLE `gl` (`ANGLE (Intel, Mesa Intel(R) Arc(tm) Graphics (MTL), OpenGL ES 3.2)`).
+
+**Setup:** the fixtures **dev** server (not the production build of step 1), a 1440×800 viewport at device pixel ratio 1, one world (Aqua Prime). Three runs per row; times run from the click on "Build it".
+
+| Time (s) | First open (new profile, Mesa shader cache off) | Later opens (shared profile) |
+|---|---|---|
+| Shaders ready | 2.5–2.7 | 1.8 |
+| World formed | 7.5–7.9 | 6.6–6.8 |
+| Build done | 11.5–11.9 | 10.6–10.8 |
+
+| View (15 s samples) | Engine frames/s (host cap 60) | GPU ms per tick, p50 |
+|---|---|---|
+| Globe | 60, one sample 56.6 | globe 3.3 |
+| Globe and close-up (Explore) | 60 | globe 2.3–2.6, close-up 6.4–7.3 |
+
+The close-up formed 3.5–4.0 s after the click on Explore.
+
+**Matte-glass `backdrop-filter` (Q-418), 8 blurred surfaces on screen:** each later open sampled blur on, off, then on again. No consistent cost: every sample held 60 frames/s except one blur-on sample at 56.6, and the next blur-on sample of that run was 60. The GPU time per tick covers the engine only, not the page's compositing.
+
+An earlier session the same day gave formed times of 6.9–7.8 s. Its page frame rate was 120 Hz and the later session's 60 Hz (cause not known). Not measured: the production build, a full-screen or higher pixel ratio, gas worlds, the star and rock engines.
+

@@ -98,6 +98,10 @@ Built (issue #74). Wording: `frontend/src/app/messages.ts`. Nothing is stored: `
 | `path:window` | `start`/`end` lie outside every window, so `points` is empty |
 | `path:frames_incomplete` | the frame list is not final yet (work still with the job), so `frame_points` and `interp_error_arcsec` cover only the frames listed so far; poll |
 
+#### Discovery hunts (`/v1/hunts`, A22.7)
+
+The `hunt:` namespace is owned by [A22.7.4](discovery-hunts.md#a2274-missing-and-refusal-codes-new-namespaces). Built so far (issue #221): `GET /v1/hunts` gives one as `availability.reason` of a disabled hunt, `hunt:<id>:not_built` (the code is not merged, [Q-529](../decisions/discovery-hunts.md)) or `hunt:dark_companions:needs_release:gaia_dr4`.
+
 #### Planned (Track and Area search)
 
 | Code | Spec | Status |

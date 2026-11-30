@@ -1,7 +1,13 @@
 # Odysseus
 
 > [!NOTE]
-> **Odysseus did not end with the hackathon.** In real NASA SPHEREx images it found the known asteroid 2253 Espinette without being told where to look, and one of our two technical papers measures how often the method is wrong. We are still building it to contribute to real science, and working towards open-sourcing it so amateur astronomers and physicists can fork and adapt it. Development happens on [`dev`](../../tree/dev). `main` is frozen apart from CI and documentation updates.
+> **Odysseus did not end with the hackathon.** Originally developed during NASA Space Apps Challenge 2026 by Munazir Ramjhun, Atish and Kevin, the project has continued beyond the competition due to its potential for real scientific applications.
+>
+> In real NASA SPHEREx images, Odysseus independently detected the known asteroid 2253 Espinette without prior positional information. One of our two technical papers also evaluates the method's detection reliability and failure rate.
+>
+> While respecting the competition's code-freeze requirements, we have continued development separately in the [`dev`](../../tree/dev) branch. All post-hackathon implementations and updates remain isolated from `main`, which preserves the version submitted for the competition, apart from CI and documentation updates.
+>
+> Further development is now being undertaken by a group of junior students from the University of Mauritius. Following the final competition verdict, we intend to merge `dev` into `main` and continue working towards open-sourcing Odysseus for amateur astronomers and physicists to fork, adapt and build upon.
 
 NASA Space Apps 2026, Port Louis. Challenge: **Planet X and SPHEREx**.
 
