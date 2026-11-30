@@ -1,8 +1,8 @@
 # Decisions: Discovery hunts
 
-> **Part of:** the decision log ([index](README.md)) · **Holds:** the decisions of [A22.15](../architecture/discovery-hunts.md#a2215-decisions) (R-0 to R-28, R-51 to R-54 and the PD rows), registered by HN-0 (issue #203) as Q-487 to Q-528 · **Authority:** highest; an entry here wins over [rendering/](../rendering/README.md) and [architecture/](../architecture/README.md) (see the index for precedence)
+> **Part of:** the decision log ([index](README.md)) · **Holds:** the decisions of [A22.15](../architecture/discovery-hunts.md#a2215-decisions) (R-0 to R-28, R-51 to R-54 and the PD rows), registered by HN-0 (issue #203) as Q-487 to Q-528; Q-529 is the register of issue #221 · **Authority:** highest; an entry here wins over [rendering/](../rendering/README.md) and [architecture/](../architecture/README.md) (see the index for precedence)
 
-Each entry is the A22.15 row **verbatim**, so where wording is later corrected, correct both. **Not registered yet:** R-29 to R-49 (they wait for V37, ticket #195; HN-0 registers them when it closes), R-50 (a process note, not a decision), and PD-1 and PD-2 (superseded by R-0). Cross-references inside the text (R-n, PD-n) stay as written; the table below maps them to their IDs.
+Each entry except Q-529 is the A22.15 row **verbatim**, so where wording is later corrected, correct both. **Not registered yet:** R-29 to R-49 (they wait for V37, ticket #195; HN-0 registers them when it closes), R-50 (a process note, not a decision), and PD-1 and PD-2 (superseded by R-0). Cross-references inside the text (R-n, PD-n) stay as written; the table below maps them to their IDs.
 
 ## Map from A22.15 to this log
 
@@ -97,3 +97,22 @@ Each entry is the A22.15 row **verbatim**, so where wording is later corrected, 
 | Q-526 | **PD-14.** **H4 first:** the audit and the every-run gate before any search hunt is Validated. | Moon | Decided (Moon, 19 Nov 2026) |
 | Q-527 | **PD-15.** Owners of the tickets in A22.12. | Moon | Decided (Moon, 19 Nov 2026), under D-17; `app/sky/HuntMarkers.tsx` under Moon confirmed, as it is outside `app/sky/area/` (Q-406 (7)) |
 | Q-528 | **PD-16.** **Determinism** on the CPU path only; the GPU path is tested for agreement within a tolerance; stored results name the path. Amends the determinism rule for GPU work. | Moon | Decided (Moon, 19 Nov 2026) |
+
+## Hunt register (issue #221)
+
+| ID | Decision | Owner | Status |
+|---|---|---|---|
+| Q-529 | **Hunt register values the spec does not state** (issue #221, [A22.7.1](../architecture/discovery-hunts.md#a2271-endpoints)): the ten points below. Kevin and Moon to confirm the wording before the picker (#225) shows it. | Kevin, Moon | Open (built) |
+
+### Q-529 points
+
+1. **Unbuilt hunts' code.** A hunt whose code is not merged is `disabled` with `hunt:<id>:not_built` (new code in A22.7.4) and version `0.0.0`.
+2. **Unbuilt hunts' level.** They are level `off` ([A22.10.1](../architecture/discovery-hunts.md#a2210-calibration-and-proof): every other level requires merged code), as is H10 while it waits for its release. **Spec conflict:** the [A22.7.1](../architecture/discovery-hunts.md#a2271-endpoints) reply shape left `off` out of `level`, while the `Hunt` protocol of [A22.4.1](../architecture/discovery-hunts.md#a2241-the-hunt-interface-proposed) and A22.10.1 have it; the schema follows those two and A22.7.1 now lists it.
+3. **H4's level** is `characterisation`. **Stated exception** (PR #234 review): [A22.10.1](../architecture/discovery-hunts.md#a2210-calibration-and-proof) requires the measurement's own check for this level, and the Gaia DR3 spectra check is not built yet. The level is kept until it is; Kevin and Moon to confirm, and to settle it before the picker (#225) reads `level`.
+4. **H4's version** is `1.0.0`.
+5. **`asteroids` title and summary** say only what runs today, Discovery as in A17. The predict-first stage, spectra and precovery (HN-5, HN-11) are not built, so the title is shorter than the A22.2 name until they are.
+6. **`weight` of H2 and H9** is `light` (their catalogue stages). `weight` holds one value per hunt, but both also have heavy pixel stages ([A22.4.2](../architecture/discovery-hunts.md#a2242-jobs-and-scheduling-decided-r-9-extends-q-470-6-and-7)), so HN-1 lane scheduling must not rely on this field alone.
+7. **Other values.** `weight` is `light` for H7 and H10, and H2's `kind` is `search`.
+8. **Routes.** A route is listed only where A22.9 marks it verified and gives its URL (VSX only).
+9. **Summaries** come from the mock-up, except `variables` (reworded to "checked against", A22.3.6), `asteroids` (point 5), `active_asteroids` (newly written) and `dark_companions` (names DPAC's table, from the PR #234 review).
+10. **Releases** are short names taken from the A22.2 "Main data" column.
