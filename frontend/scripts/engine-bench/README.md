@@ -85,6 +85,13 @@ Issue #93 wave 2 (the planet simulation, F4, 1.9, 1.10; Q-385):
   formed, per variant, with the app's "Forming the planet…" cover; `__out.png` (save with `run.js --save DIR`) and
   `__out.times`.
 
+Issue #185 (inside the app, not a bench page):
+
+- `forming.js [--base URL] [--angle gl] [--runs N] [--seconds S]`: forming time of Aqua Prime and the globe's frame
+  rate on the real GPU, with and without the `backdrop-filter`, then with the close-up open. It opens a window and
+  needs the fixtures server (`npm run dev:fixtures -- --port 5199 --strictPort --host 127.0.0.1`), not the plain
+  Vite server above. Results: R11.3 (`docs/rendering/reference/frame-time.md`).
+
 Examples:
 
 ```sh
