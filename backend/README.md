@@ -239,7 +239,7 @@ app/core/classify/ (Atish, Stage 3, A4.3) rules.py: R3.3 type selection; R12 #12
 app/core/card/    (Kevin, Stages 4-5, A4.4-A4.5) catalogue, build, assets (A5.4 store), validate, service
 app/core/render/  (Atish, R10) texture baker; card_to_params (Stage 7, A4.7), blackbody, spherex_rgb
 app/core/sky/     sky background: survey registry and layout, HEALPix NESTED, HiPS -> equirect bake
-app/core/area/    (Atish, A17) Area search Discovery: config ([[area]], starting values), frames, dots, day0
+app/core/area/    (Atish, A17) Area search Discovery: config ([[area]], starting values), frames, dots, day0, limits (single-frame 5σ limit and should-be-seen sort, A22.9.4, #223)
 app/core/composite/ (no D-17 owner yet) SPHEREx false-colour composite: config, select, grid, service
 assets/           A5.4 pre-baked assets, <type>/<id>.json (SX_ASSETS_DIR); the demo pack (Q-164) and its maps in assets/textures/
 scripts/          prefetch, smoke_offline, preflight, backup_cache, record_fixtures, generate_contract, sky_mirror, sky_bake, bake_demo_pack (`--check`, `--strict`)

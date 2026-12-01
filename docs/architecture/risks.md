@@ -65,5 +65,8 @@ Every **[verify]** marker in the architecture fragments, with an owner, the tick
 | A15 frame rate of the D-37 engines (rock engine; two world-engine instances per planet) against ≥ 30 fps while rotating | A10.1 | Atish | D-37, #16, R12 #43 | 13 Nov |
 | The Sun's spectral class G2V citation (Gray and Corbally 2009) on the `ref-sun` card | A4.1 | Kevin | Q-328 | 13 Nov (card text) |
 | Phone items: self-signed certificate, battery saver, vibration amplitude | A14 post-event, A9 | Atish | Q-132 | after the event |
+| Hunt H4 sort: the 3σ lower bound of the "marginal" class (proposed) | A22.9.4, A22.14 V1 | Kevin, Atish | Q-532, #223 | before HN-5 reports the loss table |
+| QR2 PSF zone centres `XCTR_n`, `YCTR_n` count pixels from 1 | A22.14 V1 | Kevin, Atish | Q-532, #223 | before HN-5 reports the loss table |
+| The QR1/QR2 PSF header error shows in `XCTR_n`, `YCTR_n` (the IRSA notice names no keyword; no uncorrected header checked) | A22.14 V1 | Kevin, Atish | Q-532, #223 | before HN-5 reports the loss table |
 
 **Closed:** the Horizons geocentre marker of A3.4 is settled by Q-138 (SPHEREx-centred); the frame search uses the SPHEREx observer since issue #26 (A3.4).

@@ -21,7 +21,7 @@ Only the attributes listed are fetched. All checks below were run on 4 Nov 2026 
 | Status | **Tested** (slow and sometimes fails) |
 | Product | Level-2 FITS, about 72 MB per frame, 2040 x 2040 px (3.5° × 3.5°), 6.15 arcsec per pixel, 113.58 s exposure (astro-verifier, 7 Nov 2026) |
 | Extensions used | `IMAGE` (MJy/sr), `FLAGS`, `VARIANCE`, `WCS-WAVE` |
-| Skipped | `PSF` (101 x 101 x 121, about 5 MB), `ZODI` unless background subtraction needs it |
+| Skipped | `PSF` (101 x 101 x 121, about 5 MB), `ZODI` unless background subtraction needs it. QR3 and DR1 cutouts carry an `EPSF` table instead (about 4 MB in the cutouts checked 1 Dec 2026), which is kept; the frame limit reads either ([Q-532](../decisions/discovery-hunts.md)) |
 | Detectors | 6, covering 0.75 to 5.0 micron. One frame covers a range of wavelengths across its field. |
 | Revisit | Bands for one spot are captured within about 0.8 days. **[verify]** A cache check reported passes of 0.7 to 88 days ([Q-148](../decisions/moving-objects.md), Kevin; settled by the Day 0 count, A16.7). |
 | Search | Simple Image Access: `https://irsa.ipac.caltech.edu/SIA?COLLECTION=spherex_qr2&POS=circle+RA+DEC+RADIUS&MAXREC=N` |
