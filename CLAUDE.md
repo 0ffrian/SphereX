@@ -54,6 +54,7 @@ Project agents live in `.claude/agents/` and skills in `.claude/skills/`. Agents
 | Skill | Does |
 |---|---|
 | `/sx-implement <task>` | auto-implementer, then code-reviewer (with fixes), design-reviewer for UI/sound, and spec-keeper for docs. `--commit` commits on a feature branch (never pushes). |
+| `/sx-ticket-run <n> [--no-merge]` | the per-ticket pipeline for an issue in **Ready**: plan, independent red and blue reviews of the plan and the code, implement in a worktree on a branch linked to the issue, PR into `dev`, second review, then merge and close only when GitHub allows (otherwise it stops at In review). Sets the board to In progress and In review itself and checks the PR–issue link, since `Closes #n` does nothing on PRs into `dev`. Running it is the go-ahead to push and open the PR; it never assigns, never creates issues, never bypasses the ruleset and never touches `main`. |
 | `/sx-code-review [paths] [--fix] [--deep]` | code-reviewer; `--deep` adds security, performance and accessibility passes |
 | `/sx-pr-review <n> [--comment] [--deep]` | pr-reviewer on a GitHub PR; `--comment` posts the review |
 | `/sx-design-language` | loads the design language (D-38) before any UI work: tokens, type, radii, controls, motion, checks |

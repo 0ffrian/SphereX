@@ -56,7 +56,7 @@ Before the first call, check `gh auth status` lists the `project` scope; if not,
 **If a step fails after the issue exists:** do not create it again. Report the new number, fix the cause, and resume from the failed step with that issue. Before any retry of step 1, check `gh issue list -R 0ffrian/SphereX --search "<title> in:title"` so a retry never makes a duplicate.
 
 Repo `0ffrian/SphereX`; project number `2`, owner `0ffrian`, project id `PVT_kwDOEZQGBc4BqRit`. Field ids (if a call fails, refresh them with `gh project field-list 2 --owner 0ffrian --format json`):
-- Status `PVTSSF_lADOEZQGBc4BqRitzhopYz0`, option Backlog `f75ad846`
+- Status `PVTSSF_lADOEZQGBc4BqRitzhopYz0`, options Backlog `f75ad846`, Ready `61e4505c`, In progress `47fc9ee4`, In review `df73e18b`, Done `98236657` (this skill sets only Backlog; `/sx-ticket-run` sets In progress and In review)
 - Size `PVTSSF_lADOEZQGBc4BqRitzhopY5A`: XS `6c6483d2`, S `f784b110`, M `7515a9f1`, L `817d0097`, XL `db339eb2`
 
 1. Write the body to a scratchpad file: Why, Scope, Out of scope, Done when, Refs, then a "Kind · Priority (must-fix or good-to-have, by when)" line and a "Blocks / Blocked by / Parent" line, so they are visible in the text (the project's Priority field has no options). Create the issue:
@@ -76,3 +76,5 @@ Repo `0ffrian/SphereX`; project number `2`, owner `0ffrian`, project id `PVT_kwD
 ## Report
 
 For each created ticket: the URL, its links (blocks, blocked by, parent), the project status, and anything that failed (with the command's output). List drafts that were dropped or are still waiting for approval.
+
+**Next.** A new ticket waits in Backlog. Only the lead moves it to Ready and assigns it; never do either here. Once it is in Ready, `/sx-ticket-run <n>` takes it from plan to merge.
