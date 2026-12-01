@@ -1,0 +1,53 @@
+{
+  "hunt": "slow_movers",
+  "version": "0.1.0",
+  "state": "failed",
+  "source_line": "Failed · TESS archive (synthetic fixture) · slow_movers v0.1.0",
+  "selection": [],
+  "coverage": {
+    "squares_covered": 0,
+    "squares_total": 4,
+    "not_covered": [
+      {
+        "square": 0,
+        "code": "hunt:slow_movers:archive:tess"
+      },
+      {
+        "square": 1,
+        "code": "hunt:slow_movers:archive:tess"
+      },
+      {
+        "square": 2,
+        "code": "hunt:slow_movers:archive:tess"
+      },
+      {
+        "square": 3,
+        "code": "hunt:slow_movers:archive:tess"
+      }
+    ]
+  },
+  "totals": {
+    "candidates": null,
+    "recovered": null,
+    "ruled_out": null,
+    "unsure": null,
+    "unchecked": null
+  },
+  "rows": [],
+  "method": "Synthetic fixture: the TESS archive did not answer, so no square was searched.",
+  "missing": [
+    "hunt:slow_movers:archive:tess"
+  ],
+  "provenance": [
+    {
+      "keys": [
+        "rows"
+      ],
+      "tag": "measured",
+      "source": "synthetic fixture: survey values of the hunt's inputs",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    }
+  ],
+  "computed_at": "2026-11-17T09:00:00Z",
+  "cached_at": null
+}

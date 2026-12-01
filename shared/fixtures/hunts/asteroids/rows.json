@@ -1,0 +1,119 @@
+{
+  "hunt": "asteroids",
+  "version": "1.0.0",
+  "state": "done",
+  "source_line": "Done · SPHEREx spectral images (synthetic fixture) · asteroids v1.0.0 · 4 of 4 squares",
+  "selection": [
+    {
+      "key": "visits",
+      "op": "gte",
+      "value": 2
+    }
+  ],
+  "coverage": {
+    "squares_covered": 4,
+    "squares_total": 4,
+    "not_covered": []
+  },
+  "totals": {
+    "candidates": 1,
+    "recovered": 1,
+    "ruled_out": 1,
+    "unsure": 1,
+    "unchecked": 1
+  },
+  "rows": [
+    {
+      "row_id": "K1",
+      "status": "recovery",
+      "title": "Known rock",
+      "facts": "motion 38.9 arcsec/h · two visits",
+      "ra": 10.6615,
+      "dec": 20.4408,
+      "squares": [
+        3,
+        4
+      ]
+    },
+    {
+      "row_id": "K2",
+      "status": "measurement",
+      "title": "Spectrum of a named rock",
+      "facts": "class S (suggested) · 40 points",
+      "ra": 11.2201,
+      "dec": 19.8809,
+      "squares": [
+        4
+      ]
+    },
+    {
+      "row_id": "T1",
+      "status": "candidate",
+      "title": "Unexplained track",
+      "facts": "motion 41.2 arcsec/h · two visits",
+      "ra": 10.1002,
+      "dec": 20.0511,
+      "squares": [
+        3
+      ]
+    },
+    {
+      "row_id": "T2",
+      "status": "ruled_out",
+      "title": "Ruled out: a star",
+      "facts": "motion 0.2 arcsec/h",
+      "ra": 11.7714,
+      "dec": 20.2203,
+      "squares": [
+        5
+      ]
+    },
+    {
+      "row_id": "T3",
+      "status": "unsure",
+      "title": "Needs a look",
+      "facts": "motion 22.7 arcsec/h · one visit",
+      "ra": 12.0903,
+      "dec": 19.7704,
+      "squares": [
+        5
+      ]
+    },
+    {
+      "row_id": "T4",
+      "status": "unchecked",
+      "title": "Not checked against SkyBoT",
+      "facts": "motion 30.4 arcsec/h · two visits",
+      "ra": 12.5508,
+      "dec": 20.6602,
+      "squares": [
+        6
+      ]
+    },
+    {
+      "row_id": "T5",
+      "status": "possible",
+      "title": "Unexplained pair · possible",
+      "facts": "motion 27.5 arcsec/h · one night",
+      "ra": 13.0307,
+      "dec": 20.1105,
+      "squares": [
+        6
+      ]
+    }
+  ],
+  "method": "Synthetic fixture: dots joined across two visits, then a SkyBoT check.",
+  "missing": [],
+  "provenance": [
+    {
+      "keys": [
+        "rows"
+      ],
+      "tag": "measured",
+      "source": "synthetic fixture: survey values of the hunt's inputs",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    }
+  ],
+  "computed_at": "2026-11-17T09:00:00Z",
+  "cached_at": null
+}

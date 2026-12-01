@@ -116,3 +116,20 @@ Each entry except Q-529 is the A22.15 row **verbatim**, so where wording is late
 8. **Routes.** A route is listed only where A22.9 marks it verified and gives its URL (VSX only).
 9. **Summaries** come from the mock-up, except `variables` (reworded to "checked against", A22.3.6), `asteroids` (point 5), `active_asteroids` (newly written) and `dark_companions` (names DPAC's table, from the PR #234 review).
 10. **Releases** are short names taken from the A22.2 "Main data" column.
+
+## Hunt row shape (issue #224)
+
+| ID | Decision | Owner | Status |
+|---|---|---|---|
+| Q-530 | **Hunt row and list reply values the spec does not state** (issue #224, [A22.7.3](../architecture/discovery-hunts.md#a2273-the-row), [A22.7.6](../architecture/discovery-hunts.md#a2276-fixtures)): the eight points below. Moon to confirm before the results cards (HN-3) read them. | Moon | Open (built) |
+
+### Q-530 points
+
+1. **Tags.** Values in a hunt carry `measured`, `derived` or `model_dependent` only: [A22.8.1](../architecture/discovery-hunts.md#a2281-tags-per-kind-of-value) says nothing in a hunt is `artistic`, and lists no `inferred_from_analog` value.
+2. **`provenance`** (the row and the list reply) is a list of `{keys, tag, source, release?, fetched_at?}`, one entry per group of values. A22.7.3 only says "per value, as A5.2". A test checks that every evidence key is in an entry with its own tag.
+3. **Known-object matches.** Each `matches[]` item has `result` `none`, `match` or `error`; `error` has `fetched_at` null and makes the row `unchecked` ("not checked is not clean", [A22.3.6](../architecture/discovery-hunts.md#a2236-wording-rules-extends-a165)). A `match` names its `identifier`. The tag on a match is optional ([A22.8.1](../architecture/discovery-hunts.md#a2281-tags-per-kind-of-value): `derived`, but H4 keeps `model_dependent`, R-20).
+4. **Status rules in the schema** (from [A22.8.2](../architecture/discovery-hunts.md#a2282-rules)): a `candidate` needs at least one match, all `none`, and no failed check; a `recovery` needs a `match`; a `ruled_out` a failed check; an `unchecked` an `error`. `possible`, `unsure` and `measurement` have no extra rule.
+5. **`row_id` letters** are tied to the hunt by the schema (V, W, P and D, T and K, A, M, R, X, B). A22.7.3 gives H7 (`transients`) no letter, so it has no rows until the spec gives it one.
+6. **`totals`** have the five keys of the run record ([A22.7.2](../architecture/discovery-hunts.md#a2272-the-run-record-with-hunts)) and no count of measurements; a client counts rows with that status.
+7. **`coverage`** is `{moc?, squares_covered?, squares_total?, not_covered[{square?, code}]}`; the three counts and the MOC are optional because pixel hunts and catalogue hunts report differently ([A22.5](../architecture/discovery-hunts.md#a225-shared-core), R-10).
+8. **Hunt state in the list reply** is the A22.7.2 state list. The route serves rows only for a done hunt, so a failed, stopped or not covered hunt has `rows` empty and its reason in `missing`; a disabled hunt appears only in the register.

@@ -537,6 +537,78 @@ export type HuntId =
  * GET /v1/hunts (A22.7.1, issue #221): the static register of the Discovery hunts.
  */
 export type HuntRegister = HuntEntry[];
+/**
+ * One row of a hunt in full (A22.7.3, issue #224): a candidate, a recovery, a measurement, or a row that was ruled out. GET /v1/runs/{run_id}/hunts/{hunt_id}/rows/{row_id}.
+ */
+export type HuntRow = {
+  row_id: HuntRowId;
+  hunt: HuntId;
+  hunt_version: HuntVersion;
+  status: HuntRowStatus;
+  title: string;
+  facts: string;
+  ra: HuntRa;
+  dec: HuntDec;
+  epoch: HuntEpoch;
+  squares: number[];
+  ids: HuntIds;
+  evidence: HuntEvidence[];
+  checks: HuntCheck[];
+  matches: HuntMatch[];
+  caution?: HuntCaution;
+  expected_snr: number | null;
+  rates: HuntRates | null;
+  routes: HuntRowRoute[];
+  series: HuntSeries[];
+  images: HuntImage[];
+  missing: HuntMissingCode[];
+  provenance: HuntProvenanceEntry[];
+};
+/**
+ * A letter per hunt and a number in order of right ascension, assigned after the merge and never changed (A22.7.3): V variables, W cold worlds, P and D periodic and single dips, T and K H4 tracks and known rocks, A active asteroids, M slow movers, R runaways, X infrared excess, B dark companions. H7 (transients) is a context layer with no candidates and has no letter.
+ */
+export type HuntRowId = string;
+export type HuntVersion = string;
+/**
+ * candidate: passed every check that ran and matched nothing known. recovery: matches a known object. measurement: characterisation of a named object. unsure: needs the user's eye. ruled_out: a check failed (kept with the reason). unchecked: a known-object query failed. possible: an H4 track below the lead criteria of R-3.
+ */
+export type HuntRowStatus =
+  'candidate' | 'recovery' | 'measurement' | 'unsure' | 'ruled_out' | 'unchecked' | 'possible';
+/**
+ * Right ascension, degrees (ICRS).
+ */
+export type HuntRa = number;
+/**
+ * Declination, degrees (ICRS).
+ */
+export type HuntDec = number;
+/**
+ * The epoch of the position, as a Julian year ("2016.0").
+ */
+export type HuntEpoch = string;
+/**
+ * A number, or a word for a type or a class.
+ */
+export type HuntEvidenceValue = number | string;
+/**
+ * The provenance tags a hunt value can carry (A22.8.1). Nothing in a hunt is artistic, and none is inferred from an analog.
+ */
+export type HuntTag = 'measured' | 'derived' | 'model_dependent';
+export type HuntUtcTime = string;
+export type HuntDate = string;
+/**
+ * A refusal code of the hunt namespaces (A22.7.4), for example hunt:variables:known_check:vsx. Never shown raw.
+ */
+export type HuntMissingCode = string;
+/**
+ * The state of one hunt in a run (A22.7.2). Rows are served only when it is done; the other states are what a failed, stopped or not covered hunt reports, with `rows` empty and the reason in `missing`.
+ */
+export type HuntState =
+  'queued' | 'running' | 'paused' | 'done' | 'failed' | 'stopped' | 'not_covered';
+/**
+ * The limit of a cut: a number, a word, a flag, or a list (the two ends of a range, or a set of values).
+ */
+export type HuntCutValue = number | string | boolean | (number | string)[];
 
 /**
  * Bundle root: exists only so that every schema compiles into this one file.
@@ -560,6 +632,8 @@ export interface ContractSchemas {
   runList: RunList;
   runResults: RunResults;
   huntRegister: HuntRegister;
+  huntRow: HuntRow;
+  huntRows: HuntRows;
 }
 /**
  * What is known about one object (R3.2). Served by GET /v1/objects/{id}/card (D-16). Single source of the contract (D-18).
@@ -1761,6 +1835,203 @@ export interface HuntAvailability {
 export interface HuntCalibrationRef {
   id: string;
   measured_at: string;
+}
+/**
+ * The row's identifiers in other catalogues, by catalogue (gaia_dr3, tic, ztf, ...). A catalogue can give one id or several.
+ */
+export interface HuntIds {
+  [k: string]: string | string[];
+}
+/**
+ * One value of the evidence list, with its provenance tag (A22.8.1). `method` says how a derived value was made, `assumption` what a model_dependent one assumed.
+ */
+export interface HuntEvidence {
+  key: string;
+  label: string;
+  value: HuntEvidenceValue;
+  unit?: string;
+  uncertainty?: number;
+  tag: HuntTag;
+  method?: string;
+  assumption?: string;
+  probability?: number;
+  note?: string;
+}
+/**
+ * One vetting check and its result: pass, fail or not run (A22.5 step 5). A failed check moves the row to ruled_out.
+ */
+export interface HuntCheck {
+  id: string;
+  label: string;
+  result: 'pass' | 'fail' | 'not_run';
+  tag: HuntTag;
+  note?: string;
+}
+/**
+ * The outcome of one known-object query (A22.5, cross-matching). none: the query ran and found nothing, which is the only case that may be worded "not in X". match: a known object, named in `identifier`. error: the query failed, so the row is unchecked and "not checked" is never "clean" (A22.3.6).
+ */
+export interface HuntMatch {
+  catalogue: string;
+  version: string;
+  result: 'none' | 'match' | 'error';
+  radius_arcsec: number;
+  fetched_at: HuntUtcTime | null;
+  identifier?: string;
+  separation_arcsec?: number;
+  tag?: HuntTag;
+}
+/**
+ * At most one status-dot caution on a row (A22.3.4).
+ */
+export interface HuntCaution {
+  code: string;
+  title: string;
+  line: string;
+}
+/**
+ * Completeness and purity for this row. The whole object is null on the row when the hunt version has no table, the row falls outside it, or the hunt is experimental (A22.7.3).
+ */
+export interface HuntRates {
+  completeness?: HuntCompleteness;
+  false_candidates?: HuntFalseCandidates;
+}
+/**
+ * The completeness of the hunt version at the row's own expected signal-to-noise (R-5): the value, its interval, where it came from and the calibration table it came from. A rate without these is not shown (A22.3.6).
+ */
+export interface HuntCompleteness {
+  value: number;
+  /**
+   * @minItems 2
+   * @maxItems 2
+   */
+  band: [number, number];
+  from: string;
+  calibration_id: string;
+  scope: string;
+}
+/**
+ * The false-candidate rate measured on controls, with its range (R-5, A22.10.3).
+ */
+export interface HuntFalseCandidates {
+  /**
+   * @minItems 2
+   * @maxItems 2
+   */
+  range: [number, number];
+  per: string;
+  /**
+   * @minItems 1
+   */
+  controls: [string, ...string[]];
+  tuned_on_controls: boolean;
+  calibration_id: string;
+}
+/**
+ * A verified route (R-4) that takes this row; empty for most rows.
+ */
+export interface HuntRowRoute {
+  id: string;
+  verified_at: HuntDate;
+}
+/**
+ * One named series of the row's main chart (A22.3.5), tagged. points are [x, y] pairs.
+ */
+export interface HuntSeries {
+  name: string;
+  tag: HuntTag;
+  x: string;
+  y: string;
+  points: [number, number][];
+}
+/**
+ * A cutout or stamp of the row, served at .../rows/{row_id}/images/{name}.png.
+ */
+export interface HuntImage {
+  name: string;
+  label: string;
+}
+/**
+ * Where one group of the row's values comes from (A5.2): the evidence keys it covers, their tag, and the survey and release (or the method) behind them.
+ */
+export interface HuntProvenanceEntry {
+  /**
+   * @minItems 1
+   */
+  keys: [string, ...string[]];
+  tag: HuntTag;
+  source: string;
+  release?: string;
+  fetched_at?: HuntUtcTime;
+}
+/**
+ * The rows of one hunt, merged across units, with stable ids (A22.7.1, issue #224): GET /v1/runs/{run_id}/hunts/{hunt_id}/rows. Served for hunts that are done (409 hunt_not_done otherwise); a hunt that is not done has no rows.
+ */
+export interface HuntRows {
+  hunt: HuntId;
+  version: HuntVersion;
+  state: HuntState;
+  /**
+   * The releases and the hunt version, and the coverage in words (A22.3.4): "Done · ZTF DR24 and TESS · variables v1.0 · 52,000 stars".
+   */
+  source_line: string;
+  selection: HuntSelectionCut[];
+  coverage: HuntCoverage;
+  totals: HuntTotals;
+  rows: HuntRowSummary[];
+  /**
+   * The hunt's method in a sentence, written by code from a template, never by a language model.
+   */
+  method: string;
+  missing: HuntMissingCode[];
+  provenance: HuntProvenanceEntry[];
+  computed_at: HuntUtcTime;
+  cached_at: HuntUtcTime | null;
+}
+/**
+ * One cut of the selection function (A22.5): {key, op, value}, for example r_mag between 13 and 19.5.
+ */
+export interface HuntSelectionCut {
+  key: string;
+  op: string;
+  value: HuntCutValue;
+}
+/**
+ * What the hunt searched (A22.5 step 1). `moc` is the file of the area searched; pixel hunts also give the squares covered. `not_covered` is empty when the patch is fully covered.
+ */
+export interface HuntCoverage {
+  moc?: string;
+  squares_covered?: number;
+  squares_total?: number;
+  not_covered: HuntNotCovered[];
+}
+/**
+ * A part of the patch without the hunt's input, with its reason code (A22.7.4). A pixel hunt names the square; a catalogue hunt, which works on a MOC, names none. It is never counted as searched.
+ */
+export interface HuntNotCovered {
+  square?: number;
+  code: HuntMissingCode;
+}
+/**
+ * Counts read from the stored rows after the merge, never computed in the API (A22.7.2); null until the hunt is done.
+ */
+export interface HuntTotals {
+  candidates: number | null;
+  recovered: number | null;
+  ruled_out: number | null;
+  unsure: number | null;
+  unchecked: number | null;
+}
+/**
+ * What the results list and the sky markers need of a row; the rest is at .../rows/{row_id}.
+ */
+export interface HuntRowSummary {
+  row_id: HuntRowId;
+  status: HuntRowStatus;
+  title: string;
+  facts: string;
+  ra: HuntRa;
+  dec: HuntDec;
+  squares: number[];
 }
 
 export const TAGS: readonly Tag[] = [

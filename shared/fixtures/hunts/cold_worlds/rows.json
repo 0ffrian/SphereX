@@ -1,0 +1,117 @@
+{
+  "hunt": "cold_worlds",
+  "version": "1.0.0",
+  "state": "done",
+  "source_line": "Done · CatWISE2020 and SPHEREx (synthetic fixture) · cold_worlds v1.0.0 · 71% of the patch",
+  "selection": [
+    {
+      "key": "w1_w2",
+      "op": "gte",
+      "value": 1.5
+    },
+    {
+      "key": "motion_mas_yr",
+      "op": "gte",
+      "value": 50
+    }
+  ],
+  "coverage": {
+    "moc": "runs/fixture/cold_worlds.moc.fits",
+    "not_covered": [
+      {
+        "code": "hunt:cold_worlds:not_covered:outside_footprint"
+      }
+    ]
+  },
+  "totals": {
+    "candidates": 1,
+    "recovered": 1,
+    "ruled_out": 1,
+    "unsure": 1,
+    "unchecked": 1
+  },
+  "rows": [
+    {
+      "row_id": "W1",
+      "status": "candidate",
+      "title": "Cold brown dwarf",
+      "facts": "motion 340 mas/yr · type T (suggested)",
+      "ra": 203.4118,
+      "dec": -4.2203,
+      "squares": [
+        7
+      ]
+    },
+    {
+      "row_id": "W2",
+      "status": "recovery",
+      "title": "Known brown dwarf",
+      "facts": "motion 612 mas/yr · type T (suggested)",
+      "ra": 203.9921,
+      "dec": -3.8837,
+      "squares": [
+        8
+      ]
+    },
+    {
+      "row_id": "W3",
+      "status": "measurement",
+      "title": "SPHEREx spectrum",
+      "facts": "type T (suggested) · 9 channels",
+      "ra": 204.2207,
+      "dec": -4.5519,
+      "squares": [
+        8
+      ]
+    },
+    {
+      "row_id": "W4",
+      "status": "ruled_out",
+      "title": "Ruled out: a blend",
+      "facts": "motion 150 mas/yr",
+      "ra": 204.7733,
+      "dec": -4.0021,
+      "squares": [
+        9
+      ]
+    },
+    {
+      "row_id": "W5",
+      "status": "unsure",
+      "title": "Needs a look",
+      "facts": "motion 95 mas/yr",
+      "ra": 205.1109,
+      "dec": -3.6642,
+      "squares": [
+        9
+      ]
+    },
+    {
+      "row_id": "W6",
+      "status": "unchecked",
+      "title": "Not checked against SIMBAD",
+      "facts": "motion 410 mas/yr",
+      "ra": 205.5502,
+      "dec": -4.3348,
+      "squares": [
+        10
+      ]
+    }
+  ],
+  "method": "Synthetic fixture: CatWISE colour and motion cuts, then a template fit to the SPHEREx spectrum.",
+  "missing": [
+    "hunt:cold_worlds:not_covered:outside_footprint"
+  ],
+  "provenance": [
+    {
+      "keys": [
+        "rows"
+      ],
+      "tag": "measured",
+      "source": "synthetic fixture: survey values of the hunt's inputs",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    }
+  ],
+  "computed_at": "2026-11-17T09:00:00Z",
+  "cached_at": null
+}

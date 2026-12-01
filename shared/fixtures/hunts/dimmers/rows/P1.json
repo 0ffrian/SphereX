@@ -1,0 +1,96 @@
+{
+  "row_id": "P1",
+  "hunt": "dimmers",
+  "hunt_version": "0.1.0",
+  "status": "recovery",
+  "title": "Known planet candidate",
+  "facts": "4.21 days · 0.8% deep",
+  "ra": 80.1102,
+  "dec": -10.2205,
+  "epoch": "2016.0",
+  "squares": [
+    4
+  ],
+  "ids": {
+    "tic": "fixture:tic-p1"
+  },
+  "evidence": [
+    {
+      "key": "period_d",
+      "label": "Period",
+      "value": 4.21,
+      "unit": "d",
+      "uncertainty": 0.001,
+      "tag": "measured"
+    },
+    {
+      "key": "depth",
+      "label": "Depth",
+      "value": 0.008,
+      "unit": "fraction",
+      "uncertainty": 0.0005,
+      "tag": "measured"
+    }
+  ],
+  "checks": [
+    {
+      "id": "odd_even",
+      "label": "Odd and even dips agree",
+      "result": "pass",
+      "tag": "measured"
+    }
+  ],
+  "matches": [
+    {
+      "catalogue": "TOI",
+      "version": "synthetic fixture 2026-11-15",
+      "result": "match",
+      "radius_arcsec": 5.0,
+      "fetched_at": "2026-11-17T08:30:00Z",
+      "identifier": "fixture:toi-p1",
+      "separation_arcsec": 0.5,
+      "tag": "derived"
+    }
+  ],
+  "expected_snr": 13.0,
+  "rates": null,
+  "routes": [],
+  "series": [
+    {
+      "name": "tess",
+      "tag": "measured",
+      "x": "phase",
+      "y": "rel_flux",
+      "points": [
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.5,
+          0.992
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "images": [],
+  "missing": [
+    "hunt:dimmers:gate_not_passed"
+  ],
+  "provenance": [
+    {
+      "keys": [
+        "period_d",
+        "depth"
+      ],
+      "tag": "measured",
+      "source": "synthetic fixture: TESS light curve",
+      "release": "TESS S6",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    }
+  ]
+}

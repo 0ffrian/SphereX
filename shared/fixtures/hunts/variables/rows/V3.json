@@ -1,0 +1,75 @@
+{
+  "row_id": "V3",
+  "hunt": "variables",
+  "hunt_version": "1.0.0",
+  "status": "ruled_out",
+  "title": "Ruled out: 1-day alias",
+  "facts": "1.0003 days · 6% deep",
+  "ra": 150.9021,
+  "dec": 1.9984,
+  "epoch": "2016.0",
+  "squares": [
+    19
+  ],
+  "ids": {
+    "gaia_dr3": "fixture:gaia-v3",
+    "tess": "fixture:tic-v3",
+    "ztf": [
+      "fixture:ztf-v3a",
+      "fixture:ztf-v3b"
+    ]
+  },
+  "evidence": [
+    {
+      "key": "period_d",
+      "label": "Period",
+      "value": 1.0003,
+      "unit": "d",
+      "uncertainty": 0.0004,
+      "tag": "measured"
+    }
+  ],
+  "checks": [
+    {
+      "id": "alias",
+      "label": "Not a 1-day alias",
+      "result": "fail",
+      "tag": "derived",
+      "note": "period within 0.001 of one day"
+    },
+    {
+      "id": "second_dataset",
+      "label": "Same period in a second data set",
+      "result": "not_run",
+      "tag": "measured"
+    }
+  ],
+  "matches": [
+    {
+      "catalogue": "VSX",
+      "version": "synthetic fixture 2026-11-15",
+      "result": "none",
+      "radius_arcsec": 5.0,
+      "fetched_at": "2026-11-17T08:30:00Z",
+      "tag": "derived"
+    }
+  ],
+  "expected_snr": 9.8,
+  "rates": null,
+  "routes": [],
+  "series": [],
+  "images": [],
+  "missing": [],
+  "provenance": [
+    {
+      "keys": [
+        "period_d",
+        "amplitude"
+      ],
+      "tag": "measured",
+      "source": "synthetic fixture: TESS and ZTF points",
+      "release": "ZTF DR24, TESS S6",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    }
+  ]
+}

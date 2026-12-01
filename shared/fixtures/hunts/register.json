@@ -1,0 +1,194 @@
+[
+  {
+    "id": "variables",
+    "title": "Synthetic fixture: variable and eclipsing stars",
+    "summary": "Periodic stars in the patch, from ZTF and TESS light curves.",
+    "kind": "search",
+    "level": "validated",
+    "weight": "light",
+    "version": "1.0.0",
+    "releases": [
+      "ZTF DR24",
+      "TESS"
+    ],
+    "routes": [
+      {
+        "id": "vsx",
+        "url": "https://example.org/fixture/vsx",
+        "verified_at": "2026-11-16"
+      }
+    ],
+    "availability": {
+      "state": "available"
+    },
+    "calibration": {
+      "id": "variables-1.0.0-fixture",
+      "measured_at": "2026-11-16T12:00:00Z"
+    }
+  },
+  {
+    "id": "cold_worlds",
+    "title": "Synthetic fixture: cold nearby worlds",
+    "summary": "Cold brown dwarfs, from CatWISE motion and SPHEREx spectra.",
+    "kind": "search",
+    "level": "validated",
+    "weight": "light",
+    "version": "1.0.0",
+    "releases": [
+      "CatWISE2020",
+      "SPHEREx QR3"
+    ],
+    "routes": [],
+    "availability": {
+      "state": "available"
+    },
+    "calibration": {
+      "id": "cold-worlds-1.0.0-fixture",
+      "measured_at": "2026-11-16T12:00:00Z"
+    }
+  },
+  {
+    "id": "asteroids",
+    "title": "Synthetic fixture: known rocks, spectra and precovery",
+    "summary": "Known asteroids in the patch, with SPHEREx spectra.",
+    "kind": "characterisation",
+    "level": "characterisation",
+    "weight": "heavy",
+    "version": "1.0.0",
+    "releases": [
+      "SPHEREx QR3"
+    ],
+    "routes": [],
+    "availability": {
+      "state": "available"
+    },
+    "calibration": null
+  },
+  {
+    "id": "runaways",
+    "title": "Synthetic fixture: runaway stars",
+    "summary": "Fast stars on the sky, from Gaia DR3.",
+    "kind": "search",
+    "level": "validated",
+    "weight": "light",
+    "version": "1.0.0",
+    "releases": [
+      "Gaia DR3"
+    ],
+    "routes": [],
+    "availability": {
+      "state": "available"
+    },
+    "calibration": {
+      "id": "runaways-1.0.0-fixture",
+      "measured_at": "2026-11-16T12:00:00Z"
+    }
+  },
+  {
+    "id": "ir_excess",
+    "title": "Synthetic fixture: infrared excess",
+    "summary": "SPHEREx spectra of stars with a WISE excess.",
+    "kind": "characterisation",
+    "level": "characterisation",
+    "weight": "light",
+    "version": "1.0.0",
+    "releases": [
+      "AllWISE",
+      "SPHEREx QR3"
+    ],
+    "routes": [],
+    "availability": {
+      "state": "available"
+    },
+    "calibration": null
+  },
+  {
+    "id": "dimmers",
+    "title": "Synthetic fixture: single transits and strange dimmers",
+    "summary": "Dips in TESS light curves; experimental, known objects only.",
+    "kind": "search",
+    "level": "experimental",
+    "weight": "light",
+    "version": "0.1.0",
+    "releases": [
+      "TESS"
+    ],
+    "routes": [],
+    "availability": {
+      "state": "available"
+    },
+    "calibration": null
+  },
+  {
+    "id": "active_asteroids",
+    "title": "Synthetic fixture: active asteroids",
+    "summary": "Tails and comae around asteroids, graded by the user.",
+    "kind": "search",
+    "level": "validated",
+    "weight": "heavy",
+    "version": "0.1.0",
+    "releases": [
+      "DECam",
+      "ZTF"
+    ],
+    "routes": [],
+    "availability": {
+      "state": "available"
+    },
+    "calibration": null
+  },
+  {
+    "id": "slow_movers",
+    "title": "Synthetic fixture: slow movers in TESS stares",
+    "summary": "Stacked TESS frames along trial paths.",
+    "kind": "search",
+    "level": "validated",
+    "weight": "heavy",
+    "version": "0.1.0",
+    "releases": [
+      "TESS"
+    ],
+    "routes": [],
+    "availability": {
+      "state": "available"
+    },
+    "calibration": null
+  },
+  {
+    "id": "transients",
+    "title": "Synthetic fixture: alerts in this patch",
+    "summary": "What the brokers and TNS already hold in the patch. A context layer.",
+    "kind": "context",
+    "level": "context",
+    "weight": "light",
+    "version": "1.0.0",
+    "releases": [
+      "ALeRCE",
+      "Lasair",
+      "TNS"
+    ],
+    "routes": [],
+    "availability": {
+      "state": "available"
+    },
+    "calibration": null
+  },
+  {
+    "id": "dark_companions",
+    "title": "Synthetic fixture: Gaia DR4 dark companions",
+    "summary": "A cross-match with DPAC's table.",
+    "kind": "context",
+    "level": "off",
+    "weight": "light",
+    "version": "0.0.0",
+    "releases": [
+      "Gaia DR4"
+    ],
+    "routes": [],
+    "availability": {
+      "state": "disabled",
+      "reason": "hunt:dark_companions:needs_release:gaia_dr4"
+    },
+    "calibration": null
+  }
+]

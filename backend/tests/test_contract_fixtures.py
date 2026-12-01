@@ -26,6 +26,8 @@ from app.contract.area_live_plan_schema import LiveAreaPlan
 from app.contract.area_spectra_schema import AreaSpectra
 from app.contract.area_summary_schema import AreaSummary
 from app.contract.area_tracks_schema import AreaTracks
+from app.contract.hunt_row_schema import HuntRow
+from app.contract.hunt_rows_schema import HuntRows
 from app.contract.object_card_schema import ObjectCard
 from app.contract.render_params_schema import RenderParams
 from app.contract.run_list_schema import RunList
@@ -92,6 +94,8 @@ MODELS: dict[str, type[BaseModel]] = {
     "run-list": RunList,
     "run-results": RunResults,
     "scan-plan": ScanPlan,
+    "hunt-row": HuntRow,
+    "hunt-rows": HuntRows,
 }
 
 

@@ -1,0 +1,41 @@
+{
+  "hunt": "active_asteroids",
+  "version": "0.1.0",
+  "state": "not_covered",
+  "source_line": "Not covered · DECam and ZTF images (synthetic fixture) · active_asteroids v0.1.0",
+  "selection": [],
+  "coverage": {
+    "squares_covered": 0,
+    "squares_total": 4,
+    "not_covered": [
+      {
+        "square": 0,
+        "code": "hunt:active_asteroids:not_covered:outside_footprint"
+      }
+    ]
+  },
+  "totals": {
+    "candidates": null,
+    "recovered": null,
+    "ruled_out": null,
+    "unsure": null,
+    "unchecked": null
+  },
+  "rows": [],
+  "method": "Synthetic fixture: the patch lies outside the footprint of the archive images.",
+  "missing": [
+    "hunt:active_asteroids:not_covered:outside_footprint"
+  ],
+  "provenance": [
+    {
+      "keys": [
+        "rows"
+      ],
+      "tag": "measured",
+      "source": "synthetic fixture: survey values of the hunt's inputs",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    }
+  ],
+  "computed_at": "2026-11-17T09:00:00Z",
+  "cached_at": null
+}

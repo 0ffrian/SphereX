@@ -1,0 +1,64 @@
+{
+  "hunt": "dimmers",
+  "version": "0.1.0",
+  "state": "done",
+  "source_line": "Done · TESS (synthetic fixture) · dimmers v0.1.0 · experimental: known objects only",
+  "selection": [
+    {
+      "key": "tmag",
+      "op": "lte",
+      "value": 13
+    }
+  ],
+  "coverage": {
+    "moc": "runs/fixture/dimmers.moc.fits",
+    "not_covered": []
+  },
+  "totals": {
+    "candidates": 0,
+    "recovered": 2,
+    "ruled_out": 0,
+    "unsure": 0,
+    "unchecked": 0
+  },
+  "rows": [
+    {
+      "row_id": "D1",
+      "status": "recovery",
+      "title": "Known single dip",
+      "facts": "one dip · 1.1% deep",
+      "ra": 80.6603,
+      "dec": -9.8802,
+      "squares": [
+        4
+      ]
+    },
+    {
+      "row_id": "P1",
+      "status": "recovery",
+      "title": "Known planet candidate",
+      "facts": "4.21 days · 0.8% deep",
+      "ra": 80.1102,
+      "dec": -10.2205,
+      "squares": [
+        4
+      ]
+    }
+  ],
+  "method": "Synthetic fixture: transit search on a capped sample; experimental, so it returns known objects only.",
+  "missing": [
+    "hunt:dimmers:gate_not_passed"
+  ],
+  "provenance": [
+    {
+      "keys": [
+        "rows"
+      ],
+      "tag": "measured",
+      "source": "synthetic fixture: survey values of the hunt's inputs",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    }
+  ],
+  "computed_at": "2026-11-17T09:00:00Z",
+  "cached_at": null
+}

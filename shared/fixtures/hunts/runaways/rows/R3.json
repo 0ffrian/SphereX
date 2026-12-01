@@ -1,0 +1,89 @@
+{
+  "row_id": "R3",
+  "hunt": "runaways",
+  "hunt_version": "1.0.0",
+  "status": "ruled_out",
+  "title": "Ruled out: poor parallax",
+  "facts": "speed 540 km/s on the sky",
+  "ra": 302.3305,
+  "dec": 39.8806,
+  "epoch": "2016.0",
+  "squares": [
+    3
+  ],
+  "ids": {
+    "gaia_dr3": "fixture:gaia-r3"
+  },
+  "evidence": [
+    {
+      "key": "pm_mas_yr",
+      "label": "Proper motion",
+      "value": 48.0,
+      "unit": "mas/yr",
+      "uncertainty": 0.1,
+      "tag": "measured"
+    },
+    {
+      "key": "parallax_mas",
+      "label": "Parallax",
+      "value": 0.9,
+      "unit": "mas",
+      "uncertainty": 0.03,
+      "tag": "measured"
+    },
+    {
+      "key": "speed_km_s",
+      "label": "Speed on the sky",
+      "value": 540.0,
+      "unit": "km/s",
+      "uncertainty": 6.0,
+      "tag": "derived",
+      "method": "4.74 * proper motion / parallax"
+    }
+  ],
+  "checks": [
+    {
+      "id": "parallax_quality",
+      "label": "Parallax well measured",
+      "result": "fail",
+      "tag": "measured",
+      "note": "error larger than 30% of the value"
+    }
+  ],
+  "matches": [
+    {
+      "catalogue": "SIMBAD",
+      "version": "synthetic fixture 2026-11-15",
+      "result": "none",
+      "radius_arcsec": 5.0,
+      "fetched_at": "2026-11-17T08:30:00Z",
+      "tag": "derived"
+    }
+  ],
+  "expected_snr": 5.2,
+  "rates": null,
+  "routes": [],
+  "series": [],
+  "images": [],
+  "missing": [],
+  "provenance": [
+    {
+      "keys": [
+        "pm_mas_yr",
+        "parallax_mas"
+      ],
+      "tag": "measured",
+      "source": "synthetic fixture: Gaia DR3 astrometry",
+      "release": "Gaia DR3",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    },
+    {
+      "keys": [
+        "speed_km_s"
+      ],
+      "tag": "derived",
+      "source": "synthetic fixture: speed from proper motion and parallax",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "row_id": "V1",
+  "hunt": "variables",
+  "hunt_version": "1.0.0",
+  "status": "candidate",
+  "title": "Eclipsing pair",
+  "facts": "0.4127 days · 18% deep",
+  "ra": 150.1234,
+  "dec": 2.2101,
+  "epoch": "2016.0",
+  "squares": [
+    18
+  ],
+  "ids": {
+    "gaia_dr3": "fixture:gaia-v1",
+    "tess": "fixture:tic-v1",
+    "ztf": [
+      "fixture:ztf-v1a",
+      "fixture:ztf-v1b"
+    ]
+  },
+  "evidence": [
+    {
+      "key": "period_d",
+      "label": "Period",
+      "value": 0.4127,
+      "unit": "d",
+      "uncertainty": 0.0001,
+      "tag": "measured",
+      "note": "same in TESS and ZTF"
+    },
+    {
+      "key": "amplitude",
+      "label": "Depth",
+      "value": 0.18,
+      "unit": "fraction",
+      "uncertainty": 0.01,
+      "tag": "measured"
+    },
+    {
+      "key": "type",
+      "label": "Type",
+      "value": "contact eclipsing pair (suggested)",
+      "tag": "derived",
+      "method": "random forest on light-curve features",
+      "probability": 0.81
+    }
+  ],
+  "checks": [
+    {
+      "id": "alias",
+      "label": "Not a 1-day alias",
+      "result": "pass",
+      "tag": "derived"
+    },
+    {
+      "id": "second_dataset",
+      "label": "Same period in a second data set",
+      "result": "pass",
+      "tag": "measured"
+    }
+  ],
+  "matches": [
+    {
+      "catalogue": "VSX",
+      "version": "synthetic fixture 2026-11-15",
+      "result": "none",
+      "radius_arcsec": 5.0,
+      "fetched_at": "2026-11-17T08:30:00Z",
+      "tag": "derived"
+    }
+  ],
+  "caution": {
+    "code": "crowded_field",
+    "title": "Crowded field",
+    "line": "A star 40 arcsec away could cause the dip."
+  },
+  "expected_snr": 23.4,
+  "rates": {
+    "completeness": {
+      "value": 0.9,
+      "band": [
+        0.86,
+        0.93
+      ],
+      "from": "fitted curve at expected S/N 23.4",
+      "calibration_id": "variables-1.0.0-fixture",
+      "scope": "average over the reference fields"
+    },
+    "false_candidates": {
+      "range": [
+        0.0019,
+        0.0026
+      ],
+      "per": "star",
+      "controls": [
+        "magnitudes shuffled at fixed times",
+        "constant stars"
+      ],
+      "tuned_on_controls": false,
+      "calibration_id": "variables-1.0.0-fixture"
+    }
+  },
+  "routes": [],
+  "series": [
+    {
+      "name": "tess",
+      "tag": "measured",
+      "x": "phase",
+      "y": "rel_flux",
+      "points": [
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.25,
+          0.82
+        ],
+        [
+          0.5,
+          1.0
+        ],
+        [
+          0.75,
+          0.82
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "name": "fit",
+      "tag": "model_dependent",
+      "x": "phase",
+      "y": "rel_flux",
+      "points": [
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.25,
+          0.83
+        ],
+        [
+          0.5,
+          1.0
+        ],
+        [
+          0.75,
+          0.83
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "images": [],
+  "missing": [],
+  "provenance": [
+    {
+      "keys": [
+        "period_d",
+        "amplitude"
+      ],
+      "tag": "measured",
+      "source": "synthetic fixture: TESS and ZTF points",
+      "release": "ZTF DR24, TESS S6",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    },
+    {
+      "keys": [
+        "type"
+      ],
+      "tag": "derived",
+      "source": "synthetic fixture: random forest on light-curve features",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "hunt": "ir_excess",
+  "version": "1.0.0",
+  "state": "done",
+  "source_line": "Done · WISE and SPHEREx (synthetic fixture) · ir_excess v1.0.0 · 3 squares",
+  "selection": [
+    {
+      "key": "excess",
+      "op": "gte",
+      "value": 3
+    }
+  ],
+  "coverage": {
+    "squares_covered": 3,
+    "squares_total": 3,
+    "not_covered": []
+  },
+  "totals": {
+    "candidates": 0,
+    "recovered": 1,
+    "ruled_out": 1,
+    "unsure": 1,
+    "unchecked": 1
+  },
+  "rows": [
+    {
+      "row_id": "X1",
+      "status": "measurement",
+      "title": "Warm dust or a blend",
+      "facts": "9x at 22 um",
+      "ra": 45.1102,
+      "dec": 30.2208,
+      "squares": [
+        1
+      ]
+    },
+    {
+      "row_id": "X2",
+      "status": "recovery",
+      "title": "Known excess",
+      "facts": "6x at 22 um",
+      "ra": 45.6609,
+      "dec": 30.7705,
+      "squares": [
+        1
+      ]
+    },
+    {
+      "row_id": "X3",
+      "status": "ruled_out",
+      "title": "Ruled out: a blend",
+      "facts": "4x at 22 um",
+      "ra": 46.2203,
+      "dec": 30.0907,
+      "squares": [
+        2
+      ]
+    },
+    {
+      "row_id": "X4",
+      "status": "unsure",
+      "title": "Needs a look",
+      "facts": "3x at 22 um",
+      "ra": 46.7704,
+      "dec": 30.4401,
+      "squares": [
+        2
+      ]
+    },
+    {
+      "row_id": "X5",
+      "status": "unchecked",
+      "title": "Not checked against SIMBAD",
+      "facts": "5x at 22 um",
+      "ra": 47.3301,
+      "dec": 30.9902,
+      "squares": [
+        3
+      ]
+    }
+  ],
+  "method": "Synthetic fixture: measured excess over a stellar template at 22 um, a blend check in WISE.",
+  "missing": [],
+  "provenance": [
+    {
+      "keys": [
+        "rows"
+      ],
+      "tag": "measured",
+      "source": "synthetic fixture: survey values of the hunt's inputs",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    }
+  ],
+  "computed_at": "2026-11-17T09:00:00Z",
+  "cached_at": null
+}

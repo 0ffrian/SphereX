@@ -8,6 +8,7 @@ The data contract, shared by the backend and the frontend ([D-18](../docs/decisi
 - `schemas/render-params.schema.json`: RenderParams (R3.4), `VisibleMode` (D-23) and `HapticProfile` (R8.8). It refers to the card schema for the shared types
 - `schemas/area-*.schema.json`: the six Area search replies of [A17.8](../docs/architecture/moving-objects/area-contract.md#a178-endpoints) (issue #92, shape choices in [Q-208](../docs/decisions/moving-objects.md)); see [Area search](#area-search-schemas-and-fixtures) below
 - `schemas/hunt-register.schema.json`: the Discovery hunt register, `GET /v1/hunts` ([A22.7.1](../docs/architecture/discovery-hunts.md#a2271-endpoints); issue #221, [Q-529](../docs/decisions/discovery-hunts.md))
+- `schemas/hunt-row.schema.json` and `schemas/hunt-rows.schema.json`: one hunt row in full (`GET /v1/runs/{run_id}/hunts/{hunt_id}/rows/{row_id}`) and the list reply of one hunt (`.../rows`), [A22.7.3](../docs/architecture/discovery-hunts.md#a2273-the-row) and [A22.7.1](../docs/architecture/discovery-hunts.md#a2271-endpoints) (issue #224, [Q-530](../docs/decisions/discovery-hunts.md)); see [Hunt rows](#hunt-rows-schemas-and-fixtures) below
 - `schemas/track-path.schema.json`: the Track path reply `GET /v1/objects/{id}/path` ([A19.5](../docs/architecture/moving-objects/track.md#a195-path-endpoint), [A19.13](../docs/architecture/moving-objects/track-contract.md#a1913-contract); issue #74); see [Track](#track-fixture) below
 
 They are JSON Schema **draft-07**, the draft that both generators and both validators handle fully. `schemas/` is the single source: never edit the generated code. After changing a schema, run one command per side and commit the result:
@@ -91,6 +92,31 @@ Six schemas, one per JSON reply of [A17.8](../docs/architecture/moving-objects/a
 `index.json` lists both; each area folder holds `summary.json`, `known.json`, `dots.json`, `tracks.json`, `checks.json` and a header-only `export.ecsv` stub (the real writer is P7, A17.7). The dev fixture server serves them at `/v1/areas…` (`frontend/fixtures/areas.ts`). Tests: `backend/tests/test_area_contract.py`, `backend/tests/test_area_fixtures.py`, `frontend/src/contract/areaFixtures.test.ts`, `frontend/src/fixturesArea.test.ts`, and the area cases in `fixtures/invalid/cases.json`.
 
 Tests: `backend/tests/test_contract_fixtures.py` and `frontend/src/contract/fixtures.test.ts`. Open contract questions: Q-33 to Q-42 in [decisions/contract.md](../docs/decisions/contract.md), Q-64 in [platform-hosting.md](../docs/decisions/platform-hosting.md) and Q-65 in [rendering-bodies.md](../docs/decisions/rendering-bodies.md) (index: [decisions/README.md](../docs/decisions/README.md)). The frontend's own M1 fixtures stay in `frontend/fixtures/` (Q-30).
+
+## Hunt rows: schemas and fixtures
+
+`schemas/hunt-row.schema.json` holds the row (A22.7.3) and the definitions the list reply shares; `schemas/hunt-rows.schema.json` is the list reply. They refer to `hunt-register.schema.json` for `HuntId`. The run record and the scan plan gain their `hunts` in the HN-2 tickets, not here.
+
+- **Provenance.** Every `evidence` value, `check`, `series` and `provenance` entry carries a `HuntTag`: `measured`, `derived` or `model_dependent`. A22.8.1 says nothing in a hunt is `artistic` and none is `inferred_from_analog`, so the schema refuses both. A test checks that each evidence key has a `provenance` entry with the same tag.
+- **`row_id`.** A letter and a number (`V7`); `if`/`then` rules tie the letter to the hunt (V variables, W cold worlds, P and D dimmers, T and K asteroids, A active asteroids, M slow movers, R runaways, X infrared excess, B dark companions). A22.7.3 gives H7 (alerts) no letter, so it has no rows yet.
+- **Status rules in the schema.** A `candidate` has at least one known-object check and every one found nothing, and no failed check; a `recovery` has a `match`; a `ruled_out` has a failed check; an `unchecked` has a failed query (`matches[].result` `error`, "not checked is not clean", A22.3.6).
+- **`rates`** is `null` or an object whose completeness always has its interval, source and calibration id (a rate without them is not shown, A22.3.6).
+- The generated types cannot express the `if`/`then` rules: validate with a real validator (`jsonschema`, `ajv`).
+
+`fixtures/hunts/` is one synthetic run, all of it marked "synthetic fixture" (the dev-only Fixture badge, Q-32). `register.json` is the register of all ten hunts (one disabled, one experimental, one context layer); `<hunt>/rows.json` is the list reply and `<hunt>/rows/<row_id>.json` the rows.
+
+| Hunt | State | What it shows |
+|---|---|---|
+| `variables` | done | candidate, recovery, ruled out, unsure, unchecked, with rates |
+| `cold_worlds` | done with a coverage gap | adds a measurement; one part of the patch not covered |
+| `asteroids` | done | tracks (T) and known rocks (K), with a `possible` pair; no rates |
+| `runaways`, `ir_excess` | done | the same statuses; `ir_excess` returns measurements, not candidates |
+| `dimmers` | done, experimental | recoveries only, no rates, `gate_not_passed` |
+| `slow_movers` | failed | no rows, the archive code in `missing` |
+| `active_asteroids` | not covered | no rows, `not_covered` code |
+| `dark_companions` | disabled (register only) | waits for Gaia DR4 |
+
+A failed or not covered hunt serves no rows (A22.7.1: rows only for done hunts), so the "one candidate per hunt" rule holds for the hunts that are done. Synthetic values are round placeholders, not results for any real object. Tests: `backend/tests/test_hunt_fixtures.py` (rules, ids, totals, claim words) and `frontend/src/contract/huntFixtures.test.ts`. The sample bundle comes with #227; the frontend fixtures server does not serve these routes yet.
 
 ## Track fixture
 
