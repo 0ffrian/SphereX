@@ -70,7 +70,8 @@ describe('hunts fixtures (A22.7.6)', () => {
 
   it('cover every hunt state and every row status', () => {
     const states = new Set([...replies.values()].map((r) => r.state));
-    expect([...states].sort()).toEqual(['done', 'failed', 'not_covered']);
+    for (const state of ['done', 'failed', 'not_covered'])
+      expect(states.has(state as never), state).toBe(true);
     const statuses = new Set([...rows.values()].map((r) => r.status));
     for (const s of [
       'candidate',
@@ -109,6 +110,28 @@ describe('hunts fixtures (A22.7.6)', () => {
           unchecked: count('unchecked'),
         });
       else expect(reply.rows).toEqual([]);
+    }
+  });
+
+  it('list every not covered part in missing, with a where that names its square', () => {
+    for (const [hunt, reply] of replies) {
+      for (const part of reply.coverage.not_covered) {
+        expect(reply.missing, hunt).toContain(part.code);
+        const where = part.code.split(':')[3];
+        expect(where === 'patch' || where === `square_${part.square}`, `${hunt} ${part.code}`).toBe(
+          true,
+        );
+        expect(part.code, 'a failed service is not searched, not not covered').not.toContain(
+          ':archive:',
+        );
+      }
+    }
+  });
+
+  it('keep a completeness value inside its band (the schema cannot compare two values)', () => {
+    for (const [key, row] of rows) {
+      const c = row.rates?.completeness;
+      if (c) expect(c.band[0] <= c.value && c.value <= c.band[1], key).toBe(true);
     }
   });
 

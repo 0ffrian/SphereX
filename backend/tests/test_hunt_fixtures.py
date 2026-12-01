@@ -37,8 +37,10 @@ LETTERS = {
     "dark_companions": "B",
 }
 
-# A22.3.6, whole words and case-insensitive; the same rules as frontend/src/test/claimWords.ts.
+# A22.3.6, whole words and case-insensitive; the same rules as frontend/src/test/claimWords.ts,
+# which test_claim_rules_match_the_frontend_helper compares them with.
 CLAIMS = [r"\bdiscovered\b", r"\bnew\b", r"\bconfirmed\b", r"\bfound\s+an?\b"]
+CLAIM_WORDS_TS = SHARED.parent / "frontend" / "src" / "test" / "claimWords.ts"
 
 STATUS_TOTAL = {
     "candidate": "candidates",
@@ -102,8 +104,12 @@ def test_run_has_every_hunt_state_of_a22_7_6() -> None:
     gaps = [h for h in DONE if REPLIES[h]["coverage"]["not_covered"]]
     assert gaps and set(DONE) - set(gaps)
     by_id = {h["id"]: h for h in REGISTER}
-    # every hunt of the register is in the run, as rows or as a reason it has none
+    # every hunt of the register is in the run, except the two that have no rows by design: a
+    # context layer (H7 has no candidates and no row-id letter) and a disabled hunt (A22.7.6)
     assert set(REPLIES) <= set(by_id)
+    for hunt in set(by_id) - set(REPLIES):
+        entry = by_id[hunt]
+        assert entry["level"] == "context" or entry["availability"]["state"] == "disabled", hunt
     # a failed or not covered hunt serves no rows and says why
     for hunt, reply in REPLIES.items():
         if reply["state"] != "done":
@@ -116,7 +122,7 @@ def test_run_has_every_hunt_state_of_a22_7_6() -> None:
     for hunt in experimental:
         assert all(r["rates"] is None for r in _rows_of(hunt))
         assert all(r["status"] != "candidate" for r in _rows_of(hunt))
-        assert "hunt:dimmers:gate_not_passed" in REPLIES[hunt]["missing"]
+        assert f"hunt:{hunt}:gate_not_passed" in REPLIES[hunt]["missing"]
 
 
 def test_versions_agree_with_the_register() -> None:
@@ -251,6 +257,35 @@ def test_claim_rules_catch_the_words_and_pass_the_tool_name() -> None:
         assert not hits(good), good
 
 
+def test_claim_rules_match_the_frontend_helper() -> None:
+    # One list of rules, two copies: this fails when one of them is edited and the other is not.
+    source = CLAIM_WORDS_TS.read_text(encoding="utf-8")
+    assert re.findall(r"pattern: /(.+?)/gi\b", source) == CLAIMS
+
+
+def test_not_covered_parts_are_listed_in_missing_and_add_up() -> None:
+    for hunt, reply in REPLIES.items():
+        coverage = reply["coverage"]
+        for part in coverage["not_covered"]:
+            assert part["code"] in reply["missing"], (hunt, part)
+            where = part["code"].split(":")[3]
+            assert where == "patch" or where == f"square_{part['square']}", (hunt, part)
+        if "squares_total" in coverage and reply["state"] != "failed":
+            squares = [p for p in coverage["not_covered"] if "square" in p]
+            assert coverage["squares_covered"] + len(squares) == coverage["squares_total"], hunt
+        # a failed service is "not searched", not "not covered" (A22.3.6, A22.7.4)
+        assert not any(":archive:" in p["code"] for p in coverage["not_covered"]), hunt
+
+
+def test_a_completeness_value_lies_inside_its_band() -> None:
+    # JSON Schema (draft-07) cannot compare two values, so the fixtures are checked here.
+    for key, row in ROWS.items():
+        completeness = (row["rates"] or {}).get("completeness")
+        if completeness:
+            low, high = completeness["band"]
+            assert low <= completeness["value"] <= high, key
+
+
 def test_schema_rejects_the_defects_the_rules_name() -> None:
     row = ROWS[("variables", "V1")]
     validator = VALIDATORS["hunt-row"]
@@ -268,6 +303,23 @@ def test_schema_rejects_the_defects_the_rules_name() -> None:
         },
         "an artistic value": {**row, "evidence": [{**row["evidence"][0], "tag": "artistic"}]},
         "an unknown field": {**row, "claim": "discovered"},
+        "a match with no tag": {
+            **row,
+            "matches": [{k: v for k, v in row["matches"][0].items() if k != "tag"}],
+        },
+        "a finished query with no fetch time": {
+            **row,
+            "matches": [{**row["matches"][0], "fetched_at": None}],
+        },
+        "a failed query with a fetch time": {
+            **row,
+            "matches": [{**row["matches"][0], "result": "error"}],
+        },
+        "a not covered code with no where": {
+            **row,
+            "missing": ["hunt:variables:not_covered:outside_footprint"],
+        },
+        "a code of no known kind": {**row, "missing": ["hunt:variables:whatever"]},
     }
     for label, bad in cases.items():
         assert not validator.is_valid(bad), label

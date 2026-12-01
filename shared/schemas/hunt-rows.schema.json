@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "hunt-rows.schema.json",
   "title": "HuntRows",
-  "description": "The rows of one hunt, merged across units, with stable ids (A22.7.1, issue #224): GET /v1/runs/{run_id}/hunts/{hunt_id}/rows. Served for hunts that are done (409 hunt_not_done otherwise); a hunt that is not done has no rows.",
+  "description": "The rows of one hunt, merged across units, with stable ids (A22.7.1, issue #224): GET /v1/runs/{run_id}/hunts/{hunt_id}/rows. A22.7.1 serves rows for a hunt that is done and answers 409 hunt_not_done otherwise. This schema also models the reply of a failed, stopped or not covered hunt, with `rows` empty and the reason in `missing`; that amends A22.7.1 and is proposed in Q-530 (point 9) for Moon to confirm.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -87,7 +87,7 @@
   "definitions": {
     "HuntState": {
       "title": "HuntState",
-      "description": "The state of one hunt in a run (A22.7.2). Rows are served only when it is done; the other states are what a failed, stopped or not covered hunt reports, with `rows` empty and the reason in `missing`.",
+      "description": "The state of one hunt in a run (A22.7.2). A done hunt lists its rows. The other states are what a failed, stopped or not covered hunt reports, with `rows` empty and the reason in `missing` (Q-530 point 9).",
       "type": "string",
       "enum": [
         "queued",
@@ -125,7 +125,7 @@
     },
     "HuntNotCovered": {
       "title": "HuntNotCovered",
-      "description": "A part of the patch without the hunt's input, with its reason code (A22.7.4). A pixel hunt names the square; a catalogue hunt, which works on a MOC, names none. It is never counted as searched.",
+      "description": "A part of the patch without the hunt's input, with its reason code (A22.7.4). A pixel hunt names the square; a catalogue hunt, which works on a MOC, names none and uses `patch` in its code. A unit that a failed service did not search is not here: it is `not searched`, and its archive code goes in `missing` only (A22.3.6, A22.7.4). A not covered part is never counted as searched.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -137,7 +137,7 @@
           "minimum": 0
         },
         "code": {
-          "$ref": "hunt-row.schema.json#/definitions/HuntMissingCode"
+          "$ref": "hunt-row.schema.json#/definitions/HuntNotCoveredCode"
         }
       }
     },

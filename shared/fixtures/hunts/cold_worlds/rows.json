@@ -19,7 +19,7 @@
     "moc": "runs/fixture/cold_worlds.moc.fits",
     "not_covered": [
       {
-        "code": "hunt:cold_worlds:not_covered:outside_footprint"
+        "code": "hunt:cold_worlds:not_covered:patch:outside_footprint"
       }
     ]
   },
@@ -100,7 +100,7 @@
   ],
   "method": "Synthetic fixture: CatWISE colour and motion cuts, then a template fit to the SPHEREx spectrum.",
   "missing": [
-    "hunt:cold_worlds:not_covered:outside_footprint"
+    "hunt:cold_worlds:not_covered:patch:outside_footprint"
   ],
   "provenance": [
     {

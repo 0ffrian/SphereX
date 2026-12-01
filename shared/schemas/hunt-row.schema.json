@@ -522,9 +522,15 @@
     },
     "HuntMissingCode": {
       "title": "HuntMissingCode",
-      "description": "A refusal code of the hunt namespaces (A22.7.4), for example hunt:variables:known_check:vsx. Never shown raw.",
+      "description": "A refusal code of the hunt namespaces (A22.7.4), for example hunt:variables:known_check:vsx. The kinds are not_covered (with where and a reason), needs_release, not_built, archive, known_check, calibration, sample_limited and gate_not_passed; any other code is refused. Never shown raw.",
       "type": "string",
-      "pattern": "^hunt:[a-z_]+:[a-z0-9_:]+$"
+      "pattern": "^(hunt:[a-z_]+:not_covered:(square_[0-9]+|patch):(no_sector|south_of_ztf|outside_footprint|no_visit_pair)|hunt:[a-z_]+:(needs_release:[a-z0-9_]+|not_built|archive:[a-z0-9_]+|known_check:[a-z0-9_]+|calibration:(none|outside)|sample_limited:[a-z0-9_]+|gate_not_passed))$"
+    },
+    "HuntNotCoveredCode": {
+      "title": "HuntNotCoveredCode",
+      "description": "hunt:<id>:not_covered:<where>:<reason> (A22.7.4). <where> is square_<n> for a pixel hunt, or patch for a catalogue hunt that works on a MOC; <reason> is one of no_sector, south_of_ztf, outside_footprint and no_visit_pair. Example: hunt:variables:not_covered:square_29:no_visit_pair.",
+      "type": "string",
+      "pattern": "^hunt:[a-z_]+:not_covered:(square_[0-9]+|patch):(no_sector|south_of_ztf|outside_footprint|no_visit_pair)$"
     },
     "HuntIds": {
       "title": "HuntIds",
@@ -637,7 +643,7 @@
     },
     "HuntMatch": {
       "title": "HuntMatch",
-      "description": "The outcome of one known-object query (A22.5, cross-matching). none: the query ran and found nothing, which is the only case that may be worded \"not in X\". match: a known object, named in `identifier`. error: the query failed, so the row is unchecked and \"not checked\" is never \"clean\" (A22.3.6).",
+      "description": "The outcome of one known-object query (A22.5, cross-matching). Every outcome carries a tag (A22.8.1): derived, or model_dependent for H4 (R-20). `fetched_at` is null when the query failed and a time otherwise (A22.8.2). none: the query ran and found nothing, which is the only case that may be worded \"not in X\". match: a known object, named in `identifier`. error: the query failed, so the row is unchecked and \"not checked\" is never \"clean\" (A22.3.6).",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -645,7 +651,8 @@
         "version",
         "result",
         "radius_arcsec",
-        "fetched_at"
+        "fetched_at",
+        "tag"
       ],
       "properties": {
         "catalogue": {
@@ -688,6 +695,30 @@
         },
         "tag": {
           "$ref": "#/definitions/HuntTag"
+        }
+      },
+      "if": {
+        "properties": {
+          "result": {
+            "const": "error"
+          }
+        },
+        "required": [
+          "result"
+        ]
+      },
+      "then": {
+        "properties": {
+          "fetched_at": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "fetched_at": {
+            "$ref": "#/definitions/HuntUtcTime"
+          }
         }
       }
     },

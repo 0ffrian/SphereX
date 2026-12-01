@@ -110,9 +110,20 @@ type HuntMissingCode = Annotated[
     str,
     Field(
         ...,
-        description="A refusal code of the hunt namespaces (A22.7.4), for example hunt:variables:known_check:vsx. Never shown raw.",
-        pattern="^hunt:[a-z_]+:[a-z0-9_:]+$",
+        description="A refusal code of the hunt namespaces (A22.7.4), for example hunt:variables:known_check:vsx. The kinds are not_covered (with where and a reason), needs_release, not_built, archive, known_check, calibration, sample_limited and gate_not_passed; any other code is refused. Never shown raw.",
+        pattern="^(hunt:[a-z_]+:not_covered:(square_[0-9]+|patch):(no_sector|south_of_ztf|outside_footprint|no_visit_pair)|hunt:[a-z_]+:(needs_release:[a-z0-9_]+|not_built|archive:[a-z0-9_]+|known_check:[a-z0-9_]+|calibration:(none|outside)|sample_limited:[a-z0-9_]+|gate_not_passed))$",
         title="HuntMissingCode",
+    ),
+]
+
+
+type HuntNotCoveredCode = Annotated[
+    str,
+    Field(
+        ...,
+        description="hunt:<id>:not_covered:<where>:<reason> (A22.7.4). <where> is square_<n> for a pixel hunt, or patch for a catalogue hunt that works on a MOC; <reason> is one of no_sector, south_of_ztf, outside_footprint and no_visit_pair. Example: hunt:variables:not_covered:square_29:no_visit_pair.",
+        pattern="^hunt:[a-z_]+:not_covered:(square_[0-9]+|patch):(no_sector|south_of_ztf|outside_footprint|no_visit_pair)$",
+        title="HuntNotCoveredCode",
     ),
 ]
 
@@ -148,7 +159,7 @@ class HuntMatch(BaseModel):
     fetched_at: HuntUtcTime | None
     identifier: str | None = Field(None, min_length=1)
     separation_arcsec: float | None = Field(None, ge=0.0)
-    tag: HuntTag | None = None
+    tag: HuntTag
 
 
 class HuntCaution(BaseModel):

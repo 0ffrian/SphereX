@@ -597,11 +597,11 @@ export type HuntTag = 'measured' | 'derived' | 'model_dependent';
 export type HuntUtcTime = string;
 export type HuntDate = string;
 /**
- * A refusal code of the hunt namespaces (A22.7.4), for example hunt:variables:known_check:vsx. Never shown raw.
+ * A refusal code of the hunt namespaces (A22.7.4), for example hunt:variables:known_check:vsx. The kinds are not_covered (with where and a reason), needs_release, not_built, archive, known_check, calibration, sample_limited and gate_not_passed; any other code is refused. Never shown raw.
  */
 export type HuntMissingCode = string;
 /**
- * The state of one hunt in a run (A22.7.2). Rows are served only when it is done; the other states are what a failed, stopped or not covered hunt reports, with `rows` empty and the reason in `missing`.
+ * The state of one hunt in a run (A22.7.2). A done hunt lists its rows. The other states are what a failed, stopped or not covered hunt reports, with `rows` empty and the reason in `missing` (Q-530 point 9).
  */
 export type HuntState =
   'queued' | 'running' | 'paused' | 'done' | 'failed' | 'stopped' | 'not_covered';
@@ -609,6 +609,10 @@ export type HuntState =
  * The limit of a cut: a number, a word, a flag, or a list (the two ends of a range, or a set of values).
  */
 export type HuntCutValue = number | string | boolean | (number | string)[];
+/**
+ * hunt:<id>:not_covered:<where>:<reason> (A22.7.4). <where> is square_<n> for a pixel hunt, or patch for a catalogue hunt that works on a MOC; <reason> is one of no_sector, south_of_ztf, outside_footprint and no_visit_pair. Example: hunt:variables:not_covered:square_29:no_visit_pair.
+ */
+export type HuntNotCoveredCode = string;
 
 /**
  * Bundle root: exists only so that every schema compiles into this one file.
@@ -1868,7 +1872,7 @@ export interface HuntCheck {
   note?: string;
 }
 /**
- * The outcome of one known-object query (A22.5, cross-matching). none: the query ran and found nothing, which is the only case that may be worded "not in X". match: a known object, named in `identifier`. error: the query failed, so the row is unchecked and "not checked" is never "clean" (A22.3.6).
+ * The outcome of one known-object query (A22.5, cross-matching). Every outcome carries a tag (A22.8.1): derived, or model_dependent for H4 (R-20). `fetched_at` is null when the query failed and a time otherwise (A22.8.2). none: the query ran and found nothing, which is the only case that may be worded "not in X". match: a known object, named in `identifier`. error: the query failed, so the row is unchecked and "not checked" is never "clean" (A22.3.6).
  */
 export interface HuntMatch {
   catalogue: string;
@@ -1878,7 +1882,7 @@ export interface HuntMatch {
   fetched_at: HuntUtcTime | null;
   identifier?: string;
   separation_arcsec?: number;
-  tag?: HuntTag;
+  tag: HuntTag;
 }
 /**
  * At most one status-dot caution on a row (A22.3.4).
@@ -1964,7 +1968,7 @@ export interface HuntProvenanceEntry {
   fetched_at?: HuntUtcTime;
 }
 /**
- * The rows of one hunt, merged across units, with stable ids (A22.7.1, issue #224): GET /v1/runs/{run_id}/hunts/{hunt_id}/rows. Served for hunts that are done (409 hunt_not_done otherwise); a hunt that is not done has no rows.
+ * The rows of one hunt, merged across units, with stable ids (A22.7.1, issue #224): GET /v1/runs/{run_id}/hunts/{hunt_id}/rows. A22.7.1 serves rows for a hunt that is done and answers 409 hunt_not_done otherwise. This schema also models the reply of a failed, stopped or not covered hunt, with `rows` empty and the reason in `missing`; that amends A22.7.1 and is proposed in Q-530 (point 9) for Moon to confirm.
  */
 export interface HuntRows {
   hunt: HuntId;
@@ -2005,11 +2009,11 @@ export interface HuntCoverage {
   not_covered: HuntNotCovered[];
 }
 /**
- * A part of the patch without the hunt's input, with its reason code (A22.7.4). A pixel hunt names the square; a catalogue hunt, which works on a MOC, names none. It is never counted as searched.
+ * A part of the patch without the hunt's input, with its reason code (A22.7.4). A pixel hunt names the square; a catalogue hunt, which works on a MOC, names none and uses `patch` in its code. A unit that a failed service did not search is not here: it is `not searched`, and its archive code goes in `missing` only (A22.3.6, A22.7.4). A not covered part is never counted as searched.
  */
 export interface HuntNotCovered {
   square?: number;
-  code: HuntMissingCode;
+  code: HuntNotCoveredCode;
 }
 /**
  * Counts read from the stored rows after the merge, never computed in the API (A22.7.2); null until the hunt is done.

@@ -12,7 +12,7 @@ type HuntState = Annotated[
     Literal["queued", "running", "paused", "done", "failed", "stopped", "not_covered"],
     Field(
         ...,
-        description="The state of one hunt in a run (A22.7.2). Rows are served only when it is done; the other states are what a failed, stopped or not covered hunt reports, with `rows` empty and the reason in `missing`.",
+        description="The state of one hunt in a run (A22.7.2). A done hunt lists its rows. The other states are what a failed, stopped or not covered hunt reports, with `rows` empty and the reason in `missing` (Q-530 point 9).",
         title="HuntState",
     ),
 ]
@@ -23,7 +23,7 @@ class HuntNotCovered(BaseModel):
         extra="forbid",
     )
     square: int | None = Field(None, ge=0)
-    code: hunt_row_schema.HuntMissingCode
+    code: hunt_row_schema.HuntNotCoveredCode
 
 
 class HuntCoverage(BaseModel):
