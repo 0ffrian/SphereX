@@ -21,7 +21,7 @@ Repo `0ffrian/SphereX`. Every `gh` command below takes `-R 0ffrian/SphereX` wher
 - **Assignment belongs to the lead**, the person who assigns tickets and moves them to Ready. Never assign, unassign or move a ticket to Ready.
 - **Start only from Ready**, or resume existing work (step 0). Otherwise stop.
 - **`dev` only.** Branch from `dev`, open the PR against `dev`. Never touch `main`. Never use `--admin`, the bypass checkbox, or any way around the ruleset.
-- **Literal paths.** Shell state does not carry over between Bash calls, and `git -C ""` silently runs in the current directory. Resolve the repo root once (step 1), then write the literal absolute paths into every later command and every brief. Below, `<ROOT>` is the main checkout's absolute path and `<WT>` is `<ROOT>/.worktrees/<n>-<slug>`; replace both with the real paths. Never rely on a variable set in an earlier call; if a block needs one, set it at the top of that same block.
+- **Literal paths.** Shell state does not carry over between Bash calls, and `git -C ""` silently runs in the current directory. Resolve the repo root once (step 0), then write the literal absolute paths into every later command and every brief. Below, `<ROOT>` is the main checkout's absolute path, `<WT>` is `<ROOT>/.worktrees/<n>-<slug>` and `<scratchpad>` is the session's scratchpad directory; replace all three with the real absolute paths. Never rely on a variable set in an earlier call; if a block needs one, set it at the top of that same block.
 - **One worktree per ticket**, made in step 1 and used by every agent after that.
 - **Heavy agents run one at a time.** Red and blue are launched in the same message, but any agent that runs tests, a browser, a bench or a dev server runs alone, with `--workers=1` (Playwright) or `--maxWorkers=2` (Vitest).
 - **Checks are local and real.** Report the numbers the commands printed, never a guess.
@@ -52,7 +52,7 @@ Stop and report when:
 - the response has an `errors` field or `gh` exits non-zero. That is an error, not "no item";
 - `item.id` is null: "#<n> is not on the board; ask the lead." Never `gh project item-add`;
 - the status is not one of the five columns above;
-- the issue is `CLOSED` and its status is not Done.
+- in step 0 only, when no merged PR for this run was found: the issue is `CLOSED` and its status is not Done. (In step 9.6, `CLOSED` with In review is expected right after the close.)
 
 **Set it.** First read the status and check it is the one this step expects (named in the step). If it is already the target, skip the set. If it is anything else, a person has moved the ticket: stop and report. Then set it on that item id and read it back with the query above:
 
@@ -67,7 +67,7 @@ Working copy in `<scratchpad>/ticket-<n>/`:
 - `plan-v1.md`, `red-plan.md`, `blue-plan.md`, `adjudication-plan.md`, `plan-v2.md`
 - `notes.md` (implementer reports, check output)
 - `red-code.md`, `blue-code.md`, `adjudication-code.md`, `pr-review.md`
-- `pr-body.md`
+- `pr-body.md` (always used as `<scratchpad>/ticket-<n>/pr-body.md`)
 
 Experiments go outside the record folder: `<scratchpad>/ticket-<n>-exp/red/` and `<scratchpad>/ticket-<n>-exp/blue/`.
 
@@ -87,42 +87,54 @@ The main session saves every agent's output; agents don't write the record. The 
 ## 0. Pick up
 
 1. Check that `gh auth status` lists the `project` scope. If not, ask the user to run `gh auth refresh -s project` and stop.
-2. Read the ticket: `gh issue view <n> -R 0ffrian/SphereX`, and the status with the Board query (its stop rules apply).
-3. Open blockers: `gh api repos/0ffrian/SphereX/issues/<n>/dependencies/blocked_by --jq '[.[]|select(.state=="open").number]'`. Report them; they don't stop the run (Ready is the lead's call).
-4. Find existing work, so you never make a second branch or PR:
-   - `gh issue develop --list <n> -R 0ffrian/SphereX`
-   - `git ls-remote origin '*/<n>-*'`
-   - `gh pr list -R 0ffrian/SphereX --state all --search "Issue-<n> in:title"`
-5. Decide:
-   - a merged PR for the ticket: go straight to step 9.6 (close). Skip the gate and the merge.
-   - a branch or PR exists: **resume** (below), whatever the status.
-   - otherwise Ready: go to step 1.
-   - otherwise: stop.
-6. Branch name `<prefix>/<n>-<slug>`. The prefix comes from the ticket's Kind: feature `feat`, fix `fix`, docs `docs`, chore `chore`; `feat` if none is given. Slug: 2 to 5 words from the title, lowercase, hyphens.
+2. Resolve the root once and note the printed path as `<ROOT>`:
 
-**Resume** from durable state only (not the scratchpad):
+   ```bash
+   dirname "$(git rev-parse --path-format=absolute --git-common-dir)"
+   ```
+3. Read the ticket: `gh issue view <n> -R 0ffrian/SphereX`, and the status with the Board query (its stop rules apply).
+4. Check who owns it: `gh issue view <n> -R 0ffrian/SphereX --json assignees --jq '[.assignees[].login]'` and `gh api user --jq .login`. If the ticket is assigned to someone else, stop.
+5. Open blockers: `gh api repos/0ffrian/SphereX/issues/<n>/dependencies/blocked_by --jq '[.[]|select(.state=="open").number]'`. Report them; they don't stop the run (Ready is the lead's call).
+6. Find existing work, so you never make a second branch or PR:
+   - `gh issue develop --list <n> -R 0ffrian/SphereX`
+   - `git -C "<ROOT>" ls-remote origin '*/<n>-*'`
+   - `gh pr list -R 0ffrian/SphereX --state all --search "Issue-<n> in:title" --json number,state,headRefName,createdAt`
+
+   The ticket's branch is the one branch found here. More than one candidate branch and no way to tell which is current: stop and report. Closed, unmerged PRs: report them and ignore them. More than one **open** PR for the ticket: stop.
+7. A reused branch must be yours: after `git -C "<ROOT>" fetch origin dev <branch>`, `git -C "<ROOT>" log --format=%ae origin/dev..origin/<branch>` must print only `git -C "<ROOT>" config user.email`. Commits by another author: stop and report.
+8. Decide:
+   - Issue OPEN, status In review, and the newest PR whose head branch is the ticket's branch is merged: go straight to step 9.6 (close). Skip the gate and the merge.
+   - Issue CLOSED, status not Done, and that newest PR is merged: go to step 9.6 (the close is skipped; it sets Done).
+   - An open PR, or a branch with no merged PR: **resume** (below), whatever the status.
+   - Issue OPEN in Ready and only an older merged PR exists (the ticket was reopened): treat it as new work on a new branch `<prefix>/<n>-<slug>-2` (next free suffix) and go to step 1. If it is unclear whether this is new work, stop and report. Never close a reopened ticket because of an old PR.
+   - Nothing exists and the status is Ready: go to step 1.
+   - Otherwise: stop.
+9. Branch name `<prefix>/<n>-<slug>`. The prefix comes from the ticket's Kind: feature `feat`, fix `fix`, docs `docs`, chore `chore`; `feat` if none is given. Slug: 2 to 5 words from the title, lowercase, hyphens.
+
+**Resume** from durable state only (not the scratchpad). Only an **open** PR is resumed.
 
 - the branch and its worktree (`git -C "<ROOT>" worktree list`; make the worktree as in step 1 if it is missing),
 - `git -C "<WT>" status --porcelain` and `git -C "<WT>" log --oneline origin/dev..HEAD`,
-- the PR, and the Review record in its body if step 8 has run.
+- the open PR, and whether its body has a Review record.
 
-Continue at the first step whose output is missing. The status checks before each set still apply. Worktree dirty, but no commits and no PR: stop and report; don't guess what the changes were.
+| Found | Go to |
+|---|---|
+| branch, no commits | step 2 |
+| commits, no PR | step 6: review the existing diff against the ticket. There is no `plan-v2.md`; say so in the briefs and the PR body. |
+| open PR without a Review record | step 8 |
+| open PR with a Review record | step 9 |
+
+The status checks before each set still apply. Worktree dirty, but no commits and no PR: stop and report; don't guess what the changes were.
 
 ## 1. Branch, worktree, In progress
 
-Resolve the root once and note the printed path as `<ROOT>`:
-
-```bash
-dirname "$(git rev-parse --path-format=absolute --git-common-dir)"
-```
-
-Then, with the literal paths:
+With the literal paths:
 
 ```bash
 gh issue develop <n> -R 0ffrian/SphereX --base dev --name <branch>
 git -C "<ROOT>" fetch origin <branch>
-git -C "<ROOT>" worktree add "<ROOT>/.worktrees/<n>-<slug>" <branch>
 git -C "<ROOT>" check-ignore -q .worktrees/x || echo '.worktrees/' >> "$(git -C "<ROOT>" rev-parse --path-format=absolute --git-common-dir)/info/exclude"
+git -C "<ROOT>" worktree add "<ROOT>/.worktrees/<n>-<slug>" <branch>
 ```
 
 - `gh issue develop` links the branch to the issue. Never make the branch with `git worktree add -b` or `git switch -c`: that branch is not linked.
@@ -177,29 +189,29 @@ Save `red-code.md` and `blue-code.md`, write `adjudication-code.md`. Launch `aut
 ## 7. Push, PR, In review, link check
 
 1. `git -C "<WT>" push -u origin <branch>`
-2. Write `pr-body.md` **without** the Review record, so the second review is not anchored on it:
+2. Write `<scratchpad>/ticket-<n>/pr-body.md` **without** the Review record, so the second review is not anchored on it:
    - `Closes #<n>`
    - Summary
    - Spec-gap choices and assumptions
    - Test evidence (commands and the numbers they printed)
    - Follow-up drafts
-   - The line: "After merge: `/sx-ticket-run <n>` or `gh issue close <n>`. PRs into `dev` do not close issues."
+   - The line: "After merge: `/sx-ticket-run <n>` or `gh issue close <n> -R 0ffrian/SphereX`. PRs into `dev` do not close issues."
    - The attribution line the session gives
-3. No PR yet: `gh pr create -R 0ffrian/SphereX --base dev --head <branch> --title "Issue-<n>: <title>" --body-file pr-body.md`. A PR already exists (step 0): `gh pr edit <pr> -R 0ffrian/SphereX --body-file pr-body.md` instead. Confirm `gh pr view <pr> --json baseRefName` says `dev`.
+3. No PR yet: `gh pr create -R 0ffrian/SphereX --base dev --head <branch> --title "Issue-<n>: <title>" --body-file <scratchpad>/ticket-<n>/pr-body.md`. A PR already exists (step 0): `gh pr edit <pr> -R 0ffrian/SphereX --body-file <scratchpad>/ticket-<n>/pr-body.md` instead. Confirm `gh pr view <pr> -R 0ffrian/SphereX --json baseRefName` says `dev`.
 4. Set **In review** (`df73e18b`); expected status: In progress. Read it back.
 5. Link check. Record the raw output of both:
    - `gh pr view <pr> -R 0ffrian/SphereX --json closingIssuesReferences`
    - `gh api graphql -F n=<n> -f query='query($n:Int!){repository(owner:"0ffrian",name:"SphereX"){issue(number:$n){closedByPullRequestsReferences(first:10,includeClosedPrs:true){nodes{number state baseRefName}}}}}'`
 
-   If the PR is missing from either, don't retry and don't work around it (the API has no mutation for it). Add "Not linked: link by hand in the issue sidebar → Development" to `pr-body.md` (pushed with `gh pr edit`) and the report, and go on. The board stays right because step 9 closes the issue itself.
+   If the PR is missing from either, don't retry and don't work around it (the API has no mutation for it). Add "Not linked: link by hand in the issue sidebar → Development" to `<scratchpad>/ticket-<n>/pr-body.md` (pushed with `gh pr edit`) and the report, and go on. The board stays right because step 9 closes the issue itself.
 
 ## 8. Second review
 
-Run `/sx-pr-review <pr> --deep` (without `--deep` for a docs-only PR). Tell it to review the existing worktree `<WT>` or `gh pr diff <pr>`, not to check the branch out again, and to judge the diff and the ticket on their own. Don't pass `--comment` unless the user asked. Never approve your own PR.
+Run `/sx-pr-review <pr> --deep` (without `--deep` for a docs-only PR). Tell it to review the existing worktree `<WT>` or `gh pr diff <pr> -R 0ffrian/SphereX`, not to check the branch out again, and to judge the diff and the ticket on their own. Don't pass `--comment` unless the user asked. Never approve your own PR.
 
 Save `pr-review.md`, adjudicate it the same way, apply the accepted findings, rerun the checks ("Stop on failure" applies), commit and push.
 
-Then add the **Review record** to `pr-body.md`: plan v1 summary, red and blue findings (R- and B-ids), the plan and code adjudication tables, "Changes from v1" and the second review's adjudication, each in a `<details>` block. Check the size with `wc -m pr-body.md`: over 60,000 characters, keep summaries in the body and post the full tables as a PR comment (`gh pr comment <pr> --body-file <file>`); GitHub's limit is 65,536. Update the PR: `gh pr edit <pr> -R 0ffrian/SphereX --body-file pr-body.md`.
+Then add the **Review record** to `<scratchpad>/ticket-<n>/pr-body.md`: plan v1 summary, red and blue findings (R- and B-ids), the plan and code adjudication tables, "Changes from v1" and the second review's adjudication, each in a `<details>` block. Check the size with `wc -m <scratchpad>/ticket-<n>/pr-body.md`: over 60,000 characters, keep summaries in the body and post the full tables as a PR comment (`gh pr comment <pr> -R 0ffrian/SphereX --body-file <file>`); GitHub's limit is 65,536. Update the PR: `gh pr edit <pr> -R 0ffrian/SphereX --body-file <scratchpad>/ticket-<n>/pr-body.md`.
 
 ## 9. Merge, close, clean up
 
@@ -213,13 +225,13 @@ Then add the **Review record** to `pr-body.md`: plan v1 summary, red and blue fi
    - `reviewDecision` is `APPROVED`,
    - `mergeStateStatus` is `CLEAN` or `HAS_HOOKS`,
    - 0 unresolved review threads,
-   - the approval check prints `true`.
-3. If any fails (including any other `mergeStateStatus`: `BLOCKED`, `BEHIND`, `DIRTY`, `UNSTABLE`, `UNKNOWN`, …): stop. The ticket stays In review. Report what is missing and who can approve (the owners in `.github/CODEOWNERS` for the changed paths, other than the author). If the approval is on an older commit, re-request review (`gh pr edit <pr> --add-reviewer <login>`). Add "After merge, rerun `/sx-ticket-run <n>` or run `gh issue close <n>`."
+   - the approval check prints `true`. This is stricter than the ruleset, which does not dismiss stale approvals; that is on purpose.
+3. If any fails (including any other `mergeStateStatus`: `BLOCKED`, `BEHIND`, `DIRTY`, `UNSTABLE`, `UNKNOWN`, …): stop. The ticket stays In review. Report what is missing and who can approve (the owners in `.github/CODEOWNERS` for the changed paths, other than the author). If the approval is on an older commit, re-request review (`gh pr edit <pr> -R 0ffrian/SphereX --add-reviewer <login>`). Add "After merge, rerun `/sx-ticket-run <n>` or run `gh issue close <n> -R 0ffrian/SphereX`."
 4. Merge: `gh pr merge <pr> -R 0ffrian/SphereX --match-head-commit <headRefOid>`. No strategy flag (`dev` uses a merge queue), never `--admin`.
-5. Read `gh pr view <pr> --json state`. Not `MERGED` (queued, or auto-merge on): report "queued; rerun `/sx-ticket-run <n>` after it merges, or `gh issue close <n>`" and stop. Don't wait in a loop.
+5. Read `gh pr view <pr> -R 0ffrian/SphereX --json state`. Not `MERGED` (queued, or auto-merge on): report "queued; rerun `/sx-ticket-run <n>` after it merges, or `gh issue close <n> -R 0ffrian/SphereX`" and stop. Don't wait in a loop.
 6. `MERGED`:
    - `gh issue close <n> -R 0ffrian/SphereX --reason completed --comment "Merged in #<pr>"` (skip if already closed)
-   - Read the status. If it is not Done, set **Done** (`98236657`); expected status: In review. Read it back.
+   - Read the status once more (the "Item closed" workflow may lag). `CLOSED` with In review is expected here. If it is not Done, set **Done** (`98236657`); expected status: In review. Read it back.
    - From the main checkout: `git -C "<ROOT>" worktree remove "<WT>"`. If that is refused (permission prompt, dirty tree), leave it and tell the user.
    - Don't delete branches.
 
