@@ -77,7 +77,7 @@ Agent memory needs auto memory. It is off with `autoMemoryEnabled: false` in a s
 
 ## Reviewer independence
 
-Reviewers get only the target, the flags and the rulebooks a skill names: never an implementer's memory, an implementer's report or the conversation. `/sx-code-review`, `/sx-pr-review` and `/sx-design-review` say so; a test checks it. Subagents may see the main auto-memory index (seen in Claude Code 2.1.205, although the docs say they don't), so it must hold nothing about why a change was made, what is under review, or a verdict. Existing entries like that are cleaned when this rule lands.
+Reviewers get only the target, the flags and the rulebooks a skill names: never an implementer's memory, an implementer's report or the conversation. `/sx-code-review`, `/sx-pr-review`, `/sx-design-review`, `/sx-implement` and `/sx-ticket-run` say so; a test checks it. Subagents may see the main auto-memory index (seen in Claude Code 2.1.205, although the docs say they don't), so it must hold nothing about why a change was made, what is under review, or a verdict. Existing entries like that are cleaned when this rule lands.
 
 ## Tests
 

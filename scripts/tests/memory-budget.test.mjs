@@ -40,10 +40,7 @@ const REVIEWERS = [
 
 // Skills that launch reviewers of an implementer's work. spec-keeper is left out on purpose: it
 // edits docs (sx-spec-sync, sx-verify) and never judges an implementer's diff.
-const REVIEWER_SKILLS = ['sx-code-review', 'sx-pr-review', 'sx-design-review'];
-// The ticket pipeline (#240) adds sx-ticket-run and edits sx-implement. Once sx-ticket-run is on
-// this branch, both must carry the paragraph too.
-const PIPELINE_SKILLS = ['sx-implement', 'sx-ticket-run'];
+const REVIEWER_SKILLS = ['sx-code-review', 'sx-pr-review', 'sx-design-review', 'sx-implement', 'sx-ticket-run'];
 const INDEPENDENCE = "Never pass an implementer's memory";
 
 const TEST_FILES = ['agent-memory-lib.test.mjs', 'check-memory.test.mjs', 'memory-budget.test.mjs', 'memory-hook.test.mjs'];
@@ -158,9 +155,7 @@ test('exactly the implementers have memory: local and the same ## Memory block',
 });
 
 test('every skill that launches reviewers keeps them independent', () => {
-  const skills = [...REVIEWER_SKILLS];
-  if (exists('.claude/skills/sx-ticket-run/SKILL.md')) skills.push(...PIPELINE_SKILLS);
-  for (const s of skills) {
+  for (const s of REVIEWER_SKILLS) {
     assert.ok(read(`.claude/skills/${s}/SKILL.md`).includes(INDEPENDENCE), `${s} lacks the reviewer-independence paragraph`);
   }
 });
