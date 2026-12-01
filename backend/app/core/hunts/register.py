@@ -2,7 +2,7 @@
 ``Hunt`` protocol and its methods are HN-1.
 
 Values the spec does not state for an unbuilt hunt follow Q-529: version ``0.0.0``, reason
-``hunt:<id>:not_built``, ``search`` for H2's kind, ``light`` for H2, H7, H9 and H10. A route is
+``not_built``, ``search`` for H2's kind, ``light`` for H2, H7, H9 and H10. A route is
 listed only where the spec marks it verified and gives its URL.
 """
 
@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from copy import deepcopy
 from typing import Any
+
+from app.core.hunts import codes
 
 SCHEMA = "hunt-register.schema.json"
 UNBUILT_VERSION = "0.0.0"
@@ -33,7 +35,7 @@ def _hunt(
 ) -> dict[str, Any]:
     availability: dict[str, str] = {"state": "available"}
     if not available:
-        availability = {"state": "disabled", "reason": reason or f"hunt:{hunt_id}:not_built"}
+        availability = {"state": "disabled", "reason": reason or codes.not_built(hunt_id)}
     return {
         "id": hunt_id,
         "title": title,
@@ -149,7 +151,7 @@ _REGISTER: tuple[dict[str, Any], ...] = (
         level="off",
         weight="light",
         releases=("Gaia DR4",),
-        reason="hunt:dark_companions:needs_release:gaia_dr4",
+        reason=codes.needs_release("dark_companions", "gaia_dr4"),
     ),
 )
 
