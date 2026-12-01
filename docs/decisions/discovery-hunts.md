@@ -1,8 +1,8 @@
 # Decisions: Discovery hunts
 
-> **Part of:** the decision log ([index](README.md)) · **Holds:** the decisions of [A22.15](../architecture/discovery-hunts.md#a2215-decisions) (R-0 to R-28, R-51 to R-54 and the PD rows), registered by HN-0 (issue #203) as Q-487 to Q-528; Q-529 is the register of issue #221 · **Authority:** highest; an entry here wins over [rendering/](../rendering/README.md) and [architecture/](../architecture/README.md) (see the index for precedence)
+> **Part of:** the decision log ([index](README.md)) · **Holds:** the decisions of [A22.15](../architecture/discovery-hunts.md#a2215-decisions) (R-0 to R-28, R-51 to R-54 and the PD rows), registered by HN-0 (issue #203) as Q-487 to Q-528; Q-529 is the register of issue #221, Q-530 the codes of issue #222 · **Authority:** highest; an entry here wins over [rendering/](../rendering/README.md) and [architecture/](../architecture/README.md) (see the index for precedence)
 
-Each entry except Q-529 is the A22.15 row **verbatim**, so where wording is later corrected, correct both. **Not registered yet:** R-29 to R-49 (they wait for V37, ticket #195; HN-0 registers them when it closes), R-50 (a process note, not a decision), and PD-1 and PD-2 (superseded by R-0). Cross-references inside the text (R-n, PD-n) stay as written; the table below maps them to their IDs.
+Each entry except Q-529 and Q-530 is the A22.15 row **verbatim**, so where wording is later corrected, correct both. **Not registered yet:** R-29 to R-49 (they wait for V37, ticket #195; HN-0 registers them when it closes), R-50 (a process note, not a decision), and PD-1 and PD-2 (superseded by R-0). Cross-references inside the text (R-n, PD-n) stay as written; the table below maps them to their IDs.
 
 ## Map from A22.15 to this log
 
@@ -116,3 +116,17 @@ Each entry except Q-529 is the A22.15 row **verbatim**, so where wording is late
 8. **Routes.** A route is listed only where A22.9 marks it verified and gives its URL (VSX only).
 9. **Summaries** come from the mock-up, except `variables` (reworded to "checked against", A22.3.6), `asteroids` (point 5), `active_asteroids` (newly written) and `dark_companions` (names DPAC's table, from the PR #234 review).
 10. **Releases** are short names taken from the A22.2 "Main data" column.
+
+## Hunt codes and errors (issue #222)
+
+| ID | Decision | Owner | Status |
+|---|---|---|---|
+| Q-530 | **Hunt code and error shapes the spec does not state** (issue #222, [A22.7.4](../architecture/discovery-hunts.md#a2274-missing-and-refusal-codes-new-namespaces), [A22.7.1](../architecture/discovery-hunts.md#a2271-endpoints)): the five points below. Kevin and Moon to confirm. | Kevin, Moon | Open (built) |
+
+### Q-530 points
+
+1. **Segments** (`<where>`, `<release>`, `<service>`, `<catalogue>`, `<criterion>`) are lowercase `a-z`, digits and `_`, as `hunt-register.schema.json` already requires of a reason. The hunt that raises a code chooses their values.
+2. **`not_covered`** is `hunt:<id>:not_covered:<where>:<reason>`: both segments are required and the reason is one of the four listed.
+3. **Words** are in `shared/hunt-codes.json`: the proposed words of A22.7.4, with instance values as `{placeholders}`. A22.7.4 gives none for `no_sector` and `outside_footprint`, so they are `null`; the cards (#225, #226) must word them.
+4. **Error `detail`** of `hunt:disabled` names the reason by its code.
+5. **Order.** An empty list is `hunt:none`; an unknown id is reported before a disabled one.

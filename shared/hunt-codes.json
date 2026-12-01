@@ -1,0 +1,55 @@
+{
+  "codes": [
+    { "code": "hunt:<id>:not_covered:<where>:no_sector", "words": null },
+    {
+      "code": "hunt:<id>:not_covered:<where>:south_of_ztf",
+      "words": "{percent}% of the patch not covered: south of ZTF's reach."
+    },
+    {
+      "code": "hunt:<id>:not_covered:<where>:outside_footprint",
+      "words": null
+    },
+    {
+      "code": "hunt:<id>:not_covered:<where>:no_visit_pair",
+      "words": "Square {square} not covered. No visit pair."
+    },
+    {
+      "code": "hunt:<id>:needs_release:<release>",
+      "words": "Opens with {release}."
+    },
+    { "code": "hunt:<id>:not_built", "words": "Not available yet." },
+    {
+      "code": "hunt:<id>:archive:<service>",
+      "words": "{service} archive not reachable. {count} squares not searched."
+    },
+    {
+      "code": "hunt:<id>:known_check:<catalogue>",
+      "words": "Not checked against {catalogue}."
+    },
+    {
+      "code": "hunt:<id>:calibration:none",
+      "words": "Completeness not measured for this hunt yet."
+    },
+    {
+      "code": "hunt:<id>:calibration:outside",
+      "words": "Completeness not measured for this kind of row."
+    },
+    {
+      "code": "hunt:<id>:sample_limited:<criterion>",
+      "words": "Limited to {criterion} in this patch: {why}."
+    },
+    {
+      "code": "hunt:<id>:gate_not_passed",
+      "words": "This hunt returns known objects only until it is validated."
+    }
+  ],
+  "errors": [
+    { "error": "hunt:unknown", "status": 422 },
+    { "error": "hunt:disabled", "status": 422 },
+    { "error": "hunt:none", "status": 422 },
+    { "error": "hunt_not_in_run", "status": 404 },
+    { "error": "row_not_found", "status": 404 },
+    { "error": "hunt_not_done", "status": 409 },
+    { "error": "route_not_available", "status": 404 }
+  ]
+}

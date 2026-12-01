@@ -100,7 +100,7 @@ Built (issue #74). Wording: `frontend/src/app/messages.ts`. Nothing is stored: `
 
 #### Discovery hunts (`/v1/hunts`, A22.7)
 
-The `hunt:` namespace is owned by [A22.7.4](discovery-hunts.md#a2274-missing-and-refusal-codes-new-namespaces). Built so far (issue #221): `GET /v1/hunts` gives one as `availability.reason` of a disabled hunt, `hunt:<id>:not_built` (the code is not merged, [Q-529](../decisions/discovery-hunts.md)) or `hunt:dark_companions:needs_release:gaia_dr4`.
+The `hunt:` namespace is owned by [A22.7.4](discovery-hunts.md#a2274-missing-and-refusal-codes-new-namespaces). Built so far (issue #221): `GET /v1/hunts` gives one as `availability.reason` of a disabled hunt, `hunt:<id>:not_built` (the code is not merged, [Q-529](../decisions/discovery-hunts.md)) or `hunt:dark_companions:needs_release:gaia_dr4`. Issue #222: every namespace is built and parsed by `backend/app/core/hunts/codes.py`, the codes and their proposed words are listed in `shared/hunt-codes.json`, and `backend/app/api/hunts.py` builds the hunt errors of [A22.7.1](discovery-hunts.md#a2271-endpoints); no route raises them yet ([Q-530](../decisions/discovery-hunts.md)).
 
 #### Planned (Track and Area search)
 
