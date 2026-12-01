@@ -8,6 +8,8 @@ argument-hint: "[paths | mockup | PR number] [--fix]"
 
 Design-review `$ARGUMENTS`. Don't ask for permission.
 
+**Reviewer independence (#241).** Give each reviewer only the target (paths, diff or PR number), the flags and the rulebooks this skill names. Never pass an implementer's memory (`.claude/agent-memory-local/`), an implementer's report or this conversation to a reviewer, and don't explain why the change was made beyond what the diff, PR body or ticket says. Subagents may see the main auto-memory index (seen in Claude Code 2.1.205, although the docs say they don't), and can Read it, so never save in it why a change was made, what is under review, or a verdict.
+
 0. Load the `sx-design-language` skill first and pass `docs/design-language.md` (D-38) to every reviewer: it is the rulebook for look and feel, and it wins over the mock-up.
 
 1. Work out the target:

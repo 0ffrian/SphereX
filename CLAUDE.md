@@ -62,6 +62,7 @@ Project agents live in `.claude/agents/` and skills in `.claude/skills/`. Agents
 | `/sx-spec-sync [change]` | spec-keeper: section maps, links, UML, decisions |
 | `/sx-verify [item\|all] [--apply]` | astro-verifier resolves **[verify]** items with citations |
 | `/sx-ticket <what>` | drafts a GitHub issue, waits for the author's approval, then creates it with its blocking links and adds it to the project Backlog |
+| `/memory-compact <agent \| main>` | brings one local memory back within its budget, between tasks (see "Local agent memory") |
 
 **Project agents:**
 - `auto-implementer`, `code-reviewer`, `pr-reviewer`, `design-reviewer`
@@ -79,6 +80,13 @@ Project agents live in `.claude/agents/` and skills in `.claude/skills/`. Agents
 
 The team builds from 5 Nov 2026 (decisions D-14), setting aside the event rule against building before 14 Nov. Work is tracked in the GitHub project "SphereX and PlanetX - NASA COMPETITION 2026" under the release milestones **R0**, **R1a** (three milestones), **R1b**, **R2**, **DR4**, **Maintenance** and **Later** (D-43 lists what each holds; it amends D-29 and D-30, and M1–M5 are closed). No due dates for now. Difficulty is a label: `good first issue` is Level 1, `help wanted` is Level 2, no label is core work. Atish assigns tickets; D-17 still sets area ownership and review.
 
+## Local agent memory
+
+- Only implementer agents have `memory: local` (list and rules: [docs/agent-memory.md](docs/agent-memory.md)). Reviewers never do. Memory lives in `.claude/agent-memory-local/`, which is gitignored and never committed.
+- `npm run check:memory` checks each memory against the budget; a session-start hook says when one is over. Then run `/memory-compact <agent | main>` between tasks, never during one.
+- Never pass an implementer's memory, its report or the conversation to a reviewer, and never save in the main auto memory why a change was made or a review verdict.
+- Agent memory needs auto memory on. Start agents from the main checkout: a worktree has its own empty memory folder, so copy it back before removing the worktree.
+
 ## Layout
 
 ```
@@ -93,6 +101,7 @@ mockup/     single-file HTML mock-ups, not the app
 backend/    Python 3.12 API, pipeline, texture baker        (Kevin, Moon, Atish)
 frontend/   Vite + TypeScript + React app, viewer, sound     (Moon; Atish for sound and viewer/fields)
 shared/     JSON schemas shared by backend and frontend      (Moon)
+scripts/    repo tooling: the local agent memory check and its tests (docs/agent-memory.md)
 ```
 
 Owners per area: decisions D-17 (who leads the work); merge approvals: Q-484 and [CONTRIBUTING.md](CONTRIBUTING.md).

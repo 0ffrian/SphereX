@@ -33,6 +33,7 @@ jobs:
       backend: ${{ steps.filter.outputs.backend }}
       frontend: ${{ steps.filter.outputs.frontend }}
       codeowners: ${{ steps.filter.outputs.codeowners }}
+      tooling: ${{ steps.filter.outputs.tooling }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -47,7 +48,7 @@ jobs:
           # Fail safe: if the changed files can't be listed, run every check.
           if [ -z "$BASE" ] || ! files=$(git diff --name-only "$BASE" HEAD); then
             echo "Could not diff against '$BASE'; running all checks."
-            { echo "backend=true"; echo "frontend=true"; echo "codeowners=true"; } >> "$GITHUB_OUTPUT"
+            { echo "backend=true"; echo "frontend=true"; echo "codeowners=true"; echo "tooling=true"; } >> "$GITHUB_OUTPUT"
             exit 0
           fi
           echo "Changed files:"; echo "$files"
@@ -63,6 +64,9 @@ jobs:
             echo "backend=$(has '^(backend/|shared/|frontend/src/viewer/|frontend/src/app/search/|\.github/workflows/|package\.json$|\.gitattributes$)')"
             echo "frontend=$(has '^(frontend/|shared/|backend/app/core/|backend/assets/|\.github/workflows/|package\.json$|\.gitattributes$)')"
             echo "codeowners=$(has '^\.github/CODEOWNERS$')"
+            # Agent memory tooling (#241): its scripts, the hook, agents and skills, and the files its
+            # consistency test reads (docs/agent-memory.md, CLAUDE.md, README.md, CONTRIBUTING.md).
+            echo "tooling=$(has '^(scripts/|\.claude/(hooks|agents|skills)/|\.claude/settings\.json$|docs/agent-memory\.md$|\.gitignore$|\.gitattributes$|\.github/workflows/|package\.json$|CLAUDE\.md$|README\.md$|CONTRIBUTING\.md$)')"
           } >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
 
@@ -75,6 +79,22 @@ jobs:
     needs: changes
     if: needs.changes.outputs.frontend == 'true'
     uses: ./.github/workflows/frontend.yml
+
+  # Agent memory tooling (#241, docs/agent-memory.md): node:test only, no npm install.
+  tooling:
+    name: tooling tests (node --test)
+    needs: changes
+    if: needs.changes.outputs.tooling == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: frontend/.nvmrc
+      # A glob that matches nothing would run zero tests and pass.
+      - run: ls scripts/tests/*.test.mjs
+      - run: npm run test:tooling
 
   # Runs only on a PR that changes .github/CODEOWNERS (none exists on main yet); until then it is
   # always skipped, which ci-gate counts as passing.
@@ -97,7 +117,7 @@ jobs:
 
   gate:
     name: ci-gate
-    needs: [changes, backend, frontend, codeowners]
+    needs: [changes, backend, frontend, codeowners, tooling]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
