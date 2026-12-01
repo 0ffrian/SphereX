@@ -3,7 +3,7 @@ and a parser that reads a code back. No other module in ``core/hunts/`` writes a
 Codes are never shown raw (Q-477): their words are in ``shared/hunt-codes.json``.
 
 Every segment is lowercase ``a-z``, digits and ``_``, as ``hunt-register.schema.json`` requires
-(Q-530).
+(Q-531).
 """
 
 from __future__ import annotations
@@ -15,7 +15,9 @@ from typing import get_args
 from app.contract.hunt_register_schema import HuntId
 
 PREFIX = "hunt"
-_ID_LITERAL = get_args(HuntId.__value__)[0]  # Annotated[Literal[...], Field]
+# Relies on the generated type being Annotated[Literal[...], Field];
+# test_hunt_ids_are_the_register_ids fails if a regeneration changes that shape.
+_ID_LITERAL = get_args(HuntId.__value__)[0]
 HUNT_IDS: tuple[str, ...] = get_args(_ID_LITERAL)
 
 NOT_COVERED_REASONS = ("no_sector", "south_of_ztf", "outside_footprint", "no_visit_pair")

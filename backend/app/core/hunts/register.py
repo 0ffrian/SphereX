@@ -2,7 +2,7 @@
 ``Hunt`` protocol and its methods are HN-1.
 
 Values the spec does not state for an unbuilt hunt follow Q-529: version ``0.0.0``, reason
-``not_built``, ``search`` for H2's kind, ``light`` for H2, H7, H9 and H10. A route is
+``hunt:<id>:not_built``, ``search`` for H2's kind, ``light`` for H2, H7, H9 and H10. A route is
 listed only where the spec marks it verified and gives its URL.
 """
 
