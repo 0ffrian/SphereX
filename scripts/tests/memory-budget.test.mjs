@@ -8,7 +8,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 
 import { BUDGET, BUDGET_DOC, BUDGET_SENTENCE } from '../lib/agent-memory.mjs';
-import { REPO } from './helpers.mjs';
+import { REPO, git, tempRepo, writeFile } from './helpers.mjs';
 
 const read = (rel) => fs.readFileSync(path.join(REPO, rel), 'utf8').replace(/\r\n/g, '\n');
 const exists = (rel) => fs.existsSync(path.join(REPO, rel));
@@ -55,6 +55,24 @@ function numberHits(text) {
     .split('\n')
     .map((line, i) => ({ line, n: i + 1 }))
     .filter(({ line }) => NUMBER_UNIT.test(line) && !BUDGET_SENTENCE.test(line) && line.trim() !== CLAUDE_CODE_LIMIT);
+}
+
+// The BUDGET values themselves, in any form (6144 or 6,144), not part of a longer number.
+function literalPattern(n) {
+  const forms = new Set([String(n), n.toLocaleString('en-US')]);
+  return new RegExp(`(?<![\\d.,])(?:${[...forms].join('|')})(?!\\d|[.,]\\d)`);
+}
+const BUDGET_LITERALS = [literalPattern(BUDGET.maxLines), literalPattern(BUDGET.maxBytes)];
+const LIB_BUDGET_LINE = /^export const BUDGET = Object\.freeze\(/;
+
+function literalHits(text) {
+  return text
+    .split('\n')
+    .map((line, i) => ({ line, n: i + 1 }))
+    .filter(
+      ({ line }) =>
+        BUDGET_LITERALS.some((re) => re.test(line)) && !BUDGET_SENTENCE.test(line) && !LIB_BUDGET_LINE.test(line),
+    );
 }
 
 function frontmatter(text) {
@@ -109,6 +127,22 @@ test('the number scan ignores only the budget sentence and the Claude Code limit
   assert.deepEqual(hits.map((h) => h.n), [3, 4, 5]);
 });
 
+test('the literal scan finds the BUDGET values in any form, outside the two allowed lines', () => {
+  const sentence = BUDGET_SENTENCE.exec(read(BUDGET_DOC))[0];
+  const libLine = read('scripts/lib/agent-memory.mjs').split('\n').find((l) => LIB_BUDGET_LINE.test(l));
+  assert.ok(libLine, 'no BUDGET line in the lib');
+  const { maxLines, maxBytes } = BUDGET;
+  const text = [
+    sentence,
+    libLine,
+    `const MAX = ${maxLines};`,
+    `limit ${maxBytes.toLocaleString('en-US')}`,
+    `limit ${maxBytes}`,
+    `version 1${maxLines}0 and 2.${maxLines} are other numbers`,
+  ].join('\n');
+  assert.deepEqual(literalHits(text).map((h) => h.n), [3, 4, 5]);
+});
+
 test('memory-tooling files repeat no size numbers', () => {
   const files = [
     BUDGET_DOC,
@@ -122,6 +156,8 @@ test('memory-tooling files repeat no size numbers', () => {
   for (const { f, text } of texts) {
     const hits = numberHits(text);
     assert.deepEqual(hits, [], `${f} repeats a size number:\n${hits.map((h) => `  ${h.n}: ${h.line}`).join('\n')}`);
+    const literals = literalHits(text);
+    assert.deepEqual(literals, [], `${f} repeats a BUDGET value:\n${literals.map((h) => `  ${h.n}: ${h.line}`).join('\n')}`);
   }
 });
 
@@ -180,6 +216,7 @@ test('ci.yml runs the tooling job for the tooling paths and the gate waits for i
     'CLAUDE.md',
     'README.md',
     'CONTRIBUTING.md',
+    'frontend/.nvmrc',
   ]) {
     assert.ok(re.test(p), `tooling filter misses ${p}`);
   }
@@ -231,12 +268,19 @@ test('memory files and CLAUDE.local.md are gitignored', () => {
   }
 });
 
-test('check-memory.sh is executable and stored with LF', (t) => {
+test('a memory write and CLAUDE.local.md leave git status clean (this repo .gitignore)', () => {
+  const repo = tempRepo();
+  fs.copyFileSync(path.join(REPO, '.gitignore'), path.join(repo, '.gitignore'));
+  git(repo, 'add', '.gitignore');
+  git(repo, 'commit', '-q', '-m', 'gitignore');
+  writeFile(path.join(repo, '.claude', 'agent-memory-local', 'x', 'MEMORY.md'), '2026-12-01: a. Why: b.\n');
+  writeFile(path.join(repo, 'CLAUDE.local.md'), 'local\n');
+  assert.equal(git(repo, 'status', '--porcelain', '--untracked-files=all'), '');
+});
+
+test('check-memory.sh is executable and stored with LF', () => {
   const stage = execFileSync('git', ['ls-files', '-s', 'scripts/check-memory.sh'], { cwd: REPO, encoding: 'utf8' }).trim();
-  if (!stage) {
-    t.skip('scripts/check-memory.sh is not tracked yet');
-    return;
-  }
+  assert.ok(stage, 'scripts/check-memory.sh is not tracked: git add it and run git update-index --chmod=+x on it');
   assert.match(stage, /^100755 /);
   const eol = execFileSync('git', ['ls-files', '--eol', 'scripts/check-memory.sh'], { cwd: REPO, encoding: 'utf8' });
   assert.match(eol, /^i\/lf\s/);

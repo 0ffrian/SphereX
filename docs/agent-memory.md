@@ -21,7 +21,7 @@ Start a fresh session after editing an agent file.
 
 - **Agent memory:** `.claude/agent-memory-local/<agent>/MEMORY.md` in the checkout the session started in. It is gitignored and never committed, and nor is `CLAUDE.local.md`.
 - **Main auto memory:** `~/.claude/projects/<slug>/memory/MEMORY.md` (`CLAUDE_CONFIG_DIR` replaces `~/.claude`), unless `autoMemoryDirectory` is set. The slug is the main checkout's absolute path with every character that is not a letter or digit replaced by `-`. The main checkout is the parent of `git rev-parse --path-format=absolute --git-common-dir`, so a worktree finds it too, and every worktree shares one main auto memory. On Windows the folder name is matched ignoring case (`D--Projects-SphereX` and `d--Projects-SphereX` are the same folder).
-- **`autoMemoryDirectory`:** read from `.claude/settings.local.json`, then `.claude/settings.json`, then the user `settings.json`; the first one set wins. It must be absolute or start with `~/`; other values are ignored with a note and the next file is tried. Managed policy settings and `--settings` are not read.
+- **`autoMemoryDirectory`:** Claude Code 2.1.205 reads it from managed policy, `--settings`, `.claude/settings.local.json`, `.claude/settings.json`, then the user `settings.json`, and the first file that sets it decides. The check reads the last three in that order. A valid value is absolute or `~/<folder>` (not a bare `~`, `~/` or `~/..`). An invalid value is not skipped: Claude Code then uses the default folder above and tries no later file, and the check does the same, with a note.
 
 Claude Code itself loads the first 200 lines or 25KB of a `MEMORY.md`.
 
@@ -59,17 +59,17 @@ sh scripts/check-memory.sh
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-memory.ps1
 ```
 
-All three run `scripts/check-memory.mjs` (the `.sh` and `.ps1` files are thin wrappers), from the main checkout or any worktree. It prints each memory's lines and bytes with `OK` or `OVER`, a `-` row for each folder not found, and a result line. It also flags likely secrets (fails) and instruction-like lines (a warning), printing only the label and line number, never the text. Exit codes: 0 within budget (also when no memory exists yet), 1 over budget or a likely secret, 2 the check can't run (not a git checkout, unknown option, `node` missing).
+All three run `scripts/check-memory.mjs` (the `.sh` and `.ps1` files are thin wrappers), from the main checkout or any worktree. It prints each memory's lines and bytes with `OK` or `OVER`, a `-` row for each folder not found, and a result line. Sizes count `MEMORY.md` only, but every `*.md` in each memory folder (topic files and `archive/` included) is scanned for likely secrets (fails) and instruction-like lines (a warning), printing only the label, file name and line number, never the text. For each checkout it looks in (the main checkout, and the worktree when run from one), it warns when git does not ignore `.claude/agent-memory-local/` there: "not ignored here; add `.claude/agent-memory-local/` to .git/info/exclude or update this checkout". Exit codes: 0 within budget (also when no memory exists yet), 1 over budget or a likely secret, 2 the check can't run (not a git checkout, unknown option, `node` missing).
 
-**Session-start hook.** `.claude/settings.json` runs `.claude/hooks/memory-budget.mjs` on `startup`, `resume` and `clear`. It is silent when all is well. Otherwise it shows "Local memory over budget: `<which>`. Between tasks, run the memory-compact skill." (and the secret or instruction warnings) to you and to Claude. It never blocks a session and always exits 0. It needs `node` on `PATH`; without it Claude Code shows a non-blocking hook error.
+**Session-start hook.** `.claude/settings.json` runs `.claude/hooks/memory-budget.mjs` on `startup`, `resume` and `clear`. It is silent when all is well. Otherwise it shows "Local memory over budget: `<which>`. Between tasks, run the memory-compact skill." (and the secret or instruction warnings) to you and to Claude. It never blocks a session and always exits 0. It needs `node` on `PATH`; without it Claude Code shows a non-blocking hook error. The hook runs code from the checkout at session start, so don't start Claude Code in a checkout of an untrusted fork's PR.
 
 ## Compaction and archives
 
-Run `/memory-compact <agent | main>` between tasks, one memory at a time, never during a task or in a subagent. It screens the memory and its archives, copies it to `archive/YYYY-MM-DD.md` (`-2`, `-3` if taken, never overwritten), drops stale entries and entries the docs now cover, merges duplicates, lists team lessons as ticket drafts, and repeats until the check passes. It never commits and never edits a tracked file. Everything it reads goes into that session's transcript.
+Run `/memory-compact <agent | main>` between tasks, one memory at a time, never during a task or in a subagent. It screens every file in the memory folder (topic files and archives included), copies `MEMORY.md` to `archive/YYYY-MM-DD.md` (`-2`, `-3` if taken, never overwritten), drops stale entries and entries the docs now cover, merges duplicates, lists team lessons as ticket drafts, and repeats until the check passes. It never commits and never edits a tracked file. Everything it reads goes into that session's transcript.
 
 ## Worktrees
 
-Memory loads only when the session's checkout contains this change (the main checkout on `dev`, or a branch with it). A session started in a worktree uses that worktree's own `.claude/agent-memory-local/`, which starts empty. The check lists those memories as `(worktree)`: copy the folder back to the main checkout before removing the worktree, or its lessons are lost.
+Memory loads only when the session's checkout contains this change (the main checkout on `dev`, or a branch with it). A session started in a worktree uses that worktree's own `.claude/agent-memory-local/`, which starts empty. The check lists those memories as `(worktree)`. Before removing the worktree, merge their entries into the main checkout's memory (never overwrite an existing `MEMORY.md`), then run `/memory-compact` if over budget, or the lessons are lost.
 
 ## Auto memory must be on
 
@@ -77,7 +77,7 @@ Agent memory needs auto memory. It is off with `autoMemoryEnabled: false` in a s
 
 ## Reviewer independence
 
-Reviewers get only the target, the flags and the rulebooks a skill names: never an implementer's memory, an implementer's report or the conversation. `/sx-code-review`, `/sx-pr-review`, `/sx-design-review`, `/sx-implement` and `/sx-ticket-run` say so; a test checks it. Subagents may see the main auto-memory index (seen in Claude Code 2.1.205, although the docs say they don't), so it must hold nothing about why a change was made, what is under review, or a verdict. Existing entries like that are cleaned when this rule lands.
+Reviewers get only the target, the flags and the rulebooks a skill names: never an implementer's memory, an implementer's report or the conversation. `/sx-code-review`, `/sx-pr-review`, `/sx-design-review`, `/sx-implement` and `/sx-ticket-run` say so (`/sx-ticket-run` gives reviewers only what its Briefs rule lists); a test checks it. Subagents may see the main auto-memory index (seen in Claude Code 2.1.205, although the docs say they don't), so it must hold nothing about why a change was made, what is under review, or a verdict. Existing entries like that are cleaned when this rule lands.
 
 ## Tests
 
@@ -86,4 +86,5 @@ Reviewers get only the target, the flags and the rulebooks a skill names: never 
 ## Limits
 
 - `CLAUDE_CODE_PROJECT_DIR_NAME`, managed policy settings and `--settings` are not read, so a main auto memory moved by them is not found.
-- Claude Code's own memory prompt may let an agent write topic files next to `MEMORY.md`. They are not counted by the budget; `/memory-compact` screens the whole folder.
+- Claude Code truncates a slug longer than 200 characters and adds a hash. The check does not reproduce that, so such a main auto memory is not found.
+- Claude Code's own memory prompt may let an agent write topic files next to `MEMORY.md`. They don't count towards the budget, which is `MEMORY.md` only, but the check scans them for secrets and instruction text, and `/memory-compact` screens every file in the folder.

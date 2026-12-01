@@ -13,6 +13,12 @@ export const CHECK_SH = path.join(REPO, 'scripts', 'check-memory.sh');
 export const CHECK_PS1 = path.join(REPO, 'scripts', 'check-memory.ps1');
 export const HOOK = path.join(REPO, '.claude', 'hooks', 'memory-budget.mjs');
 
+// No inherited GIT_* variable (GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE, ...) may point a test's git,
+// or the library's git under test, at the real repo. Runs before any test does.
+for (const key of Object.keys(process.env)) {
+  if (key.startsWith('GIT_')) delete process.env[key];
+}
+
 const ROOT = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'sx-mem-')));
 process.on('exit', () => fs.rmSync(ROOT, { recursive: true, force: true }));
 const EMPTY_GIT_CONFIG = path.join(ROOT, 'empty-gitconfig');
@@ -26,6 +32,18 @@ export function tempDir(name = 'd') {
   const dir = path.join(ROOT, `${name}-${counter}`);
   fs.mkdirSync(dir, { recursive: true });
   return fs.realpathSync.native(dir);
+}
+
+/** process.env without any GIT_* variable, plus only the ones the tests set. */
+export function gitEnv(base = process.env) {
+  const env = { ...base };
+  for (const key of Object.keys(env)) {
+    if (key.startsWith('GIT_')) delete env[key];
+  }
+  env.GIT_CEILING_DIRECTORIES = ROOT;
+  env.GIT_CONFIG_GLOBAL = EMPTY_GIT_CONFIG;
+  env.GIT_CONFIG_NOSYSTEM = '1';
+  return env;
 }
 
 /** Git with a fixed identity and none of the user's or system config. */
@@ -44,7 +62,7 @@ export function git(cwd, ...args) {
       cwd,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
-      env: { ...process.env, GIT_CONFIG_GLOBAL: EMPTY_GIT_CONFIG, GIT_CONFIG_NOSYSTEM: '1' },
+      env: gitEnv(),
       windowsHide: true,
     },
   );
@@ -74,16 +92,11 @@ export function fakeHome() {
 
 /** Process env for a child: fake home and config, auto memory on, git kept inside the temp root. */
 export function childEnv({ home, configDir }) {
-  const env = { ...process.env };
-  for (const key of Object.keys(env)) {
-    if (key.startsWith('GIT_') || key === 'CLAUDE_CODE_DISABLE_AUTO_MEMORY') delete env[key];
-  }
+  const env = gitEnv();
+  delete env.CLAUDE_CODE_DISABLE_AUTO_MEMORY;
   env.CLAUDE_CONFIG_DIR = configDir;
   env.HOME = home;
   env.USERPROFILE = home;
-  env.GIT_CEILING_DIRECTORIES = ROOT;
-  env.GIT_CONFIG_GLOBAL = EMPTY_GIT_CONFIG;
-  env.GIT_CONFIG_NOSYSTEM = '1';
   return env;
 }
 

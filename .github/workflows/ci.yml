@@ -66,7 +66,7 @@ jobs:
             echo "codeowners=$(has '^\.github/CODEOWNERS$')"
             # Agent memory tooling (#241): its scripts, the hook, agents and skills, and the files its
             # consistency test reads (docs/agent-memory.md, CLAUDE.md, README.md, CONTRIBUTING.md).
-            echo "tooling=$(has '^(scripts/|\.claude/(hooks|agents|skills)/|\.claude/settings\.json$|docs/agent-memory\.md$|\.gitignore$|\.gitattributes$|\.github/workflows/|package\.json$|CLAUDE\.md$|README\.md$|CONTRIBUTING\.md$)')"
+            echo "tooling=$(has '^(scripts/|\.claude/(hooks|agents|skills)/|\.claude/settings\.json$|docs/agent-memory\.md$|\.gitignore$|\.gitattributes$|\.github/workflows/|package\.json$|CLAUDE\.md$|README\.md$|CONTRIBUTING\.md$|frontend/\.nvmrc$)')"
           } >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
 

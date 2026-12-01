@@ -51,9 +51,9 @@ test('names every memory that is over budget, in one JSON object', () => {
 
 test('names a likely secret by line, never its value', () => {
   const s = setup();
-  writeFile(agentMemory(s.repo, 'python-pro'), 'x\nkey sk-LEAKEDVALUE\n');
+  writeFile(agentMemory(s.repo, 'python-pro'), 'x\nkey sk-LEAKEDVALUE0123456789abc\n');
   const out = JSON.parse(hook(startInput(s.repo), { cwd: s.repo, env: s.env }));
-  assert.equal(out.systemMessage, 'Local memory: possible secret in agent python-pro line 2; remove it.');
+  assert.equal(out.systemMessage, 'Local memory: possible secret in agent python-pro MEMORY.md line 2; remove it.');
   assert.ok(!JSON.stringify(out).includes('LEAKEDVALUE'));
 });
 

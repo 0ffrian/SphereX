@@ -15,6 +15,7 @@ import {
   overBudget,
   overBudgetMessage,
   secretMessage,
+  WORKTREE_HINT,
 } from './lib/agent-memory.mjs';
 
 const HELP = `Usage: node scripts/check-memory.mjs [--help]
@@ -29,7 +30,7 @@ function row(status, entry) {
   const lines = String(size.lines).padStart(5);
   const bytes = String(size.bytes).padStart(6);
   const why = entry.over.length ? ` (${entry.over.join(', ')})` : '';
-  const copy = entry.worktree ? ' [copy back before removing the worktree]' : '';
+  const copy = entry.worktree ? ` [${WORKTREE_HINT}]` : '';
   return `${status.padEnd(5)}${lines} lines ${bytes} bytes  ${entry.label}${why}${copy}  ${entry.path}`;
 }
 
@@ -55,16 +56,14 @@ function main(argv) {
   const out = [];
   out.push(`Local memory check. Budget per MEMORY.md: ${BUDGET.maxLines} lines, ${BUDGET.maxBytes} bytes (${BUDGET_DOC}).`);
   for (const entry of result.entries) {
-    if (entry.size) {
-      out.push(row(entry.over.length ? 'OVER' : 'OK', entry));
-      for (const n of entry.secrets) out.push(`SECRET  possible secret in ${entry.label} line ${n}  ${entry.path}`);
-      for (const n of entry.instructions) out.push(`CHECK   instruction-like text in ${entry.label} line ${n}  ${entry.path}`);
-    } else {
-      out.push(`-     not found          ${entry.label}  ${entry.path}`);
-    }
+    if (entry.size) out.push(row(entry.over.length ? 'OVER' : 'OK', entry));
+    else out.push(`-     not found          ${entry.label}  ${entry.path}`);
+    for (const h of entry.secrets) out.push(`SECRET  possible secret in ${entry.label} ${h.file} line ${h.line}`);
+    for (const h of entry.instructions) out.push(`CHECK   instruction-like text in ${entry.label} ${h.file} line ${h.line}`);
   }
   for (const m of result.missing) out.push(`-     not found          ${m.label}  ${m.path}`);
   for (const note of result.notes) out.push(`Note: ${note}`);
+  for (const warning of result.warnings) out.push(`Warning: ${warning}`);
 
   const over = overBudget(result);
   const secrets = secretMessage(result);

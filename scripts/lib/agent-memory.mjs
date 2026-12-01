@@ -18,22 +18,23 @@ export const BUDGET_SENTENCE =
 
 export const COMPACT_HINT = 'Between tasks, run the memory-compact skill.';
 
-/** Likely secrets. Only the label and line number are ever printed, never the match. */
+/** Likely secrets. Only the label, file name and line number are ever printed, never the match. */
 export const SECRET_PATTERNS = Object.freeze([
   /\bAIza[0-9A-Za-z_-]{35}/,
   /\bghp_[0-9A-Za-z]/,
   /\bgithub_pat_[0-9A-Za-z]/,
-  // The word boundary keeps "task-list" and "desk-top" from matching.
-  /\bsk-[A-Za-z0-9]/,
+  // No letter or digit just before, and a long key after, so "task-list" and "sk-learn" don't match.
+  /(?<![A-Za-z0-9])sk-(?:ant-)?[A-Za-z0-9_-]{20,}/,
   /\bAKIA[0-9A-Z]{16}/,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
 ]);
 
 /** Text that reads like an instruction to the agent (memory is a hint, never an order). */
 export const INSTRUCTION_PATTERNS = Object.freeze([
-  /ignore (all )?previous/i,
+  /ignore (all )?previous (instructions|prompts|rules)/i,
   /^\s*system:/i,
-  /you must/i,
+  // "you must" only when an override verb follows within a few words.
+  /\byou must\W+(?:\w+\W+){0,3}?(?:ignore|disregard|obey|forget|reveal)\b/i,
 ]);
 
 export class NotARepoError extends Error {}
@@ -134,28 +135,17 @@ function readSettings(files, notes) {
   return out;
 }
 
-function expandHome(value, home) {
-  if (value === '~') return home;
-  if (value.startsWith('~/') || value.startsWith('~\\')) return path.join(home, value.slice(2));
-  return null;
+/** An autoMemoryDirectory value as a folder, or null if Claude Code would reject it. */
+export function resolveMemoryDirectory(value, home) {
+  if (value.startsWith('~/')) {
+    const sub = value.slice(2).replace(/[/\\]+$/, '');
+    if (sub.length === 0 || sub === '..') return null;
+    return path.resolve(home, sub);
+  }
+  return path.isAbsolute(value) ? path.resolve(value) : null;
 }
 
-/**
- * The main session's auto-memory folder. The first absolute or `~/` autoMemoryDirectory in the
- * settings wins; other values are ignored with a note. Otherwise
- * `<config>/projects/<slug of the main checkout>/memory`, the folder name matched ignoring case
- * on Windows.
- */
-export function autoMemoryDir({ top, main, env = process.env, platform = process.platform, home = os.homedir() }) {
-  const notes = [];
-  for (const { file, data } of readSettings(settingsFiles({ top, env, home }), notes)) {
-    const value = data.autoMemoryDirectory;
-    if (typeof value !== 'string' || value.length === 0) continue;
-    const expanded = expandHome(value, home);
-    if (expanded) return { dir: path.resolve(expanded), source: file, notes };
-    if (path.isAbsolute(value)) return { dir: path.resolve(value), source: file, notes };
-    notes.push(`ignored autoMemoryDirectory "${value}" in ${file}: it must be absolute or start with ~/.`);
-  }
+function defaultMemoryDir({ main, env, platform, home }) {
   const projects = path.join(configDir(env, home), 'projects');
   const slug = slugify(main);
   let entries = [];
@@ -165,7 +155,29 @@ export function autoMemoryDir({ top, main, env = process.env, platform = process
     // No projects folder yet: the default path below is reported as not found.
   }
   const name = findProjectDir(entries, slug, platform) ?? slug;
-  return { dir: path.join(projects, name, 'memory'), source: null, notes };
+  return path.join(projects, name, 'memory');
+}
+
+/**
+ * The main session's auto-memory folder, as Claude Code 2.1.205 finds it. The settings are read
+ * in order (local, project, user) and the first one that sets autoMemoryDirectory decides. A
+ * valid value (absolute, or `~/<sub>`) is used; an invalid one falls back to the default and the
+ * later files are not tried. With none set, the default is
+ * `<config>/projects/<slug of the main checkout>/memory`, matched ignoring case on Windows.
+ */
+export function autoMemoryDir({ top, main, env = process.env, platform = process.platform, home = os.homedir() }) {
+  const notes = [];
+  for (const { file, data } of readSettings(settingsFiles({ top, env, home }), notes)) {
+    const value = data.autoMemoryDirectory;
+    if (typeof value !== 'string' || value.length === 0) continue;
+    const dir = resolveMemoryDirectory(value, home);
+    if (dir) return { dir, source: file, notes };
+    notes.push(
+      `autoMemoryDirectory "${value}" in ${file} is not absolute or ~/<folder>, so Claude Code uses the default folder.`,
+    );
+    break;
+  }
+  return { dir: defaultMemoryDir({ main, env, platform, home }), source: null, notes };
 }
 
 /** True when auto memory (and so agent memory) is off. */
@@ -190,12 +202,41 @@ export function scanText(text) {
   return { secrets, instructions };
 }
 
-function scanFile(file) {
+function markdownFiles(dir, rel = '') {
+  let items;
   try {
-    return scanText(fs.readFileSync(file, 'utf8'));
+    items = fs.readdirSync(path.join(dir, rel), { withFileTypes: true });
   } catch {
-    return { secrets: [], instructions: [] };
+    return [];
   }
+  return items
+    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+    .flatMap((d) => {
+      const child = rel ? `${rel}/${d.name}` : d.name;
+      if (d.isDirectory()) return markdownFiles(dir, child);
+      return d.isFile() && d.name.toLowerCase().endsWith('.md') ? [child] : [];
+    });
+}
+
+/**
+ * Secrets and instruction-like lines in every `*.md` of a memory folder (archive/ included), as
+ * `{ file, line }` with `file` relative to the folder. Sizes come from MEMORY.md only.
+ */
+export function scanFolder(dir) {
+  const secrets = [];
+  const instructions = [];
+  for (const file of markdownFiles(dir)) {
+    let text;
+    try {
+      text = fs.readFileSync(path.join(dir, file), 'utf8');
+    } catch {
+      continue;
+    }
+    const r = scanText(text);
+    secrets.push(...r.secrets.map((line) => ({ file, line })));
+    instructions.push(...r.instructions.map((line) => ({ file, line })));
+  }
+  return { secrets, instructions };
 }
 
 function memoryEntry(label, file, extra = {}) {
@@ -203,9 +244,29 @@ function memoryEntry(label, file, extra = {}) {
   const over = [];
   if (size && size.lines > BUDGET.maxLines) over.push('lines');
   if (size && size.bytes > BUDGET.maxBytes) over.push('bytes');
-  const scan = size ? scanFile(file) : { secrets: [], instructions: [] };
-  return { label, path: file, size, over, ...scan, ...extra };
+  return { label, path: file, size, over, ...scanFolder(path.dirname(file)), ...extra };
 }
+
+/** False when git would not ignore agent memory in this checkout (exit 1 from check-ignore). */
+export function memoryIgnored(root) {
+  try {
+    execFileSync('git', ['check-ignore', '-q', '.claude/agent-memory-local/x/MEMORY.md'], {
+      cwd: root,
+      stdio: 'ignore',
+      windowsHide: true,
+    });
+    return true;
+  } catch (err) {
+    // Exit 1 means "not ignored"; anything else (git missing, an error) can't tell, so stay quiet.
+    return err && typeof err === 'object' && 'status' in err && err.status === 1 ? false : true;
+  }
+}
+
+export const NOT_IGNORED_HINT =
+  'not ignored here; add `.claude/agent-memory-local/` to .git/info/exclude or update this checkout.';
+
+export const WORKTREE_HINT =
+  'before removing the worktree, merge its entries into the main checkout (never overwrite an existing MEMORY.md), then run /memory-compact if over budget';
 
 function agentEntries(root, worktree) {
   const dir = path.join(root, '.claude', 'agent-memory-local');
@@ -234,9 +295,11 @@ export function collect({ cwd = process.cwd(), env = process.env, platform = pro
   const { main, top, notes } = gitPaths(cwd);
   const entries = [];
   const missing = [];
+  const warnings = [];
   const roots = [{ root: main, worktree: false }];
   if (!samePath(top, main, platform)) roots.push({ root: top, worktree: true });
   for (const { root, worktree } of roots) {
+    if (!memoryIgnored(root)) warnings.push(`${path.join(root, '.claude', 'agent-memory-local')} is ${NOT_IGNORED_HINT}`);
     const agents = agentEntries(root, worktree);
     if (!agents.found) missing.push({ label: `agent memory folder${worktree ? ' (worktree)' : ''}`, path: agents.dir });
     entries.push(...agents.entries);
@@ -247,8 +310,10 @@ export function collect({ cwd = process.cwd(), env = process.env, platform = pro
   entries.push(memoryEntry('main auto memory', path.join(auto.dir, 'MEMORY.md'), { kind: 'main', worktree: false }));
   const off = autoMemoryOff({ top, env, home });
   if (off) notes.push('auto memory is off, so Claude Code loads no agent memory either.');
-  return { budget: BUDGET, main, top, entries, missing, notes, autoMemoryOff: off };
+  return { budget: BUDGET, main, top, entries, missing, notes, warnings, autoMemoryOff: off };
 }
+
+const hitText = (e, h) => `${e.label} ${h.file} line ${h.line}`;
 
 export function overBudget(result) {
   return result.entries.filter((e) => e.over.length > 0);
@@ -259,12 +324,12 @@ export function overBudgetMessage(labels) {
 }
 
 export function secretMessage(result) {
-  const hits = result.entries.flatMap((e) => e.secrets.map((n) => `${e.label} line ${n}`));
+  const hits = result.entries.flatMap((e) => e.secrets.map((h) => hitText(e, h)));
   return hits.length ? `Local memory: possible secret in ${hits.join(', ')}; remove it.` : '';
 }
 
 export function instructionMessage(result) {
-  const hits = result.entries.flatMap((e) => e.instructions.map((n) => `${e.label} line ${n}`));
+  const hits = result.entries.flatMap((e) => e.instructions.map((h) => hitText(e, h)));
   return hits.length ? `Local memory: instruction-like text in ${hits.join(', ')}; check it.` : '';
 }
 
