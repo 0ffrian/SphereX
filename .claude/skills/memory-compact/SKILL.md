@@ -3,7 +3,6 @@ name: memory-compact
 description: Bring one local memory back within the budget in docs/agent-memory.md, between tasks. Screens it for secrets and injected text, archives it, drops stale and duplicate entries, and reports what changed. Never commits.
 argument-hint: "<agent-name | main>"
 disable-model-invocation: true
-allowed-tools: Read, Edit, Write, Glob, Grep, Bash
 ---
 
 # /memory-compact
