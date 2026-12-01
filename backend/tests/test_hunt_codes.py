@@ -24,6 +24,7 @@ HUNTS_DIR = Path(codes.__file__).parent
 
 BUILT = [
     *(codes.not_covered("variables", "square_29", r) for r in codes.NOT_COVERED_REASONS),
+    codes.not_covered("cold_worlds", "patch", "outside_footprint"),
     codes.needs_release("dark_companions", "gaia_dr4"),
     codes.not_built("runaways"),
     codes.archive("variables", "tess"),
@@ -89,6 +90,8 @@ def test_a_builder_cannot_smuggle_in_an_extra_segment() -> None:
 
 
 def test_no_code_is_written_by_hand_elsewhere_in_core_hunts() -> None:
+    # Catches a literal or f-string that starts with "hunt:". A code put together so that no
+    # single piece starts with it (a join, or "hu" + "nt:") gets past.
     for path in HUNTS_DIR.rglob("*.py"):
         if path.name == "codes.py":
             continue
@@ -132,10 +135,24 @@ def test_each_api_error_has_its_status_and_the_scan_error_body(row: dict[str, An
     assert body["detail"]
 
 
-def test_disabled_names_the_reason() -> None:
+@pytest.mark.parametrize(
+    ("reason", "why"),
+    [
+        (codes.needs_release("dark_companions", "gaia_dr4"), "It opens with Gaia DR4."),
+        (codes.needs_release("runaways", "gaia_dr5"), "It opens with a later data release."),
+        (codes.not_built("runaways"), "It is not available yet."),
+    ],
+)
+def test_disabled_names_the_reason_in_words_not_the_code(reason: str, why: str) -> None:
+    error = api.hunt_disabled("A hunt", reason)
+    assert error.detail == f"'A hunt' cannot run. {why}"
+
+
+def test_check_hunts_refuses_a_disabled_hunt_after_an_available_one() -> None:
     with pytest.raises(ApiError) as info:
         api.check_hunts(["asteroids", "dark_companions"])
-    assert codes.needs_release("dark_companions", "gaia_dr4") in info.value.detail
+    assert info.value.code == "hunt:disabled"
+    assert "hunt:" not in info.value.detail
 
 
 def test_unknown_is_reported_before_disabled() -> None:

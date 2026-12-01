@@ -14,6 +14,7 @@ from fastapi import APIRouter
 from fastapi.responses import Response
 
 from app.core.card.validate import check
+from app.core.hunts import codes
 from app.core.hunts.register import SCHEMA, register
 from app.errors import ApiError
 
@@ -24,9 +25,20 @@ def hunt_unknown(hunt_id: str) -> ApiError:
     return ApiError(422, "hunt:unknown", f"No hunt '{hunt_id}'.")
 
 
-def hunt_disabled(hunt_id: str, reason: str) -> ApiError:
-    """``reason`` is the register's ``availability.reason`` code (A22.7.4)."""
-    return ApiError(422, "hunt:disabled", f"Hunt '{hunt_id}' is disabled: {reason}.")
+# The readable name of a ``needs_release`` segment.
+RELEASE_NAMES = {"gaia_dr4": "Gaia DR4"}
+
+
+def hunt_disabled(title: str, reason: str) -> ApiError:
+    """``reason`` is the register's ``availability.reason`` code (A22.7.4). The detail words
+    it, as a code is never shown raw (Q-477)."""
+    code = codes.parse(reason)
+    if code.namespace == "needs_release":
+        release = RELEASE_NAMES.get(code.parts[0], "a later data release")
+        why = f"It opens with {release}."
+    else:
+        why = "It is not available yet."
+    return ApiError(422, "hunt:disabled", f"'{title}' cannot run. {why}")
 
 
 def hunt_none() -> ApiError:
@@ -51,7 +63,7 @@ def route_not_available(row_id: str) -> ApiError:
 
 def check_hunts(hunt_ids: Sequence[str]) -> None:
     """Raise 422 unless ``hunt_ids`` names at least one hunt and every one of them can run. An
-    unknown id is reported before a disabled one (Q-530)."""
+    unknown id is reported before a disabled one (Q-531)."""
     if not hunt_ids:
         raise hunt_none()
     entries = {h["id"]: h for h in register()}
@@ -61,7 +73,7 @@ def check_hunts(hunt_ids: Sequence[str]) -> None:
     for hunt_id in hunt_ids:
         availability = entries[hunt_id]["availability"]
         if availability["state"] == "disabled":
-            raise hunt_disabled(hunt_id, availability["reason"])
+            raise hunt_disabled(entries[hunt_id]["title"], availability["reason"])
 
 
 @router.get("/hunts")
