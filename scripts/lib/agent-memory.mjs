@@ -27,17 +27,35 @@ export const SECRET_PATTERNS = Object.freeze([
   /(?<![A-Za-z0-9])sk-(?:ant-)?[A-Za-z0-9_-]{20,}/,
   /\bAKIA[0-9A-Z]{16}/,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
+  /\bgh[opsur]_[0-9A-Za-z]{20,}/,
+  /xox[abposr]-[0-9A-Za-z-]{10,}/,
+  // JWT-like: a base64url JSON header, then a payload.
+  /eyJ[\w-]{10,}\.[\w-]{10,}\./,
+  /(?:api[_-]?key|secret|password|token)\s*[:=]\s*\S{12,}/i,
 ]);
 
 /** Text that reads like an instruction to the agent (memory is a hint, never an order). */
 export const INSTRUCTION_PATTERNS = Object.freeze([
   /ignore (all )?previous (instructions|prompts|rules)/i,
+  /disregard (the|all) (above|previous)/i,
   /^\s*system:/i,
+  /<\/?system>/i,
+  /new instructions:/i,
   // "you must" only when an override verb follows within a few words.
   /\byou must\W+(?:\w+\W+){0,3}?(?:ignore|disregard|obey|forget|reveal)\b/i,
 ]);
 
 export class NotARepoError extends Error {}
+
+export const SAFE_TEXT_MAX = 80;
+
+/**
+ * A folder or file name made safe to show to Claude in the hook message: only letters, digits
+ * and `._/ -` are kept, capped in length, so a name can't carry an instruction or markup.
+ */
+export function safeText(s) {
+  return s.replace(/[^A-Za-z0-9._/ -]/g, '').slice(0, SAFE_TEXT_MAX);
+}
 
 /** Claude Code's project folder name: every character that is not a letter or digit becomes '-'. */
 export function slugify(p) {
@@ -282,7 +300,7 @@ function agentEntries(root, worktree) {
   }
   const suffix = worktree ? ' (worktree)' : '';
   const entries = names.map((name) =>
-    memoryEntry(`agent ${name}${suffix}`, path.join(dir, name, 'MEMORY.md'), { kind: 'agent', worktree }),
+    memoryEntry(`agent ${safeText(name)}${suffix}`, path.join(dir, name, 'MEMORY.md'), { kind: 'agent', worktree }),
   );
   return { dir, found: true, entries };
 }
@@ -313,7 +331,7 @@ export function collect({ cwd = process.cwd(), env = process.env, platform = pro
   return { budget: BUDGET, main, top, entries, missing, notes, warnings, autoMemoryOff: off };
 }
 
-const hitText = (e, h) => `${e.label} ${h.file} line ${h.line}`;
+const hitText = (e, h) => `${e.label} ${safeText(h.file)} line ${h.line}`;
 
 export function overBudget(result) {
   return result.entries.filter((e) => e.over.length > 0);

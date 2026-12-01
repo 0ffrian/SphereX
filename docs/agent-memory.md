@@ -27,6 +27,8 @@ Claude Code itself loads the first 200 lines or 25KB of a `MEMORY.md`.
 
 Our limit below is smaller, to keep every run cheap.
 
+**Team impact.** The hook also checks each person's main auto memory against the same budget, which is much smaller than what Claude Code loads, so a large main memory gets the warning at every session start until it is compacted (`/memory-compact main`).
+
 ## Budget
 
 Budget: at most 60 lines and 6,144 bytes per `MEMORY.md`.
@@ -61,7 +63,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-memory.ps1
 
 All three run `scripts/check-memory.mjs` (the `.sh` and `.ps1` files are thin wrappers), from the main checkout or any worktree. It prints each memory's lines and bytes with `OK` or `OVER`, a `-` row for each folder not found, and a result line. Sizes count `MEMORY.md` only, but every `*.md` in each memory folder (topic files and `archive/` included) is scanned for likely secrets (fails) and instruction-like lines (a warning), printing only the label, file name and line number, never the text. For each checkout it looks in (the main checkout, and the worktree when run from one), it warns when git does not ignore `.claude/agent-memory-local/` there: "not ignored here; add `.claude/agent-memory-local/` to .git/info/exclude or update this checkout". Exit codes: 0 within budget (also when no memory exists yet), 1 over budget or a likely secret, 2 the check can't run (not a git checkout, unknown option, `node` missing).
 
-**Session-start hook.** `.claude/settings.json` runs `.claude/hooks/memory-budget.mjs` on `startup`, `resume` and `clear`. It is silent when all is well. Otherwise it shows "Local memory over budget: `<which>`. Between tasks, run the memory-compact skill." (and the secret or instruction warnings) to you and to Claude. It never blocks a session and always exits 0. It needs `node` on `PATH`; without it Claude Code shows a non-blocking hook error. The hook runs code from the checkout at session start, so don't start Claude Code in a checkout of an untrusted fork's PR.
+**Session-start hook.** `.claude/settings.json` runs `.claude/hooks/memory-budget.mjs` on `startup`, `resume` and `clear`. It is silent when all is well. Otherwise it shows "Local memory over budget: `<which>`. Between tasks, run the memory-compact skill." (and the secret or instruction warnings) to you and to Claude. It never blocks a session and always exits 0. It needs `node` on `PATH`, and Claude Code 2.1.139 or later (the exec form's `args` was added then); without either, Claude Code shows a non-blocking SessionStart hook error. Folder and file names in its message keep only letters, digits and `._/ -`, cut to a short length. The hook runs code from the checkout at session start, so don't start Claude Code in a checkout of an untrusted fork's PR.
 
 ## Compaction and archives
 

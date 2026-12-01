@@ -140,7 +140,7 @@ git -C "<ROOT>" worktree add "<ROOT>/.worktrees/<n>-<slug>" <branch>
 ```
 
 - `gh issue develop` links the branch to the issue. Never make the branch with `git worktree add -b` or `git switch -c`: that branch is not linked.
-- Agent memory loads from the session's checkout (#241, `docs/agent-memory.md`), so launch agents from the main session. Before removing the worktree, merge the entries of `<WT>/.claude/agent-memory-local/` into `<ROOT>`'s (never overwrite an existing `MEMORY.md`), then run `/memory-compact` if over budget.
+- Agent memory loads from the session's checkout (#241, `docs/agent-memory.md`), so start the session in `<ROOT>` (the main checkout), not in `<WT>`. Before removing the worktree, merge the entries of `<WT>/.claude/agent-memory-local/` into `<ROOT>`'s (never overwrite an existing `MEMORY.md`), then run `/memory-compact` if over budget.
 - If step 0 found a linked branch, reuse it (skip `gh issue develop`). A remote branch that is not linked: reuse it and report that it is not linked.
 - Set **In progress** (`47fc9ee4`); expected status: Ready. Read it back. Do this now, not at step 5: planning is work, and a ticket left in Ready invites a second session.
 

@@ -23,6 +23,9 @@ const ROOT = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'sx-me
 process.on('exit', () => fs.rmSync(ROOT, { recursive: true, force: true }));
 const EMPTY_GIT_CONFIG = path.join(ROOT, 'empty-gitconfig');
 fs.writeFileSync(EMPTY_GIT_CONFIG, '');
+// In-process git (the library under test, the consistency checks) gets no user or system config either.
+process.env.GIT_CONFIG_GLOBAL = EMPTY_GIT_CONFIG;
+process.env.GIT_CONFIG_NOSYSTEM = '1';
 
 let counter = 0;
 

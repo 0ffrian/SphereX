@@ -216,6 +216,7 @@ npm run check              # tooling tests, then frontend: typecheck + lint + un
 npm run backend:check      # backend: ruff + mypy + pytest (offline, recorded fixtures)
 npm run test:tooling       # tests for scripts/ and the agent memory setup (node:test, no install)
 npm run check:memory       # local agent memory sizes against the budget (docs/agent-memory.md)
+                           # its session-start hook needs Claude Code 2.1.139 or later; older ones show a non-blocking hook error
 npm run backend:prefetch   # fill the cache for the test targets while the internet is good
 npm run dev:phone          # HTTPS (self-signed) for phones on the same Wi-Fi, so WebGPU is available
 ```
