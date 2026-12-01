@@ -1,6 +1,6 @@
 # Contributing
 
-**Work on `dev`.** `dev` is the development branch and the default branch: make your branch from `dev` and open your pull request against `dev`. `main` is frozen at the event build (decision D-42): nothing is merged into it.
+**Work on `dev`.** `main` is the default branch and is frozen at the event tag (decision D-42): nothing is merged into it. All work branches from `dev` and merges into `dev` through a pull request. Closing keywords (`Closes #n`) in a pull request into `dev` do not close the issue.
 
 Every change reaches `dev` through a pull request. Nobody pushes, force-pushes or deletes `dev` or `main`, admins included.
 

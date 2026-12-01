@@ -8,6 +8,8 @@ argument-hint: "<task description> [--commit] [--no-review]"
 
 Implement `$ARGUMENTS` for Shift & Spectrum. Run the whole pipeline without asking for permission or confirmation. Make reasonable choices and report them at the end.
 
+For a GitHub issue, use `/sx-ticket-run <n>`.
+
 ## Steps
 
 1. **Scope.** Restate the task in one line. Pick the decision topic files and the spec fragments from the task's row in the routing table of `docs/README.md` (after the decisions index `docs/decisions/README.md`). If the task is large, split it into independent sub-tasks.
