@@ -125,8 +125,8 @@ Each entry except Q-529 and Q-531 is the A22.15 row **verbatim**, so where wordi
 
 ### Q-531 points
 
-1. **Segments** (`<where>`, `<release>`, `<service>`, `<catalogue>`, `<criterion>`) are lowercase `a-z`, digits and `_`, as `hunt-register.schema.json` already requires of a reason. The hunt that raises a code chooses their values.
-2. **`not_covered`** is `hunt:<id>:not_covered:<where>:<reason>`: both segments are required and the reason is one of the four listed. `<where>` is `square_<index>` for a pixel hunt and `patch` for a catalogue hunt, which covers the whole patch (R-10).
+1. **Segments** (`<release>`, `<service>`, `<catalogue>`, `<criterion>`) are lowercase `a-z`, digits and `_`, as `hunt-register.schema.json` already requires of a reason. The hunt that raises a code chooses their values (`<where>`: point 2).
+2. **`not_covered`** is `hunt:<id>:not_covered:<where>:<reason>`: both segments are required and the reason is one of the four listed. `<where>` is `square_<index>` for a pixel hunt and `patch` for a catalogue hunt, which covers the whole patch (R-10); the builder and parser refuse anything else.
 3. **Words** are in `shared/hunt-codes.json`: the proposed words of A22.7.4, with instance values as `{placeholders}`. A22.7.4 gives none for `no_sector` and `outside_footprint`, so they are `null`; the cards (#225, #226) must word them. A placeholder takes a readable value, never a code segment. Proposed sources: `{release}` the release name (as the register's `releases`), `{service}` and `{catalogue}` the readable name of the archive or catalogue, `{square}`, `{percent}` and `{count}` the plan's or run's coverage, `{criterion}` the hunt's selection function. No reply field holds `{why}` yet; the hunt that limits its sample must supply it.
 4. **Error `detail`** of `hunt:disabled` names the hunt and the reason in plain words, never the code (Q-477).
 5. **Order.** An empty list is `hunt:none`; an unknown id is reported before a disabled one.

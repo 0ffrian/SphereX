@@ -22,11 +22,13 @@ HUNT_IDS: tuple[str, ...] = get_args(_ID_LITERAL)
 
 NOT_COVERED_REASONS = ("no_sector", "south_of_ztf", "outside_footprint", "no_visit_pair")
 CALIBRATION_STATES = ("none", "outside")
+# ``<where>``: one square of a pixel hunt, or the whole patch of a catalogue hunt (Q-531).
+WHERE = re.compile(r"square_[0-9]+|patch")
 
-# Namespace -> the segments after it. A tuple lists the only values allowed; None takes any
-# well-formed segment, which the hunt that raises the code chooses.
-NAMESPACES: dict[str, tuple[tuple[str, ...] | None, ...]] = {
-    "not_covered": (None, NOT_COVERED_REASONS),  # where, reason
+# Namespace -> the segments after it. A tuple lists the only values allowed, a pattern the form
+# they take; None takes any well-formed segment, which the hunt that raises the code chooses.
+NAMESPACES: dict[str, tuple[tuple[str, ...] | re.Pattern[str] | None, ...]] = {
+    "not_covered": (WHERE, NOT_COVERED_REASONS),  # where, reason
     "needs_release": (None,),  # release
     "not_built": (),
     "archive": (None,),  # service
@@ -59,10 +61,11 @@ class HuntCode:
             raise HuntCodeError(
                 f"{self.namespace!r} takes {len(allowed)} segment(s), got {len(self.parts)}"
             )
-        for part, values in zip(self.parts, allowed, strict=True):
-            if not _SEGMENT.fullmatch(part):
+        for part, rule in zip(self.parts, allowed, strict=True):
+            form = rule if isinstance(rule, re.Pattern) else _SEGMENT
+            if not form.fullmatch(part):
                 raise HuntCodeError(f"bad segment {part!r} for {self.namespace!r}")
-            if values is not None and part not in values:
+            if isinstance(rule, tuple) and part not in rule:
                 raise HuntCodeError(f"unknown suffix {part!r} for {self.namespace!r}")
 
     def __str__(self) -> str:
