@@ -152,6 +152,29 @@ def test_disabled_names_the_reason_in_words_not_the_code(reason: str, why: str) 
     assert error.detail == f"'A hunt' cannot run. {why}"
 
 
+def test_disabled_does_not_repeat_a_release_the_title_names() -> None:
+    reason = codes.needs_release("dark_companions", "gaia_dr4")
+    error = api.hunt_disabled("Gaia DR4 dark companions", reason)
+    assert error.detail == "'Gaia DR4 dark companions' cannot run. Its data is not out yet."
+
+
+def test_disabled_with_a_malformed_reason_is_still_a_422() -> None:
+    error = api.hunt_disabled("A hunt", "not a hunt code")
+    assert error.status == 422
+    assert error.code == "hunt:disabled"
+    assert error.detail == "'A hunt' cannot run. It is not available yet."
+
+
+def test_every_needs_release_reason_has_a_readable_name_in_the_register() -> None:
+    for hunt in register():
+        availability = hunt["availability"]
+        if availability["state"] != "disabled":
+            continue
+        code = codes.parse(availability["reason"])
+        if code.namespace == "needs_release":
+            assert api.RELEASE_NAMES[code.parts[0]] in hunt["releases"]
+
+
 def test_check_hunts_refuses_a_disabled_hunt_after_an_available_one() -> None:
     with pytest.raises(ApiError) as info:
         api.check_hunts(["asteroids", "dark_companions"])

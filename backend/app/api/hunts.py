@@ -25,19 +25,22 @@ def hunt_unknown(hunt_id: str) -> ApiError:
     return ApiError(422, "hunt:unknown", f"No hunt '{hunt_id}'.")
 
 
-# The readable name of a ``needs_release`` segment.
+# The readable name of a ``needs_release`` segment. A test keeps it in step with the register.
 RELEASE_NAMES = {"gaia_dr4": "Gaia DR4"}
 
 
 def hunt_disabled(title: str, reason: str) -> ApiError:
     """``reason`` is the register's ``availability.reason`` code (A22.7.4). The detail words
     it, as a code is never shown raw (Q-477)."""
-    code = codes.parse(reason)
-    if code.namespace == "needs_release":
+    why = "It is not available yet."
+    try:
+        code = codes.parse(reason)
+    except codes.HuntCodeError:
+        code = None  # a malformed reason still gives the 422, never a 500
+    if code is not None and code.namespace == "needs_release":
         release = RELEASE_NAMES.get(code.parts[0], "a later data release")
-        why = f"It opens with {release}."
-    else:
-        why = "It is not available yet."
+        # A title that already names the release (Q-531) would say it twice.
+        why = "Its data is not out yet." if release in title else f"It opens with {release}."
     return ApiError(422, "hunt:disabled", f"'{title}' cannot run. {why}")
 
 
