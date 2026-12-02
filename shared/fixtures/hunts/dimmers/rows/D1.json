@@ -1,0 +1,88 @@
+{
+  "row_id": "D1",
+  "hunt": "dimmers",
+  "hunt_version": "0.1.0",
+  "status": "recovery",
+  "title": "Known single dip",
+  "facts": "one dip · 1.1% deep",
+  "ra": 80.6603,
+  "dec": -9.8802,
+  "epoch": "2016.0",
+  "squares": [
+    4
+  ],
+  "ids": {
+    "tic": "fixture:tic-p2"
+  },
+  "evidence": [
+    {
+      "key": "depth",
+      "label": "Depth",
+      "value": 0.011,
+      "unit": "fraction",
+      "uncertainty": 0.001,
+      "tag": "measured"
+    }
+  ],
+  "checks": [
+    {
+      "id": "odd_even",
+      "label": "Odd and even dips agree",
+      "result": "not_run",
+      "tag": "measured"
+    }
+  ],
+  "matches": [
+    {
+      "catalogue": "TOI",
+      "version": "synthetic fixture 2026-11-15",
+      "result": "match",
+      "radius_arcsec": 5.0,
+      "fetched_at": "2026-11-17T08:30:00Z",
+      "identifier": "fixture:toi-d1",
+      "separation_arcsec": 0.7,
+      "tag": "derived"
+    }
+  ],
+  "expected_snr": 9.5,
+  "rates": null,
+  "routes": [],
+  "series": [
+    {
+      "name": "tess",
+      "tag": "measured",
+      "x": "time_d",
+      "y": "rel_flux",
+      "points": [
+        [
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.989
+        ],
+        [
+          2.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "images": [],
+  "missing": [
+    "hunt:dimmers:gate_not_passed"
+  ],
+  "provenance": [
+    {
+      "keys": [
+        "period_d",
+        "depth"
+      ],
+      "tag": "measured",
+      "source": "synthetic fixture: TESS light curve",
+      "release": "TESS S6",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    }
+  ]
+}

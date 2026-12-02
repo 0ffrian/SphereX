@@ -1,0 +1,125 @@
+{
+  "row_id": "V2",
+  "hunt": "variables",
+  "hunt_version": "1.0.0",
+  "status": "recovery",
+  "title": "Known variable",
+  "facts": "0.8302 days · 9% deep",
+  "ra": 150.4411,
+  "dec": 2.5532,
+  "epoch": "2016.0",
+  "squares": [
+    18,
+    19
+  ],
+  "ids": {
+    "gaia_dr3": "fixture:gaia-v2",
+    "tess": "fixture:tic-v2",
+    "ztf": [
+      "fixture:ztf-v2a",
+      "fixture:ztf-v2b"
+    ]
+  },
+  "evidence": [
+    {
+      "key": "period_d",
+      "label": "Period",
+      "value": 0.8302,
+      "unit": "d",
+      "uncertainty": 0.0002,
+      "tag": "measured"
+    },
+    {
+      "key": "amplitude",
+      "label": "Depth",
+      "value": 0.09,
+      "unit": "fraction",
+      "uncertainty": 0.01,
+      "tag": "measured"
+    }
+  ],
+  "checks": [
+    {
+      "id": "alias",
+      "label": "Not a 1-day alias",
+      "result": "pass",
+      "tag": "derived"
+    },
+    {
+      "id": "second_dataset",
+      "label": "Same period in a second data set",
+      "result": "pass",
+      "tag": "measured"
+    }
+  ],
+  "matches": [
+    {
+      "catalogue": "VSX",
+      "version": "synthetic fixture 2026-11-15",
+      "result": "match",
+      "radius_arcsec": 5.0,
+      "fetched_at": "2026-11-17T08:30:00Z",
+      "identifier": "fixture:vsx-0002",
+      "separation_arcsec": 0.4,
+      "tag": "derived"
+    }
+  ],
+  "expected_snr": 31.0,
+  "rates": {
+    "completeness": {
+      "value": 0.95,
+      "band": [
+        0.92,
+        0.97
+      ],
+      "from": "fitted curve at expected S/N 31.0",
+      "calibration_id": "variables-1.0.0-fixture",
+      "scope": "average over the reference fields"
+    }
+  },
+  "routes": [],
+  "series": [
+    {
+      "name": "ztf",
+      "tag": "measured",
+      "x": "phase",
+      "y": "rel_flux",
+      "points": [
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.25,
+          0.82
+        ],
+        [
+          0.5,
+          1.0
+        ],
+        [
+          0.75,
+          0.82
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "images": [],
+  "missing": [],
+  "provenance": [
+    {
+      "keys": [
+        "period_d",
+        "amplitude"
+      ],
+      "tag": "measured",
+      "source": "synthetic fixture: TESS and ZTF points",
+      "release": "ZTF DR24, TESS S6",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    }
+  ]
+}

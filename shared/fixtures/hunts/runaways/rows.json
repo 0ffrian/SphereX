@@ -1,0 +1,95 @@
+{
+  "hunt": "runaways",
+  "version": "1.0.0",
+  "state": "done",
+  "source_line": "Done · Gaia DR3 (synthetic fixture) · runaways v1.0.0 · 52,000 stars",
+  "selection": [
+    {
+      "key": "parallax_over_error",
+      "op": "gte",
+      "value": 5
+    }
+  ],
+  "coverage": {
+    "moc": "runs/fixture/runaways.moc.fits",
+    "not_covered": []
+  },
+  "totals": {
+    "candidates": 1,
+    "recovered": 1,
+    "ruled_out": 1,
+    "unsure": 1,
+    "unchecked": 1
+  },
+  "rows": [
+    {
+      "row_id": "R1",
+      "status": "candidate",
+      "title": "Fast star",
+      "facts": "speed 253 km/s on the sky",
+      "ra": 301.2201,
+      "dec": 40.1102,
+      "squares": [
+        2
+      ]
+    },
+    {
+      "row_id": "R2",
+      "status": "recovery",
+      "title": "Known runaway",
+      "facts": "speed 310 km/s on the sky",
+      "ra": 301.7702,
+      "dec": 40.3309,
+      "squares": [
+        2
+      ]
+    },
+    {
+      "row_id": "R3",
+      "status": "ruled_out",
+      "title": "Ruled out: poor parallax",
+      "facts": "speed 540 km/s on the sky",
+      "ra": 302.3305,
+      "dec": 39.8806,
+      "squares": [
+        3
+      ]
+    },
+    {
+      "row_id": "R4",
+      "status": "unchecked",
+      "title": "Not checked against SIMBAD",
+      "facts": "speed 270 km/s on the sky",
+      "ra": 302.9901,
+      "dec": 40.5503,
+      "squares": [
+        3
+      ]
+    },
+    {
+      "row_id": "R5",
+      "status": "unsure",
+      "title": "Needs a look",
+      "facts": "speed 205 km/s on the sky",
+      "ra": 303.6604,
+      "dec": 40.2207,
+      "squares": [
+        4
+      ]
+    }
+  ],
+  "method": "Synthetic fixture: speed on the sky from proper motion and parallax, above a speed cut.",
+  "missing": [],
+  "provenance": [
+    {
+      "keys": [
+        "rows"
+      ],
+      "tag": "measured",
+      "source": "synthetic fixture: survey values of the hunt's inputs",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    }
+  ],
+  "computed_at": "2026-11-17T09:00:00Z",
+  "cached_at": null
+}

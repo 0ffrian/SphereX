@@ -1,0 +1,73 @@
+{
+  "row_id": "W4",
+  "hunt": "cold_worlds",
+  "hunt_version": "1.0.0",
+  "status": "ruled_out",
+  "title": "Ruled out: a blend",
+  "facts": "motion 150 mas/yr",
+  "ra": 204.7733,
+  "dec": -4.0021,
+  "epoch": "2016.0",
+  "squares": [
+    9
+  ],
+  "ids": {
+    "catwise": "fixture:catwise-w4",
+    "gaia_dr3": "fixture:gaia-w4"
+  },
+  "evidence": [
+    {
+      "key": "motion_mas_yr",
+      "label": "Motion",
+      "value": 150.0,
+      "unit": "mas/yr",
+      "uncertainty": 12.0,
+      "tag": "measured"
+    },
+    {
+      "key": "w1_w2",
+      "label": "W1 minus W2",
+      "value": 2.1,
+      "unit": "mag",
+      "uncertainty": 0.1,
+      "tag": "measured"
+    }
+  ],
+  "checks": [
+    {
+      "id": "not_a_blend",
+      "label": "Not a blend",
+      "result": "fail",
+      "tag": "derived",
+      "note": "a second source inside the beam"
+    }
+  ],
+  "matches": [
+    {
+      "catalogue": "SIMBAD",
+      "version": "synthetic fixture 2026-11-15",
+      "result": "none",
+      "radius_arcsec": 5.0,
+      "fetched_at": "2026-11-17T08:30:00Z",
+      "tag": "derived"
+    }
+  ],
+  "expected_snr": 7.5,
+  "rates": null,
+  "routes": [],
+  "series": [],
+  "images": [],
+  "missing": [],
+  "provenance": [
+    {
+      "keys": [
+        "motion_mas_yr",
+        "w1_w2"
+      ],
+      "tag": "measured",
+      "source": "synthetic fixture: CatWISE2020 positions and colours",
+      "release": "CatWISE2020",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    }
+  ]
+}

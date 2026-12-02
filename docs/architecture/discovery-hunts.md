@@ -497,6 +497,8 @@ There is no `truncated` code: a query that would hit a row limit is split or the
 
 `shared/fixtures/hunts/`: one synthetic run with every hunt (states: done, done with a coverage gap, failed, disabled, not covered, experimental), and for each hunt at least one candidate, one recovery, one measurement where the hunt makes them, one ruled-out, one unsure where the hunt has that status, and one unchecked, plus a sample bundle. All synthetic, with the dev-only Fixture badge, served with `X-SX-Fixture: synthetic` (Q-32). The frontend builds the cards against these before any hunt exists (D-29).
 
+**Status (issue #224):** the row and list schemas and the run without its sample bundle are built; shape choices are in [Q-530](../decisions/discovery-hunts.md). A failed or not covered hunt serves no rows, so "at least one candidate per hunt" holds for the hunts that are done. [Q-530](../decisions/discovery-hunts.md) point 9 proposes that the rows route answers 200 with an empty `rows` for a failed or not covered hunt instead of 409; until Moon confirms, A22.7.1 stands. The sample bundle comes with #227.
+
 ### A22.8 Results, provenance and honesty rules
 
 #### A22.8.1 Tags per kind of value

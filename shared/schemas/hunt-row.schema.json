@@ -1,0 +1,978 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "hunt-row.schema.json",
+  "title": "HuntRow",
+  "description": "One row of a hunt in full (A22.7.3, issue #224): a candidate, a recovery, a measurement, or a row that was ruled out. GET /v1/runs/{run_id}/hunts/{hunt_id}/rows/{row_id}.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "row_id",
+    "hunt",
+    "hunt_version",
+    "status",
+    "title",
+    "facts",
+    "ra",
+    "dec",
+    "epoch",
+    "squares",
+    "ids",
+    "evidence",
+    "checks",
+    "matches",
+    "expected_snr",
+    "rates",
+    "routes",
+    "series",
+    "images",
+    "missing",
+    "provenance"
+  ],
+  "properties": {
+    "row_id": {
+      "$ref": "#/definitions/HuntRowId"
+    },
+    "hunt": {
+      "$ref": "hunt-register.schema.json#/definitions/HuntId"
+    },
+    "hunt_version": {
+      "$ref": "#/definitions/HuntVersion"
+    },
+    "status": {
+      "$ref": "#/definitions/HuntRowStatus"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "facts": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ra": {
+      "$ref": "#/definitions/HuntRa"
+    },
+    "dec": {
+      "$ref": "#/definitions/HuntDec"
+    },
+    "epoch": {
+      "$ref": "#/definitions/HuntEpoch"
+    },
+    "squares": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "ids": {
+      "$ref": "#/definitions/HuntIds"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/HuntEvidence"
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/HuntCheck"
+      }
+    },
+    "matches": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/HuntMatch"
+      }
+    },
+    "caution": {
+      "$ref": "#/definitions/HuntCaution"
+    },
+    "expected_snr": {
+      "anyOf": [
+        {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "rates": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/HuntRates"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/HuntRowRoute"
+      }
+    },
+    "series": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/HuntSeries"
+      }
+    },
+    "images": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/HuntImage"
+      }
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/HuntMissingCode"
+      }
+    },
+    "provenance": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/HuntProvenanceEntry"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "hunt": {
+            "const": "variables"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "row_id": {
+            "pattern": "^V[1-9][0-9]*$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "hunt": {
+            "const": "cold_worlds"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "row_id": {
+            "pattern": "^W[1-9][0-9]*$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "hunt": {
+            "const": "dimmers"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "row_id": {
+            "pattern": "^[PD][1-9][0-9]*$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "hunt": {
+            "const": "asteroids"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "row_id": {
+            "pattern": "^[TK][1-9][0-9]*$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "hunt": {
+            "const": "active_asteroids"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "row_id": {
+            "pattern": "^A[1-9][0-9]*$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "hunt": {
+            "const": "slow_movers"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "row_id": {
+            "pattern": "^M[1-9][0-9]*$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "hunt": {
+            "const": "runaways"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "row_id": {
+            "pattern": "^R[1-9][0-9]*$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "hunt": {
+            "const": "ir_excess"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "row_id": {
+            "pattern": "^X[1-9][0-9]*$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "hunt": {
+            "const": "dark_companions"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "row_id": {
+            "pattern": "^B[1-9][0-9]*$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "candidate"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "matches": {
+            "minItems": 1,
+            "items": {
+              "properties": {
+                "result": {
+                  "const": "none"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "properties": {
+                "result": {
+                  "enum": [
+                    "pass",
+                    "not_run"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "recovery"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "matches": {
+            "contains": {
+              "properties": {
+                "result": {
+                  "const": "match"
+                }
+              },
+              "required": [
+                "result"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ruled_out"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "contains": {
+              "properties": {
+                "result": {
+                  "const": "fail"
+                }
+              },
+              "required": [
+                "result"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "unchecked"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "matches": {
+            "contains": {
+              "properties": {
+                "result": {
+                  "const": "error"
+                }
+              },
+              "required": [
+                "result"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ],
+  "definitions": {
+    "HuntRowId": {
+      "title": "HuntRowId",
+      "description": "A letter per hunt and a number in order of right ascension, assigned after the merge and never changed (A22.7.3): V variables, W cold worlds, P and D periodic and single dips, T and K H4 tracks and known rocks, A active asteroids, M slow movers, R runaways, X infrared excess, B dark companions. H7 (transients) is a context layer with no candidates and has no letter.",
+      "type": "string",
+      "pattern": "^[VWPDTKAMRXB][1-9][0-9]*$"
+    },
+    "HuntVersion": {
+      "title": "HuntVersion",
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "HuntRowStatus": {
+      "title": "HuntRowStatus",
+      "description": "candidate: passed every check that ran and matched nothing known. recovery: matches a known object. measurement: characterisation of a named object. unsure: needs the user's eye. ruled_out: a check failed (kept with the reason). unchecked: a known-object query failed. possible: an H4 track below the lead criteria of R-3.",
+      "type": "string",
+      "enum": [
+        "candidate",
+        "recovery",
+        "measurement",
+        "unsure",
+        "ruled_out",
+        "unchecked",
+        "possible"
+      ]
+    },
+    "HuntTag": {
+      "title": "HuntTag",
+      "description": "The provenance tags a hunt value can carry (A22.8.1). Nothing in a hunt is artistic, and none is inferred from an analog.",
+      "type": "string",
+      "enum": [
+        "measured",
+        "derived",
+        "model_dependent"
+      ]
+    },
+    "HuntRa": {
+      "title": "HuntRa",
+      "description": "Right ascension, degrees (ICRS).",
+      "type": "number",
+      "minimum": 0,
+      "exclusiveMaximum": 360
+    },
+    "HuntDec": {
+      "title": "HuntDec",
+      "description": "Declination, degrees (ICRS).",
+      "type": "number",
+      "minimum": -90,
+      "maximum": 90
+    },
+    "HuntEpoch": {
+      "title": "HuntEpoch",
+      "description": "The epoch of the position, as a Julian year (\"2016.0\").",
+      "type": "string",
+      "pattern": "^[0-9]{4}\\.[0-9]+$"
+    },
+    "HuntUtcTime": {
+      "title": "HuntUtcTime",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "HuntDate": {
+      "title": "HuntDate",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "HuntMissingCode": {
+      "title": "HuntMissingCode",
+      "description": "A refusal code of the hunt namespaces (A22.7.4), for example hunt:variables:known_check:vsx. The kinds are not_covered (with where and a reason), needs_release, not_built, archive, known_check, calibration, sample_limited and gate_not_passed; any other code is refused. Never shown raw.",
+      "type": "string",
+      "pattern": "^(hunt:[a-z_]+:not_covered:(square_[0-9]+|patch):(no_sector|south_of_ztf|outside_footprint|no_visit_pair)|hunt:[a-z_]+:(needs_release:[a-z0-9_]+|not_built|archive:[a-z0-9_]+|known_check:[a-z0-9_]+|calibration:(none|outside)|sample_limited:[a-z0-9_]+|gate_not_passed))$"
+    },
+    "HuntNotCoveredCode": {
+      "title": "HuntNotCoveredCode",
+      "description": "hunt:<id>:not_covered:<where>:<reason> (A22.7.4). <where> is square_<n> for a pixel hunt, or patch for a catalogue hunt that works on a MOC; <reason> is one of no_sector, south_of_ztf, outside_footprint and no_visit_pair. Example: hunt:variables:not_covered:square_29:no_visit_pair.",
+      "type": "string",
+      "pattern": "^hunt:[a-z_]+:not_covered:(square_[0-9]+|patch):(no_sector|south_of_ztf|outside_footprint|no_visit_pair)$"
+    },
+    "HuntIds": {
+      "title": "HuntIds",
+      "description": "The row's identifiers in other catalogues, by catalogue (gaia_dr3, tic, ztf, ...). A catalogue can give one id or several.",
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ]
+      }
+    },
+    "HuntEvidence": {
+      "title": "HuntEvidence",
+      "description": "One value of the evidence list, with its provenance tag (A22.8.1). `method` says how a derived value was made, `assumption` what a model_dependent one assumed.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "label",
+        "value",
+        "tag"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "$ref": "#/definitions/HuntEvidenceValue"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "uncertainty": {
+          "type": "number",
+          "minimum": 0
+        },
+        "tag": {
+          "$ref": "#/definitions/HuntTag"
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assumption": {
+          "type": "string",
+          "minLength": 1
+        },
+        "probability": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "HuntCheck": {
+      "title": "HuntCheck",
+      "description": "One vetting check and its result: pass, fail or not run (A22.5 step 5). A failed check moves the row to ruled_out.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "result",
+        "tag"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "not_run"
+          ]
+        },
+        "tag": {
+          "$ref": "#/definitions/HuntTag"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "HuntMatch": {
+      "title": "HuntMatch",
+      "description": "The outcome of one known-object query (A22.5, cross-matching). Every outcome carries a tag (A22.8.1): derived, or model_dependent for H4 (R-20). `fetched_at` is null when the query failed and a time otherwise (A22.8.2). none: the query ran and found nothing, which is the only case that may be worded \"not in X\". match: a known object, named in `identifier`. error: the query failed, so the row is unchecked and \"not checked\" is never \"clean\" (A22.3.6).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalogue",
+        "version",
+        "result",
+        "radius_arcsec",
+        "fetched_at",
+        "tag"
+      ],
+      "properties": {
+        "catalogue": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "none",
+            "match",
+            "error"
+          ]
+        },
+        "radius_arcsec": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "fetched_at": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/HuntUtcTime"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "identifier": {
+          "type": "string",
+          "minLength": 1
+        },
+        "separation_arcsec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "tag": {
+          "$ref": "#/definitions/HuntTag"
+        }
+      },
+      "if": {
+        "properties": {
+          "result": {
+            "const": "error"
+          }
+        },
+        "required": [
+          "result"
+        ]
+      },
+      "then": {
+        "properties": {
+          "fetched_at": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "fetched_at": {
+            "$ref": "#/definitions/HuntUtcTime"
+          }
+        }
+      }
+    },
+    "HuntCaution": {
+      "title": "HuntCaution",
+      "description": "At most one status-dot caution on a row (A22.3.4).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "title",
+        "line"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "line": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "HuntCompleteness": {
+      "title": "HuntCompleteness",
+      "description": "The completeness of the hunt version at the row's own expected signal-to-noise (R-5): the value, its interval, where it came from and the calibration table it came from. A rate without these is not shown (A22.3.6).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "band",
+        "from",
+        "calibration_id",
+        "scope"
+      ],
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "band": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "calibration_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "HuntFalseCandidates": {
+      "title": "HuntFalseCandidates",
+      "description": "The false-candidate rate measured on controls, with its range (R-5, A22.10.3).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "range",
+        "per",
+        "controls",
+        "tuned_on_controls",
+        "calibration_id"
+      ],
+      "properties": {
+        "range": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "per": {
+          "type": "string",
+          "minLength": 1
+        },
+        "controls": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "tuned_on_controls": {
+          "type": "boolean"
+        },
+        "calibration_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "HuntRates": {
+      "title": "HuntRates",
+      "description": "Completeness and purity for this row. The whole object is null on the row when the hunt version has no table, the row falls outside it, or the hunt is experimental (A22.7.3).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "completeness": {
+          "$ref": "#/definitions/HuntCompleteness"
+        },
+        "false_candidates": {
+          "$ref": "#/definitions/HuntFalseCandidates"
+        }
+      }
+    },
+    "HuntRowRoute": {
+      "title": "HuntRowRoute",
+      "description": "A verified route (R-4) that takes this row; empty for most rows.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "verified_at"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verified_at": {
+          "$ref": "#/definitions/HuntDate"
+        }
+      }
+    },
+    "HuntSeries": {
+      "title": "HuntSeries",
+      "description": "One named series of the row's main chart (A22.3.5), tagged. points are [x, y] pairs.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "tag",
+        "x",
+        "y",
+        "points"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tag": {
+          "$ref": "#/definitions/HuntTag"
+        },
+        "x": {
+          "type": "string",
+          "minLength": 1
+        },
+        "y": {
+          "type": "string",
+          "minLength": 1
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      }
+    },
+    "HuntImage": {
+      "title": "HuntImage",
+      "description": "A cutout or stamp of the row, served at .../rows/{row_id}/images/{name}.png.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "label"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "HuntProvenanceEntry": {
+      "title": "HuntProvenanceEntry",
+      "description": "Where one group of the row's values comes from (A5.2): the evidence keys it covers, their tag, and the survey and release (or the method) behind them.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "keys",
+        "tag",
+        "source"
+      ],
+      "properties": {
+        "keys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "minItems": 1
+        },
+        "tag": {
+          "$ref": "#/definitions/HuntTag"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "release": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fetched_at": {
+          "$ref": "#/definitions/HuntUtcTime"
+        }
+      }
+    },
+    "HuntEvidenceValue": {
+      "title": "HuntEvidenceValue",
+      "description": "A number, or a word for a type or a class.",
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    }
+  }
+}

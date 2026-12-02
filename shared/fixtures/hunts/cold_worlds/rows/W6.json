@@ -1,0 +1,74 @@
+{
+  "row_id": "W6",
+  "hunt": "cold_worlds",
+  "hunt_version": "1.0.0",
+  "status": "unchecked",
+  "title": "Not checked against SIMBAD",
+  "facts": "motion 410 mas/yr",
+  "ra": 205.5502,
+  "dec": -4.3348,
+  "epoch": "2016.0",
+  "squares": [
+    10
+  ],
+  "ids": {
+    "catwise": "fixture:catwise-w6",
+    "gaia_dr3": "fixture:gaia-w6"
+  },
+  "evidence": [
+    {
+      "key": "motion_mas_yr",
+      "label": "Motion",
+      "value": 410.0,
+      "unit": "mas/yr",
+      "uncertainty": 12.0,
+      "tag": "measured"
+    },
+    {
+      "key": "w1_w2",
+      "label": "W1 minus W2",
+      "value": 2.1,
+      "unit": "mag",
+      "uncertainty": 0.1,
+      "tag": "measured"
+    }
+  ],
+  "checks": [
+    {
+      "id": "motion_second_epoch",
+      "label": "Motion in a second epoch",
+      "result": "pass",
+      "tag": "measured"
+    }
+  ],
+  "matches": [
+    {
+      "catalogue": "SIMBAD",
+      "version": "synthetic fixture 2026-11-15",
+      "result": "error",
+      "radius_arcsec": 5.0,
+      "fetched_at": null,
+      "tag": "derived"
+    }
+  ],
+  "expected_snr": 15.6,
+  "rates": null,
+  "routes": [],
+  "series": [],
+  "images": [],
+  "missing": [
+    "hunt:cold_worlds:known_check:simbad"
+  ],
+  "provenance": [
+    {
+      "keys": [
+        "motion_mas_yr",
+        "w1_w2"
+      ],
+      "tag": "measured",
+      "source": "synthetic fixture: CatWISE2020 positions and colours",
+      "release": "CatWISE2020",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "row_id": "T5",
+  "hunt": "asteroids",
+  "hunt_version": "1.0.0",
+  "status": "possible",
+  "title": "Unexplained pair · possible",
+  "facts": "motion 27.5 arcsec/h · one night",
+  "ra": 13.0307,
+  "dec": 20.1105,
+  "epoch": "2016.0",
+  "squares": [
+    6
+  ],
+  "ids": {
+    "track": "fixture:track-5"
+  },
+  "evidence": [
+    {
+      "key": "motion_arcsec_h",
+      "label": "Motion",
+      "value": 27.5,
+      "unit": "arcsec/h",
+      "uncertainty": 0.4,
+      "tag": "measured"
+    },
+    {
+      "key": "visits",
+      "label": "Visits",
+      "value": 2,
+      "tag": "measured"
+    }
+  ],
+  "checks": [
+    {
+      "id": "pair_test",
+      "label": "Same motion in both visits",
+      "result": "not_run",
+      "tag": "measured"
+    }
+  ],
+  "matches": [
+    {
+      "catalogue": "SkyBoT",
+      "version": "synthetic fixture 2026-11-15",
+      "result": "none",
+      "radius_arcsec": 5.0,
+      "fetched_at": "2026-11-17T08:30:00Z",
+      "tag": "model_dependent"
+    }
+  ],
+  "expected_snr": 8.8,
+  "rates": null,
+  "routes": [],
+  "series": [],
+  "images": [],
+  "missing": [],
+  "provenance": [
+    {
+      "keys": [
+        "motion_arcsec_h",
+        "visits"
+      ],
+      "tag": "measured",
+      "source": "synthetic fixture: SPHEREx spectral images, two visits",
+      "release": "SPHEREx QR3",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    }
+  ]
+}
