@@ -1,8 +1,8 @@
 # Decisions: Discovery hunts
 
-> **Part of:** the decision log ([index](README.md)) · **Holds:** the decisions of [A22.15](../architecture/discovery-hunts.md#a2215-decisions) (R-0 to R-28, R-51 to R-54 and the PD rows), registered by HN-0 (issue #203) as Q-487 to Q-528; Q-529 is the register of issue #221 · **Authority:** highest; an entry here wins over [rendering/](../rendering/README.md) and [architecture/](../architecture/README.md) (see the index for precedence)
+> **Part of:** the decision log ([index](README.md)) · **Holds:** the decisions of [A22.15](../architecture/discovery-hunts.md#a2215-decisions) (R-0 to R-28, R-51 to R-54 and the PD rows), registered by HN-0 (issue #203) as Q-487 to Q-528; Q-529 is the register of issue #221 and Q-532 the frame limit and sort of issue #223 · **Authority:** highest; an entry here wins over [rendering/](../rendering/README.md) and [architecture/](../architecture/README.md) (see the index for precedence)
 
-Each entry except Q-529 is the A22.15 row **verbatim**, so where wording is later corrected, correct both. **Not registered yet:** R-29 to R-49 (they wait for V37, ticket #195; HN-0 registers them when it closes), R-50 (a process note, not a decision), and PD-1 and PD-2 (superseded by R-0). Cross-references inside the text (R-n, PD-n) stay as written; the table below maps them to their IDs.
+Each entry except Q-529 and Q-532 is the A22.15 row **verbatim**, so where wording is later corrected, correct both. **Not registered yet:** R-29 to R-49 (they wait for V37, ticket #195; HN-0 registers them when it closes), R-50 (a process note, not a decision), and PD-1 and PD-2 (superseded by R-0). Cross-references inside the text (R-n, PD-n) stay as written; the table below maps them to their IDs.
 
 ## Map from A22.15 to this log
 
@@ -116,3 +116,21 @@ Each entry except Q-529 is the A22.15 row **verbatim**, so where wording is late
 8. **Routes.** A route is listed only where A22.9 marks it verified and gives its URL (VSX only).
 9. **Summaries** come from the mock-up, except `variables` (reworded to "checked against", A22.3.6), `asteroids` (point 5), `active_asteroids` (newly written) and `dark_companions` (names DPAC's table, from the PR #234 review).
 10. **Releases** are short names taken from the A22.2 "Main data" column.
+
+## Frame limit and the should-be-seen sort (issue #223)
+
+| ID | Decision | Owner | Status |
+|---|---|---|---|
+| Q-532 | **Frame limit and sort choices the spec does not state** (issue #223, [A22.9.4](../architecture/discovery-hunts.md#a2294-h4-known-rocks-spectra-and-precovery) A2 and A3): the nine points below. Atish and Kevin to confirm before HN-5 reports the loss table. Q-530 and Q-531 are taken by open PRs #238 and #239. | Kevin, Atish | Open (built) |
+
+### Q-532 points
+
+1. **Estimator.** The limit is the noise of a PSF-weighted fit, F = 5 x 1e12 x Omega / sqrt(sum P²/V) µJy, the measurement stage A4 describes, not of Stage 2's 3 px aperture. The background is taken as known: no background-fit, confusion or flux-calibration term, so the limit can be optimistic.
+2. **Masked pixels** are those of A17.2 (`dots.hardware_usable`; `OUTLIER` kept, Q-178). If the pixel at the position is masked there is no limit (`flagged_pixel`). Other masked pixels, and PSF pixels off the cutout, are left out of the sum, which makes the limit shallower; the share of PSF flux left out is reported (`unused_psf_fraction`). No threshold refuses on that share.
+3. **PSF products** (checked on one QR2, one QR3 and one DR1 cutout from IRSA, 1 Dec 2026; [IRSA PSF tutorial](https://caltech-ipac.github.io/irsa-tutorials/spherex-psf/)). `EPSF` (pipeline 7): a table of pixel-integrated models, `OVSMPX` samples per pixel, read at native pixel centres by cubic convolution. `PSF` (pipeline 6): a cube of optical models, `OVERSAMP` samples per pixel, summed over each native pixel by area. Both are normalised to sum 1 over the stamp, so flux in wings outside it is not counted.
+4. **Zone.** The zone centre nearest the detector position (from `CRPIX1A`, `CRPIX2A`): `XCENTER`, `YCENTER` counted from 0; `XCTR_n`, `YCTR_n` taken as counted from 1 **[verify]**. A `PSF` header whose centres are not listed x-fastest is refused (`psf_header`), the [QR1/QR2 header error](https://irsa.ipac.caltech.edu/data/SPHEREx/docs/psfhdrerr.html). The notice describes the wrong order but names no keyword: that the error shows in `XCTR_n`, `YCTR_n` is **[verify]** (no uncorrected header was checked).
+5. **Wavelength** is the cutout's `WCS-WAVE` value at the position, as issue #223 asks; A22.6 prefers the Spectral WCS product for science.
+6. **Classes.** `should_be_seen` when the predicted magnitude is brighter than the 5σ limit; `marginal` down to 3σ (margin at least -0.55 mag) **[verify]**; else `too_faint`. The margin is limit minus predicted.
+7. **Prediction input** (stage A1): an AB magnitude at the frame's wavelength at the rock's position, not a V magnitude, with its assumption.
+8. **Never visible.** A rock is listed only when every one of its pairs is `too_faint`. A pair with no prediction or no limit is unsorted, with a reason, and keeps the rock off the list.
+9. **Cache.** Q-20 strips `PSF` from cached cutouts, so a QR2 run needs `SX_CUTOUT_KEEP_PSF=1` (a new cache key) or every limit answers `psf_missing`. `EPSF` is not stripped.
