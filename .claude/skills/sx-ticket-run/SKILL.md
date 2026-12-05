@@ -84,6 +84,8 @@ The main session saves every agent's output; agents don't write the record. The 
 
 **Briefs** to red and blue contain only: the ticket, the plan (or plan v2 and the diff), the fragment list, the literal `<WT>` path and their role. Never the conversation, `notes.md`, the implementer's report or the other side's output. Tell each not to read the record folder or the other side's experiments folder.
 
+**Reviewer independence (#241)** (steps 3, 6 and 8). Give each reviewer only what the Briefs rule above lists. Never pass an implementer's memory (`.claude/agent-memory-local/`), an implementer's report or this conversation to a reviewer, and don't explain why the change was made beyond what the diff, PR body or ticket says. Subagents may see the main auto-memory index (seen in Claude Code 2.1.205, although the docs say they don't), and can Read it, so never save in it why a change was made, what is under review, or a verdict.
+
 ## 0. Pick up
 
 1. Check that `gh auth status` lists the `project` scope. If not, ask the user to run `gh auth refresh -s project` and stop.
@@ -138,6 +140,7 @@ git -C "<ROOT>" worktree add "<ROOT>/.worktrees/<n>-<slug>" <branch>
 ```
 
 - `gh issue develop` links the branch to the issue. Never make the branch with `git worktree add -b` or `git switch -c`: that branch is not linked.
+- Agent memory loads from the session's checkout (#241, `docs/agent-memory.md`), so start the session in `<ROOT>` (the main checkout), not in `<WT>`. Before removing the worktree, merge the entries of `<WT>/.claude/agent-memory-local/` into `<ROOT>`'s (never overwrite an existing `MEMORY.md`), then run `/memory-compact` if over budget.
 - If step 0 found a linked branch, reuse it (skip `gh issue develop`). A remote branch that is not linked: reuse it and report that it is not linked.
 - Set **In progress** (`47fc9ee4`); expected status: Ready. Read it back. Do this now, not at step 5: planning is work, and a ticket left in Ready invites a second session.
 

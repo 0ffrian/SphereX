@@ -15,3 +15,5 @@ backend/assets/*.toml text eol=lf
 backend/assets/shapes/registry.toml text eol=lf
 backend/assets/*/*.json text eol=lf
 frontend/src/app/search/demoTargets.ts text eol=lf
+# Shell scripts run in Git Bash and on Linux, so they stay LF (scripts/check-memory.sh).
+scripts/*.sh text eol=lf

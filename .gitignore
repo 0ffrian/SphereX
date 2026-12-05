@@ -33,3 +33,7 @@ Thumbs.db
 
 # Agent worktrees (Claude Code)
 .claude/worktrees/
+
+# Local agent memory and personal instructions, never committed (docs/agent-memory.md)
+/.claude/agent-memory-local/
+/CLAUDE.local.md

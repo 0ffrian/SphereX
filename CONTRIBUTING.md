@@ -14,7 +14,7 @@ New here? Start from an issue labelled `good first issue`. Each one lists what t
    - With write access: `git switch -c <type>/<n>-<slug> origin/dev`.
    - From a fork: `git remote add upstream https://github.com/0ffrian/SphereX.git`, then `git fetch upstream`, then `git switch -c <type>/<n>-<slug> upstream/dev`. Push to `origin` (your fork).
 4. **Make the change** and keep to the issue's Scope. If something is listed under Out of scope, leave it for another issue.
-5. **Run the checks** for the part you changed (see "Other commands" in the [README](README.md#other-commands-for-developers)): `npm run check` for `frontend/`, `npm run backend:check` for `backend/`. If you changed `shared/schemas/`, run `npm run contract:gen` and commit the generated files; `npm run contract:check` must pass. Docs-only changes need none of these.
+5. **Run the checks** for the part you changed (see "Other commands" in the [README](README.md#other-commands-for-developers)): `npm run check` for `frontend/`, `npm run backend:check` for `backend/`. If you changed `shared/schemas/`, run `npm run contract:gen` and commit the generated files; `npm run contract:check` must pass. If you changed `scripts/`, `.claude/` or `docs/agent-memory.md`, run `npm run test:tooling` (`npm run check` runs it too). Other docs-only changes need none of these.
 6. **Open the PR against `dev`.** Title and body follow [Rules](#rules): `Issue-<n>: <title>` and `Closes #<n>`, where `<n>` is the issue number. For example: `Issue-206: Add a "Your first PR" section`.
 7. **Wait for CI and review.** Fork PRs wait for a maintainer to approve the CI run (see [Rules](#rules)). Then the merge rules below apply.
 

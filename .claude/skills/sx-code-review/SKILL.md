@@ -8,6 +8,8 @@ argument-hint: "[paths...] [--fix] [--deep]"
 
 Review `$ARGUMENTS` (default: the uncommitted diff plus untracked files). Don't ask for permission.
 
+**Reviewer independence (#241).** Give each reviewer only the target (paths, diff or PR number), the flags and the rulebooks this skill names. Never pass an implementer's memory (`.claude/agent-memory-local/`), an implementer's report or this conversation to a reviewer, and don't explain why the change was made beyond what the diff, PR body or ticket says. Subagents may see the main auto-memory index (seen in Claude Code 2.1.205, although the docs say they don't), and can Read it, so never save in it why a change was made, what is under review, or a verdict.
+
 1. Determine the target: the named paths, or `git diff HEAD`, `git diff --cached` and the untracked files.
 2. Launch `code-reviewer` on the target. Pass `--fix` through if the user gave it.
 3. With `--deep`, also run these in parallel:

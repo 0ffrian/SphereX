@@ -123,6 +123,7 @@ Planet and star surfaces are artist's impressions, and the app labels them so. S
 | [backend/](backend/README.md) | Python 3.12 FastAPI: name resolver, SPHEREx frames and cutouts, read-through cache (see its README). |
 | [frontend/](frontend/) | Web app, 3D viewer and sound. |
 | [shared/](shared/) | JSON schemas for the ObjectCard and RenderParams. |
+| [scripts/](scripts/) | Repo tooling: the local agent memory check and its tests ([docs/agent-memory.md](docs/agent-memory.md)). |
 
 ## Install and run (step by step)
 
@@ -211,8 +212,11 @@ Run `npm --prefix frontend run dev:fixtures` (one terminal, no Step 4 Terminal 1
 ### Other commands (for developers)
 
 ```bash
-npm run check              # frontend: typecheck + lint + unit tests + build
+npm run check              # tooling tests, then frontend: typecheck + lint + unit tests + build
 npm run backend:check      # backend: ruff + mypy + pytest (offline, recorded fixtures)
+npm run test:tooling       # tests for scripts/ and the agent memory setup (node:test, no install)
+npm run check:memory       # local agent memory sizes against the budget (docs/agent-memory.md)
+                           # its session-start hook needs Claude Code 2.1.139 or later; older ones show a non-blocking hook error
 npm run backend:prefetch   # fill the cache for the test targets while the internet is good
 npm run dev:phone          # HTTPS (self-signed) for phones on the same Wi-Fi, so WebGPU is available
 ```

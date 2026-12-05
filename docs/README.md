@@ -12,6 +12,7 @@ The docs are split into small fragments, so you only need to load the parts a ta
 | [uml/](uml/README.md) | All architecture diagrams (use case, component, deployment, package, class, sequence, state, activity) | Illustrates the specs; the specs win if they differ |
 | [architecture/glossary.md](architecture/glossary.md) | Terms, one meaning each (A15) | Names |
 | [handover.md](handover.md) | The competition, the data, early concepts (Rainbow Trails) | Background only |
+| [agent-memory.md](agent-memory.md) | Local memory for implementer agents: which agents, budget, check, hook, compaction | Tooling, not a spec |
 
 ## Precedence
 
@@ -40,6 +41,7 @@ Topic files, short names used below: [scope-process](decisions/scope-process.md)
 | UI look and feel (colours, type, radii, selected states, components, motion tokens) | shell-surfaces (D-38; Q-409 light theme, Q-410 to Q-413) | [design-language.md](design-language.md); the skill `sx-design-language` loads it. Layout, structure and wording still come from the mock-up (D-01) |
 | Edit a diagram | the topic file of the spec you changed | [uml/README.md](uml/README.md), then the diagram; the spec fragment it illustrates |
 | Record or change a decision | the topic file it belongs to | [decisions/README.md](decisions/README.md#rules-for-entries) (rules, next free IDs) |
+| Agent memory: an agent's `memory:` key, the budget, `check-memory`, the session-start hook, `/memory-compact` | none | [agent-memory.md](agent-memory.md) |
 
 **Data and backend**
 
