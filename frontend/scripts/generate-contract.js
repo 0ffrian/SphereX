@@ -42,6 +42,8 @@ const ROOT = {
     'runList',
     'runResults',
     'huntRegister',
+    'huntRow',
+    'huntRows',
   ],
   properties: {
     card: { $ref: 'object-card.schema.json' },
@@ -62,6 +64,8 @@ const ROOT = {
     runList: { $ref: 'run-list.schema.json' },
     runResults: { $ref: 'run-results.schema.json' },
     huntRegister: { $ref: 'hunt-register.schema.json' },
+    huntRow: { $ref: 'hunt-row.schema.json' },
+    huntRows: { $ref: 'hunt-rows.schema.json' },
   },
 };
 

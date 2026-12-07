@@ -1,0 +1,89 @@
+{
+  "row_id": "X4",
+  "hunt": "ir_excess",
+  "hunt_version": "1.0.0",
+  "status": "unsure",
+  "title": "Needs a look",
+  "facts": "3x at 22 um",
+  "ra": 46.7704,
+  "dec": 30.4401,
+  "epoch": "2016.0",
+  "squares": [
+    2
+  ],
+  "ids": {
+    "gaia_dr3": "fixture:gaia-x4",
+    "wise": "fixture:wise-x4"
+  },
+  "evidence": [
+    {
+      "key": "flux_22um",
+      "label": "Flux at 22 um",
+      "value": 12.0,
+      "unit": "mJy",
+      "uncertainty": 0.8,
+      "tag": "measured"
+    },
+    {
+      "key": "excess",
+      "label": "Excess over the star",
+      "value": 3.0,
+      "unit": "x",
+      "tag": "model_dependent",
+      "assumption": "star modelled by a stellar template"
+    },
+    {
+      "key": "dust_temp_k",
+      "label": "Dust temperature",
+      "value": 180.0,
+      "unit": "K",
+      "uncertainty": 25.0,
+      "tag": "model_dependent",
+      "assumption": "single blackbody"
+    }
+  ],
+  "checks": [
+    {
+      "id": "not_a_blend",
+      "label": "Not a blend in WISE",
+      "result": "not_run",
+      "tag": "derived"
+    }
+  ],
+  "matches": [
+    {
+      "catalogue": "SIMBAD",
+      "version": "synthetic fixture 2026-11-15",
+      "result": "none",
+      "radius_arcsec": 5.0,
+      "fetched_at": "2026-11-17T08:30:00Z",
+      "tag": "derived"
+    }
+  ],
+  "expected_snr": 8.0,
+  "rates": null,
+  "routes": [],
+  "series": [],
+  "images": [],
+  "missing": [],
+  "provenance": [
+    {
+      "keys": [
+        "flux_22um"
+      ],
+      "tag": "measured",
+      "source": "synthetic fixture: WISE and SPHEREx photometry",
+      "release": "AllWISE, SPHEREx QR3",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    },
+    {
+      "keys": [
+        "excess",
+        "dust_temp_k"
+      ],
+      "tag": "model_dependent",
+      "source": "synthetic fixture: stellar template and single blackbody dust model",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    }
+  ]
+}

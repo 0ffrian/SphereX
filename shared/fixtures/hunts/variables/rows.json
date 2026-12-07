@@ -1,0 +1,109 @@
+{
+  "hunt": "variables",
+  "version": "1.0.0",
+  "state": "done",
+  "source_line": "Done · ZTF DR24 and TESS (synthetic fixture) · variables v1.0.0 · 52,000 stars",
+  "selection": [
+    {
+      "key": "r_mag",
+      "op": "between",
+      "value": [
+        13,
+        19.5
+      ]
+    },
+    {
+      "key": "n_epochs",
+      "op": "gte",
+      "value": 40
+    },
+    {
+      "key": "abs_b_deg",
+      "op": "gt",
+      "value": 20
+    }
+  ],
+  "coverage": {
+    "moc": "runs/fixture/variables.moc.fits",
+    "not_covered": []
+  },
+  "totals": {
+    "candidates": 1,
+    "recovered": 1,
+    "ruled_out": 1,
+    "unsure": 1,
+    "unchecked": 1
+  },
+  "rows": [
+    {
+      "row_id": "V1",
+      "status": "candidate",
+      "title": "Eclipsing pair",
+      "facts": "0.4127 days · 18% deep",
+      "ra": 150.1234,
+      "dec": 2.2101,
+      "squares": [
+        18
+      ]
+    },
+    {
+      "row_id": "V2",
+      "status": "recovery",
+      "title": "Known variable",
+      "facts": "0.8302 days · 9% deep",
+      "ra": 150.4411,
+      "dec": 2.5532,
+      "squares": [
+        18,
+        19
+      ]
+    },
+    {
+      "row_id": "V3",
+      "status": "ruled_out",
+      "title": "Ruled out: 1-day alias",
+      "facts": "1.0003 days · 6% deep",
+      "ra": 150.9021,
+      "dec": 1.9984,
+      "squares": [
+        19
+      ]
+    },
+    {
+      "row_id": "V4",
+      "status": "unsure",
+      "title": "Needs a look",
+      "facts": "2.19 days · 4% deep",
+      "ra": 151.2307,
+      "dec": 2.8801,
+      "squares": [
+        20
+      ]
+    },
+    {
+      "row_id": "V5",
+      "status": "unchecked",
+      "title": "Not checked against VSX",
+      "facts": "0.3318 days · 12% deep",
+      "ra": 151.6603,
+      "dec": 2.0417,
+      "squares": [
+        20
+      ]
+    }
+  ],
+  "method": "Synthetic fixture: periodogram on ZTF and TESS points, a second data set required, a known-variable match against VSX.",
+  "missing": [],
+  "provenance": [
+    {
+      "keys": [
+        "rows"
+      ],
+      "tag": "measured",
+      "source": "synthetic fixture: survey values of the hunt's inputs",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    }
+  ],
+  "computed_at": "2026-11-17T09:00:00Z",
+  "cached_at": null
+}

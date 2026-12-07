@@ -1,0 +1,64 @@
+{
+  "row_id": "T2",
+  "hunt": "asteroids",
+  "hunt_version": "1.0.0",
+  "status": "ruled_out",
+  "title": "Ruled out: a star",
+  "facts": "motion 0.2 arcsec/h",
+  "ra": 11.7714,
+  "dec": 20.2203,
+  "epoch": "2016.0",
+  "squares": [
+    5
+  ],
+  "ids": {
+    "track": "fixture:track-2"
+  },
+  "evidence": [
+    {
+      "key": "motion_arcsec_h",
+      "label": "Motion",
+      "value": 0.2,
+      "unit": "arcsec/h",
+      "uncertainty": 0.4,
+      "tag": "measured"
+    }
+  ],
+  "checks": [
+    {
+      "id": "not_a_star",
+      "label": "Not a star",
+      "result": "fail",
+      "tag": "derived",
+      "note": "fixed in both visits"
+    }
+  ],
+  "matches": [
+    {
+      "catalogue": "SkyBoT",
+      "version": "synthetic fixture 2026-11-15",
+      "result": "none",
+      "radius_arcsec": 5.0,
+      "fetched_at": "2026-11-17T08:30:00Z",
+      "tag": "model_dependent"
+    }
+  ],
+  "expected_snr": 6.1,
+  "rates": null,
+  "routes": [],
+  "series": [],
+  "images": [],
+  "missing": [],
+  "provenance": [
+    {
+      "keys": [
+        "motion_arcsec_h",
+        "visits"
+      ],
+      "tag": "measured",
+      "source": "synthetic fixture: SPHEREx spectral images, two visits",
+      "release": "SPHEREx QR3",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    }
+  ]
+}

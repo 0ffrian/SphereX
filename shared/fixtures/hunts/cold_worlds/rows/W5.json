@@ -1,0 +1,88 @@
+{
+  "row_id": "W5",
+  "hunt": "cold_worlds",
+  "hunt_version": "1.0.0",
+  "status": "unsure",
+  "title": "Needs a look",
+  "facts": "motion 95 mas/yr",
+  "ra": 205.1109,
+  "dec": -3.6642,
+  "epoch": "2016.0",
+  "squares": [
+    9
+  ],
+  "ids": {
+    "catwise": "fixture:catwise-w5",
+    "gaia_dr3": "fixture:gaia-w5"
+  },
+  "evidence": [
+    {
+      "key": "motion_mas_yr",
+      "label": "Motion",
+      "value": 95.0,
+      "unit": "mas/yr",
+      "uncertainty": 12.0,
+      "tag": "measured"
+    },
+    {
+      "key": "w1_w2",
+      "label": "W1 minus W2",
+      "value": 2.1,
+      "unit": "mag",
+      "uncertainty": 0.1,
+      "tag": "measured"
+    },
+    {
+      "key": "spectral_type",
+      "label": "Spectral type",
+      "value": "L9 (suggested)",
+      "tag": "model_dependent",
+      "assumption": "single template, no extinction",
+      "note": "suggestion from a template fit"
+    }
+  ],
+  "checks": [
+    {
+      "id": "motion_second_epoch",
+      "label": "Motion in a second epoch",
+      "result": "not_run",
+      "tag": "measured"
+    }
+  ],
+  "matches": [
+    {
+      "catalogue": "SIMBAD",
+      "version": "synthetic fixture 2026-11-15",
+      "result": "none",
+      "radius_arcsec": 5.0,
+      "fetched_at": "2026-11-17T08:30:00Z",
+      "tag": "derived"
+    }
+  ],
+  "expected_snr": 8.4,
+  "rates": null,
+  "routes": [],
+  "series": [],
+  "images": [],
+  "missing": [],
+  "provenance": [
+    {
+      "keys": [
+        "motion_mas_yr",
+        "w1_w2"
+      ],
+      "tag": "measured",
+      "source": "synthetic fixture: CatWISE2020 positions and colours",
+      "release": "CatWISE2020",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    },
+    {
+      "keys": [
+        "spectral_type"
+      ],
+      "tag": "model_dependent",
+      "source": "synthetic fixture: template fit to the SPHEREx spectrum",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    }
+  ]
+}

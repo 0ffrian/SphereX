@@ -1,0 +1,115 @@
+{
+  "row_id": "R2",
+  "hunt": "runaways",
+  "hunt_version": "1.0.0",
+  "status": "recovery",
+  "title": "Known runaway",
+  "facts": "speed 310 km/s on the sky",
+  "ra": 301.7702,
+  "dec": 40.3309,
+  "epoch": "2016.0",
+  "squares": [
+    2
+  ],
+  "ids": {
+    "gaia_dr3": "fixture:gaia-r2"
+  },
+  "evidence": [
+    {
+      "key": "pm_mas_yr",
+      "label": "Proper motion",
+      "value": 48.0,
+      "unit": "mas/yr",
+      "uncertainty": 0.1,
+      "tag": "measured"
+    },
+    {
+      "key": "parallax_mas",
+      "label": "Parallax",
+      "value": 0.9,
+      "unit": "mas",
+      "uncertainty": 0.03,
+      "tag": "measured"
+    },
+    {
+      "key": "speed_km_s",
+      "label": "Speed on the sky",
+      "value": 310.0,
+      "unit": "km/s",
+      "uncertainty": 6.0,
+      "tag": "derived",
+      "method": "4.74 * proper motion / parallax"
+    }
+  ],
+  "checks": [
+    {
+      "id": "parallax_quality",
+      "label": "Parallax well measured",
+      "result": "pass",
+      "tag": "measured"
+    }
+  ],
+  "matches": [
+    {
+      "catalogue": "SIMBAD",
+      "version": "synthetic fixture 2026-11-15",
+      "result": "match",
+      "radius_arcsec": 5.0,
+      "fetched_at": "2026-11-17T08:30:00Z",
+      "identifier": "fixture:simbad-r2",
+      "separation_arcsec": 0.6,
+      "tag": "derived"
+    }
+  ],
+  "expected_snr": 33.0,
+  "rates": null,
+  "routes": [],
+  "series": [
+    {
+      "name": "speeds",
+      "tag": "derived",
+      "x": "speed_km_s",
+      "y": "count",
+      "points": [
+        [
+          100.0,
+          5200
+        ],
+        [
+          200.0,
+          410
+        ],
+        [
+          300.0,
+          38
+        ],
+        [
+          400.0,
+          4
+        ]
+      ]
+    }
+  ],
+  "images": [],
+  "missing": [],
+  "provenance": [
+    {
+      "keys": [
+        "pm_mas_yr",
+        "parallax_mas"
+      ],
+      "tag": "measured",
+      "source": "synthetic fixture: Gaia DR3 astrometry",
+      "release": "Gaia DR3",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    },
+    {
+      "keys": [
+        "speed_km_s"
+      ],
+      "tag": "derived",
+      "source": "synthetic fixture: speed from proper motion and parallax",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    }
+  ]
+}

@@ -1,0 +1,316 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "hunt-rows.schema.json",
+  "title": "HuntRows",
+  "description": "The rows of one hunt, merged across units, with stable ids (A22.7.1, issue #224): GET /v1/runs/{run_id}/hunts/{hunt_id}/rows. A22.7.1 serves rows for a hunt that is done and answers 409 hunt_not_done otherwise. This schema also models the reply of a failed, stopped or not covered hunt, with `rows` empty and the reason in `missing`; that amends A22.7.1 and is proposed in Q-530 (point 9) for Moon to confirm.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "hunt",
+    "version",
+    "state",
+    "source_line",
+    "selection",
+    "coverage",
+    "totals",
+    "rows",
+    "method",
+    "missing",
+    "provenance",
+    "computed_at",
+    "cached_at"
+  ],
+  "properties": {
+    "hunt": {
+      "$ref": "hunt-register.schema.json#/definitions/HuntId"
+    },
+    "version": {
+      "$ref": "hunt-row.schema.json#/definitions/HuntVersion"
+    },
+    "state": {
+      "$ref": "#/definitions/HuntState"
+    },
+    "source_line": {
+      "description": "The releases and the hunt version, and the coverage in words (A22.3.4): \"Done · ZTF DR24 and TESS · variables v1.0 · 52,000 stars\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "selection": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/HuntSelectionCut"
+      }
+    },
+    "coverage": {
+      "$ref": "#/definitions/HuntCoverage"
+    },
+    "totals": {
+      "$ref": "#/definitions/HuntTotals"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/HuntRowSummary"
+      }
+    },
+    "method": {
+      "description": "The hunt's method in a sentence, written by code from a template, never by a language model.",
+      "type": "string",
+      "minLength": 1
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "$ref": "hunt-row.schema.json#/definitions/HuntMissingCode"
+      }
+    },
+    "provenance": {
+      "type": "array",
+      "items": {
+        "$ref": "hunt-row.schema.json#/definitions/HuntProvenanceEntry"
+      }
+    },
+    "computed_at": {
+      "$ref": "hunt-row.schema.json#/definitions/HuntUtcTime"
+    },
+    "cached_at": {
+      "anyOf": [
+        {
+          "$ref": "hunt-row.schema.json#/definitions/HuntUtcTime"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "definitions": {
+    "HuntState": {
+      "title": "HuntState",
+      "description": "The state of one hunt in a run (A22.7.2). A done hunt lists its rows. The other states are what a failed, stopped or not covered hunt reports, with `rows` empty and the reason in `missing` (Q-530 point 9).",
+      "type": "string",
+      "enum": [
+        "queued",
+        "running",
+        "paused",
+        "done",
+        "failed",
+        "stopped",
+        "not_covered"
+      ]
+    },
+    "HuntSelectionCut": {
+      "title": "HuntSelectionCut",
+      "description": "One cut of the selection function (A22.5): {key, op, value}, for example r_mag between 13 and 19.5.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "op",
+        "value"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "op": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "$ref": "#/definitions/HuntCutValue"
+        }
+      }
+    },
+    "HuntNotCovered": {
+      "title": "HuntNotCovered",
+      "description": "A part of the patch without the hunt's input, with its reason code (A22.7.4). A pixel hunt names the square; a catalogue hunt, which works on a MOC, names none and uses `patch` in its code. A unit that a failed service did not search is not here: it is `not searched`, and its archive code goes in `missing` only (A22.3.6, A22.7.4). A not covered part is never counted as searched.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code"
+      ],
+      "properties": {
+        "square": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "code": {
+          "$ref": "hunt-row.schema.json#/definitions/HuntNotCoveredCode"
+        }
+      }
+    },
+    "HuntCoverage": {
+      "title": "HuntCoverage",
+      "description": "What the hunt searched (A22.5 step 1). `moc` is the file of the area searched; pixel hunts also give the squares covered. `not_covered` is empty when the patch is fully covered.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "not_covered"
+      ],
+      "properties": {
+        "moc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "squares_covered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "squares_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "not_covered": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/HuntNotCovered"
+          }
+        }
+      }
+    },
+    "HuntTotals": {
+      "title": "HuntTotals",
+      "description": "Counts read from the stored rows after the merge, never computed in the API (A22.7.2); null until the hunt is done.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidates",
+        "recovered",
+        "ruled_out",
+        "unsure",
+        "unchecked"
+      ],
+      "properties": {
+        "candidates": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recovered": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ruled_out": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unsure": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unchecked": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "HuntRowSummary": {
+      "title": "HuntRowSummary",
+      "description": "What the results list and the sky markers need of a row; the rest is at .../rows/{row_id}.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "row_id",
+        "status",
+        "title",
+        "facts",
+        "ra",
+        "dec",
+        "squares"
+      ],
+      "properties": {
+        "row_id": {
+          "$ref": "hunt-row.schema.json#/definitions/HuntRowId"
+        },
+        "status": {
+          "$ref": "hunt-row.schema.json#/definitions/HuntRowStatus"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "facts": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ra": {
+          "$ref": "hunt-row.schema.json#/definitions/HuntRa"
+        },
+        "dec": {
+          "$ref": "hunt-row.schema.json#/definitions/HuntDec"
+        },
+        "squares": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "HuntCutValue": {
+      "title": "HuntCutValue",
+      "description": "The limit of a cut: a number, a word, a flag, or a list (the two ends of a range, or a set of values).",
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

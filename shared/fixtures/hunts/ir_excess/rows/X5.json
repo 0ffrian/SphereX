@@ -1,0 +1,82 @@
+{
+  "row_id": "X5",
+  "hunt": "ir_excess",
+  "hunt_version": "1.0.0",
+  "status": "unchecked",
+  "title": "Not checked against SIMBAD",
+  "facts": "5x at 22 um",
+  "ra": 47.3301,
+  "dec": 30.9902,
+  "epoch": "2016.0",
+  "squares": [
+    3
+  ],
+  "ids": {
+    "gaia_dr3": "fixture:gaia-x5",
+    "wise": "fixture:wise-x5"
+  },
+  "evidence": [
+    {
+      "key": "flux_22um",
+      "label": "Flux at 22 um",
+      "value": 12.0,
+      "unit": "mJy",
+      "uncertainty": 0.8,
+      "tag": "measured"
+    },
+    {
+      "key": "excess",
+      "label": "Excess over the star",
+      "value": 5.0,
+      "unit": "x",
+      "tag": "model_dependent",
+      "assumption": "star modelled by a stellar template"
+    }
+  ],
+  "checks": [
+    {
+      "id": "not_a_blend",
+      "label": "Not a blend in WISE",
+      "result": "pass",
+      "tag": "derived"
+    }
+  ],
+  "matches": [
+    {
+      "catalogue": "SIMBAD",
+      "version": "synthetic fixture 2026-11-15",
+      "result": "error",
+      "radius_arcsec": 5.0,
+      "fetched_at": null,
+      "tag": "derived"
+    }
+  ],
+  "expected_snr": 12.0,
+  "rates": null,
+  "routes": [],
+  "series": [],
+  "images": [],
+  "missing": [
+    "hunt:ir_excess:known_check:simbad"
+  ],
+  "provenance": [
+    {
+      "keys": [
+        "flux_22um"
+      ],
+      "tag": "measured",
+      "source": "synthetic fixture: WISE and SPHEREx photometry",
+      "release": "AllWISE, SPHEREx QR3",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    },
+    {
+      "keys": [
+        "excess",
+        "dust_temp_k"
+      ],
+      "tag": "model_dependent",
+      "source": "synthetic fixture: stellar template and single blackbody dust model",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "row_id": "K1",
+  "hunt": "asteroids",
+  "hunt_version": "1.0.0",
+  "status": "recovery",
+  "title": "Known rock",
+  "facts": "motion 38.9 arcsec/h · two visits",
+  "ra": 10.6615,
+  "dec": 20.4408,
+  "epoch": "2016.0",
+  "squares": [
+    3,
+    4
+  ],
+  "ids": {
+    "designation": "fixture:rock-1"
+  },
+  "evidence": [
+    {
+      "key": "motion_arcsec_h",
+      "label": "Motion",
+      "value": 38.9,
+      "unit": "arcsec/h",
+      "uncertainty": 0.4,
+      "tag": "measured"
+    },
+    {
+      "key": "visits",
+      "label": "Visits",
+      "value": 2,
+      "tag": "measured"
+    },
+    {
+      "key": "class",
+      "label": "Class",
+      "value": "S (suggested)",
+      "tag": "model_dependent",
+      "assumption": "reflectance corrected with a solar analog"
+    }
+  ],
+  "checks": [
+    {
+      "id": "pair_test",
+      "label": "Same motion in both visits",
+      "result": "pass",
+      "tag": "measured"
+    }
+  ],
+  "matches": [
+    {
+      "catalogue": "SkyBoT",
+      "version": "synthetic fixture 2026-11-15",
+      "result": "match",
+      "radius_arcsec": 5.0,
+      "fetched_at": "2026-11-17T08:30:00Z",
+      "identifier": "fixture:rock-1",
+      "separation_arcsec": 2.3,
+      "tag": "model_dependent"
+    }
+  ],
+  "expected_snr": 22.0,
+  "rates": null,
+  "routes": [],
+  "series": [
+    {
+      "name": "reflectance",
+      "tag": "model_dependent",
+      "x": "wavelength_um",
+      "y": "reflectance",
+      "points": [
+        [
+          0.8,
+          0.9
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.6,
+          1.2
+        ],
+        [
+          2.4,
+          1.3
+        ],
+        [
+          3.6,
+          1.1
+        ]
+      ]
+    }
+  ],
+  "images": [],
+  "missing": [],
+  "provenance": [
+    {
+      "keys": [
+        "motion_arcsec_h",
+        "visits"
+      ],
+      "tag": "measured",
+      "source": "synthetic fixture: SPHEREx spectral images, two visits",
+      "release": "SPHEREx QR3",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    },
+    {
+      "keys": [
+        "class"
+      ],
+      "tag": "model_dependent",
+      "source": "synthetic fixture: class from the reflectance spectrum",
+      "fetched_at": "2026-11-17T08:30:00Z"
+    }
+  ]
+}
