@@ -1,6 +1,7 @@
 // Replay of a recorded run (issue #158): the run as it was at time t, the timeline marks, the
 // labels' "found at" times, the clock text and the deterministic clock.
 import { readFileSync } from 'node:fs';
+import Ajv from 'ajv';
 import { describe, expect, it } from 'vitest';
 import {
   advance,
@@ -115,12 +116,29 @@ const RUN: RunRecord = {
   },
   events: EVENTS,
   provenance: {
-    known_positions: { tag: 'model_dependent', source: 'Horizons' },
+    known_positions: { tag: 'model_dependent', source: 'Horizons', assumption: 'orbit solution' },
     track_positions: { tag: 'measured', source: 'dots' },
   },
 } as RunRecord;
 
 const states = (r: RunRecord) => r.squares.map((s) => s.state).join(',');
+
+describe('the recorded run', () => {
+  // A record from before hunts (issue #245): run.schema.json's A22.7.2 fields are optional.
+  it('is still valid against run.schema.json', () => {
+    const ajv = new Ajv({ allErrors: true, strict: true });
+    for (const schema of Object.values(
+      import.meta.glob<{ $id: string }>('../../../../shared/schemas/*.schema.json', {
+        eager: true,
+        import: 'default',
+      }),
+    ))
+      ajv.addSchema(schema);
+    const validate = ajv.getSchema('run.schema.json')!;
+    validate(RUN);
+    expect(validate.errors).toBeNull();
+  });
+});
 
 describe('recordAt', () => {
   it('replays the squares from their events', () => {

@@ -47,10 +47,17 @@
     "estimate_s": {
       "type": "integer",
       "minimum": 0,
-      "description": "Rough total for the squares not stored yet."
+      "description": "Rough total for the squares not stored yet. With hunts: the run-level estimate of A22.3.2 (R-9)."
     },
     "provenance": {
       "$ref": "#/definitions/ScanPlanProvenance"
+    },
+    "hunts": {
+      "type": "array",
+      "description": "One entry per asked hunt (A22.7.1). Absent when the request names no hunts.",
+      "items": {
+        "$ref": "#/definitions/ScanHunt"
+      }
     }
   },
   "definitions": {
@@ -100,6 +107,237 @@
         "squares": {
           "$ref": "area-index.schema.json#/definitions/AreaProvenanceEntry"
         }
+      }
+    },
+    "ScanHunt": {
+      "title": "ScanHunt",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "state",
+        "coverage",
+        "sample",
+        "estimate_s",
+        "download_bytes",
+        "sources"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "hunt-register.schema.json#/definitions/HuntId"
+        },
+        "version": {
+          "$ref": "hunt-row.schema.json#/definitions/HuntVersion"
+        },
+        "state": {
+          "$ref": "#/definitions/ScanHuntState"
+        },
+        "coverage": {
+          "$ref": "#/definitions/ScanHuntCoverageOrNull"
+        },
+        "sample": {
+          "$ref": "#/definitions/ScanHuntSampleOrNull"
+        },
+        "reason": {
+          "$ref": "hunt-row.schema.json#/definitions/HuntMissingCode"
+        },
+        "estimate_s": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "download_bytes": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "partial",
+              "not_covered",
+              "disabled"
+            ]
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": true
+        }
+      }
+    },
+    "ScanHuntState": {
+      "title": "ScanHuntState",
+      "type": "string",
+      "enum": [
+        "ready",
+        "partial",
+        "not_covered",
+        "disabled"
+      ]
+    },
+    "ScanHuntCoverageOrNull": {
+      "title": "ScanHuntCoverageOrNull",
+      "description": "A MOC (catalogue hunts) or square counts (pixel hunts); null when not computed, as for a disabled hunt.",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ScanMocCoverage"
+        },
+        {
+          "$ref": "#/definitions/ScanSquareCoverage"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "ScanMocCoverage": {
+      "title": "ScanMocCoverage",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "moc_url"
+      ],
+      "properties": {
+        "moc_url": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "ScanSquareCoverage": {
+      "title": "ScanSquareCoverage",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "squares_covered",
+        "squares_total",
+        "not_covered"
+      ],
+      "properties": {
+        "squares_covered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "squares_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "not_covered": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ScanNotCoveredSquare"
+          }
+        }
+      }
+    },
+    "ScanNotCoveredSquare": {
+      "title": "ScanNotCoveredSquare",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "square",
+        "code"
+      ],
+      "properties": {
+        "square": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 36
+        },
+        "code": {
+          "$ref": "hunt-row.schema.json#/definitions/HuntNotCoveredCode"
+        }
+      }
+    },
+    "ScanHuntSampleOrNull": {
+      "title": "ScanHuntSampleOrNull",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ScanHuntSample"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "ScanHuntSample": {
+      "title": "ScanHuntSample",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expected_rows",
+        "selection"
+      ],
+      "properties": {
+        "expected_rows": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "From a count query; null when not known (offline, R-17)."
+        },
+        "selection": {
+          "type": "array",
+          "items": {
+            "$ref": "hunt-rows.schema.json#/definitions/HuntSelectionCut"
+          }
+        }
+      }
+    }
+  },
+  "if": {
+    "type": "object",
+    "required": [
+      "hunts"
+    ],
+    "properties": {
+      "hunts": true
+    }
+  },
+  "then": {
+    "type": "object",
+    "properties": {
+      "kind": {
+        "type": "string",
+        "const": "discovery"
       }
     }
   }

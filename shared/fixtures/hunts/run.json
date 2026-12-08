@@ -1,0 +1,762 @@
+{
+  "run_id": "run-20261117T080000-f1f1f1",
+  "kind": "discovery",
+  "release": "synthetic_fixture",
+  "region": {
+    "ra": 150.0,
+    "dec": 2.0,
+    "width_deg": 3.0,
+    "height_deg": 3.0
+  },
+  "squares": [
+    {
+      "index": 1,
+      "box": {
+        "ra": 150.75,
+        "dec": 2.75,
+        "width_deg": 1.6,
+        "height_deg": 1.6
+      },
+      "area_id": null,
+      "state": "done"
+    },
+    {
+      "index": 2,
+      "box": {
+        "ra": 149.25,
+        "dec": 2.75,
+        "width_deg": 1.6,
+        "height_deg": 1.6
+      },
+      "area_id": null,
+      "state": "done"
+    },
+    {
+      "index": 3,
+      "box": {
+        "ra": 150.75,
+        "dec": 1.25,
+        "width_deg": 1.6,
+        "height_deg": 1.6
+      },
+      "area_id": null,
+      "state": "done"
+    },
+    {
+      "index": 4,
+      "box": {
+        "ra": 149.25,
+        "dec": 1.25,
+        "width_deg": 1.6,
+        "height_deg": 1.6
+      },
+      "area_id": null,
+      "state": "done"
+    }
+  ],
+  "state": "done",
+  "created_at": "2026-11-17T08:00:00Z",
+  "started_at": "2026-11-17T08:00:00Z",
+  "finished_at": "2026-11-17T08:08:40Z",
+  "totals": {
+    "known": 0,
+    "found": 0,
+    "unexplained": 0,
+    "unchecked": 0,
+    "squares_done": 4,
+    "squares_skipped": 0,
+    "squares_failed": 0,
+    "hunts_done": 6,
+    "hunts_failed": 1,
+    "candidates": 3
+  },
+  "events": [
+    {
+      "t": 0,
+      "type": "run_started"
+    },
+    {
+      "t": 60,
+      "type": "hunt_started",
+      "hunt": "variables"
+    },
+    {
+      "t": 70,
+      "type": "hunt_unit_done",
+      "hunt": "variables",
+      "unit": 1,
+      "n_rows": 5
+    },
+    {
+      "t": 80,
+      "type": "rows_ready",
+      "hunt": "variables",
+      "rows": [
+        {
+          "row_id": "V1",
+          "status": "candidate",
+          "ra": 150.1234,
+          "dec": 2.2101
+        },
+        {
+          "row_id": "V2",
+          "status": "recovery",
+          "ra": 150.4411,
+          "dec": 2.5532
+        },
+        {
+          "row_id": "V3",
+          "status": "ruled_out",
+          "ra": 150.9021,
+          "dec": 1.9984
+        },
+        {
+          "row_id": "V4",
+          "status": "unsure",
+          "ra": 151.2307,
+          "dec": 2.8801
+        },
+        {
+          "row_id": "V5",
+          "status": "unchecked",
+          "ra": 151.6603,
+          "dec": 2.0417
+        }
+      ]
+    },
+    {
+      "t": 90,
+      "type": "hunt_done",
+      "hunt": "variables"
+    },
+    {
+      "t": 120,
+      "type": "hunt_started",
+      "hunt": "cold_worlds"
+    },
+    {
+      "t": 130,
+      "type": "hunt_unit_done",
+      "hunt": "cold_worlds",
+      "unit": 1,
+      "n_rows": 6
+    },
+    {
+      "t": 140,
+      "type": "rows_ready",
+      "hunt": "cold_worlds",
+      "rows": [
+        {
+          "row_id": "W1",
+          "status": "candidate",
+          "ra": 203.4118,
+          "dec": -4.2203
+        },
+        {
+          "row_id": "W2",
+          "status": "recovery",
+          "ra": 203.9921,
+          "dec": -3.8837
+        },
+        {
+          "row_id": "W3",
+          "status": "measurement",
+          "ra": 204.2207,
+          "dec": -4.5519
+        },
+        {
+          "row_id": "W4",
+          "status": "ruled_out",
+          "ra": 204.7733,
+          "dec": -4.0021
+        },
+        {
+          "row_id": "W5",
+          "status": "unsure",
+          "ra": 205.1109,
+          "dec": -3.6642
+        },
+        {
+          "row_id": "W6",
+          "status": "unchecked",
+          "ra": 205.5502,
+          "dec": -4.3348
+        }
+      ]
+    },
+    {
+      "t": 150,
+      "type": "hunt_done",
+      "hunt": "cold_worlds"
+    },
+    {
+      "t": 180,
+      "type": "hunt_started",
+      "hunt": "asteroids"
+    },
+    {
+      "t": 190,
+      "type": "hunt_unit_done",
+      "hunt": "asteroids",
+      "unit": 1,
+      "n_rows": 7
+    },
+    {
+      "t": 200,
+      "type": "rows_ready",
+      "hunt": "asteroids",
+      "rows": [
+        {
+          "row_id": "K1",
+          "status": "recovery",
+          "ra": 10.6615,
+          "dec": 20.4408
+        },
+        {
+          "row_id": "K2",
+          "status": "measurement",
+          "ra": 11.2201,
+          "dec": 19.8809
+        },
+        {
+          "row_id": "T1",
+          "status": "candidate",
+          "ra": 10.1002,
+          "dec": 20.0511
+        },
+        {
+          "row_id": "T2",
+          "status": "ruled_out",
+          "ra": 11.7714,
+          "dec": 20.2203
+        },
+        {
+          "row_id": "T3",
+          "status": "unsure",
+          "ra": 12.0903,
+          "dec": 19.7704
+        },
+        {
+          "row_id": "T4",
+          "status": "unchecked",
+          "ra": 12.5508,
+          "dec": 20.6602
+        },
+        {
+          "row_id": "T5",
+          "status": "possible",
+          "ra": 13.0307,
+          "dec": 20.1105
+        }
+      ]
+    },
+    {
+      "t": 210,
+      "type": "hunt_done",
+      "hunt": "asteroids"
+    },
+    {
+      "t": 240,
+      "type": "hunt_started",
+      "hunt": "runaways"
+    },
+    {
+      "t": 250,
+      "type": "hunt_unit_done",
+      "hunt": "runaways",
+      "unit": 1,
+      "n_rows": 5
+    },
+    {
+      "t": 260,
+      "type": "rows_ready",
+      "hunt": "runaways",
+      "rows": [
+        {
+          "row_id": "R1",
+          "status": "candidate",
+          "ra": 301.2201,
+          "dec": 40.1102
+        },
+        {
+          "row_id": "R2",
+          "status": "recovery",
+          "ra": 301.7702,
+          "dec": 40.3309
+        },
+        {
+          "row_id": "R3",
+          "status": "ruled_out",
+          "ra": 302.3305,
+          "dec": 39.8806
+        },
+        {
+          "row_id": "R4",
+          "status": "unchecked",
+          "ra": 302.9901,
+          "dec": 40.5503
+        },
+        {
+          "row_id": "R5",
+          "status": "unsure",
+          "ra": 303.6604,
+          "dec": 40.2207
+        }
+      ]
+    },
+    {
+      "t": 270,
+      "type": "hunt_done",
+      "hunt": "runaways"
+    },
+    {
+      "t": 300,
+      "type": "hunt_started",
+      "hunt": "ir_excess"
+    },
+    {
+      "t": 310,
+      "type": "hunt_unit_done",
+      "hunt": "ir_excess",
+      "unit": 1,
+      "n_rows": 5
+    },
+    {
+      "t": 320,
+      "type": "rows_ready",
+      "hunt": "ir_excess",
+      "rows": [
+        {
+          "row_id": "X1",
+          "status": "measurement",
+          "ra": 45.1102,
+          "dec": 30.2208
+        },
+        {
+          "row_id": "X2",
+          "status": "recovery",
+          "ra": 45.6609,
+          "dec": 30.7705
+        },
+        {
+          "row_id": "X3",
+          "status": "ruled_out",
+          "ra": 46.2203,
+          "dec": 30.0907
+        },
+        {
+          "row_id": "X4",
+          "status": "unsure",
+          "ra": 46.7704,
+          "dec": 30.4401
+        },
+        {
+          "row_id": "X5",
+          "status": "unchecked",
+          "ra": 47.3301,
+          "dec": 30.9902
+        }
+      ]
+    },
+    {
+      "t": 330,
+      "type": "hunt_done",
+      "hunt": "ir_excess"
+    },
+    {
+      "t": 360,
+      "type": "hunt_started",
+      "hunt": "dimmers"
+    },
+    {
+      "t": 370,
+      "type": "hunt_unit_done",
+      "hunt": "dimmers",
+      "unit": 1,
+      "n_rows": 2
+    },
+    {
+      "t": 380,
+      "type": "rows_ready",
+      "hunt": "dimmers",
+      "rows": [
+        {
+          "row_id": "D1",
+          "status": "recovery",
+          "ra": 80.6603,
+          "dec": -9.8802
+        },
+        {
+          "row_id": "P1",
+          "status": "recovery",
+          "ra": 80.1102,
+          "dec": -10.2205
+        }
+      ]
+    },
+    {
+      "t": 390,
+      "type": "hunt_done",
+      "hunt": "dimmers"
+    },
+    {
+      "t": 420,
+      "type": "hunt_not_covered",
+      "hunt": "active_asteroids"
+    },
+    {
+      "t": 480,
+      "type": "hunt_started",
+      "hunt": "slow_movers"
+    },
+    {
+      "t": 510,
+      "type": "hunt_failed",
+      "hunt": "slow_movers"
+    },
+    {
+      "t": 520,
+      "type": "run_done"
+    }
+  ],
+  "provenance": {
+    "known_positions": {
+      "tag": "model_dependent",
+      "source": "synthetic fixture: round placeholder positions",
+      "assumption": "synthetic fixture: no ephemeris was run"
+    },
+    "track_positions": {
+      "tag": "measured",
+      "source": "synthetic fixture: round placeholder positions"
+    }
+  },
+  "hunts": [
+    {
+      "id": "variables",
+      "version": "1.0.0",
+      "level": "validated",
+      "state": "done",
+      "progress": {
+        "done": 52000,
+        "total": 52000,
+        "unit": "stars"
+      },
+      "totals": {
+        "candidates": 1,
+        "recovered": 1,
+        "ruled_out": 1,
+        "unsure": 1,
+        "unchecked": 1
+      },
+      "coverage": {
+        "moc": "runs/fixture/variables.moc.fits",
+        "not_covered": []
+      },
+      "selection": [
+        {
+          "key": "r_mag",
+          "op": "between",
+          "value": [
+            13,
+            19.5
+          ]
+        },
+        {
+          "key": "n_epochs",
+          "op": "gte",
+          "value": 40
+        },
+        {
+          "key": "abs_b_deg",
+          "op": "gt",
+          "value": 20
+        }
+      ],
+      "missing": [],
+      "calibration_id": "variables-1.0.0-fixture",
+      "compute_path": "cpu",
+      "started_at": "2026-11-17T08:01:00Z",
+      "finished_at": "2026-11-17T08:01:30Z",
+      "error": null
+    },
+    {
+      "id": "cold_worlds",
+      "version": "1.0.0",
+      "level": "validated",
+      "state": "done",
+      "progress": {
+        "done": 1200,
+        "total": 1200,
+        "unit": "sources"
+      },
+      "totals": {
+        "candidates": 1,
+        "recovered": 1,
+        "ruled_out": 1,
+        "unsure": 1,
+        "unchecked": 1
+      },
+      "coverage": {
+        "moc": "runs/fixture/cold_worlds.moc.fits",
+        "not_covered": [
+          {
+            "code": "hunt:cold_worlds:not_covered:patch:outside_footprint"
+          }
+        ]
+      },
+      "selection": [
+        {
+          "key": "w1_w2",
+          "op": "gte",
+          "value": 1.5
+        },
+        {
+          "key": "motion_mas_yr",
+          "op": "gte",
+          "value": 50
+        }
+      ],
+      "missing": [
+        "hunt:cold_worlds:not_covered:patch:outside_footprint"
+      ],
+      "calibration_id": "cold-worlds-1.0.0-fixture",
+      "compute_path": "cpu",
+      "started_at": "2026-11-17T08:02:00Z",
+      "finished_at": "2026-11-17T08:02:30Z",
+      "error": null
+    },
+    {
+      "id": "asteroids",
+      "version": "1.0.0",
+      "level": "characterisation",
+      "state": "done",
+      "progress": {
+        "done": 4,
+        "total": 4,
+        "unit": "squares"
+      },
+      "totals": {
+        "candidates": 1,
+        "recovered": 1,
+        "ruled_out": 1,
+        "unsure": 1,
+        "unchecked": 1
+      },
+      "coverage": {
+        "squares_covered": 4,
+        "squares_total": 4,
+        "not_covered": []
+      },
+      "selection": [
+        {
+          "key": "visits",
+          "op": "gte",
+          "value": 2
+        }
+      ],
+      "missing": [],
+      "calibration_id": null,
+      "compute_path": "cpu",
+      "started_at": "2026-11-17T08:03:00Z",
+      "finished_at": "2026-11-17T08:03:30Z",
+      "error": null
+    },
+    {
+      "id": "runaways",
+      "version": "1.0.0",
+      "level": "validated",
+      "state": "done",
+      "progress": {
+        "done": 52000,
+        "total": 52000,
+        "unit": "stars"
+      },
+      "totals": {
+        "candidates": 1,
+        "recovered": 1,
+        "ruled_out": 1,
+        "unsure": 1,
+        "unchecked": 1
+      },
+      "coverage": {
+        "moc": "runs/fixture/runaways.moc.fits",
+        "not_covered": []
+      },
+      "selection": [
+        {
+          "key": "parallax_over_error",
+          "op": "gte",
+          "value": 5
+        }
+      ],
+      "missing": [],
+      "calibration_id": "runaways-1.0.0-fixture",
+      "compute_path": "cpu",
+      "started_at": "2026-11-17T08:04:00Z",
+      "finished_at": "2026-11-17T08:04:30Z",
+      "error": null
+    },
+    {
+      "id": "ir_excess",
+      "version": "1.0.0",
+      "level": "characterisation",
+      "state": "done",
+      "progress": {
+        "done": 3,
+        "total": 3,
+        "unit": "squares"
+      },
+      "totals": {
+        "candidates": 0,
+        "recovered": 1,
+        "ruled_out": 1,
+        "unsure": 1,
+        "unchecked": 1
+      },
+      "coverage": {
+        "squares_covered": 3,
+        "squares_total": 3,
+        "not_covered": []
+      },
+      "selection": [
+        {
+          "key": "excess",
+          "op": "gte",
+          "value": 3
+        }
+      ],
+      "missing": [],
+      "calibration_id": null,
+      "compute_path": "cpu",
+      "started_at": "2026-11-17T08:05:00Z",
+      "finished_at": "2026-11-17T08:05:30Z",
+      "error": null
+    },
+    {
+      "id": "dimmers",
+      "version": "0.1.0",
+      "level": "experimental",
+      "state": "done",
+      "progress": {
+        "done": 200,
+        "total": 200,
+        "unit": "stars"
+      },
+      "totals": {
+        "candidates": 0,
+        "recovered": 2,
+        "ruled_out": 0,
+        "unsure": 0,
+        "unchecked": 0
+      },
+      "coverage": {
+        "moc": "runs/fixture/dimmers.moc.fits",
+        "not_covered": []
+      },
+      "selection": [
+        {
+          "key": "tmag",
+          "op": "lte",
+          "value": 13
+        }
+      ],
+      "missing": [
+        "hunt:dimmers:gate_not_passed"
+      ],
+      "calibration_id": null,
+      "compute_path": "cpu",
+      "started_at": "2026-11-17T08:06:00Z",
+      "finished_at": "2026-11-17T08:06:30Z",
+      "error": null
+    },
+    {
+      "id": "active_asteroids",
+      "version": "0.1.0",
+      "level": "validated",
+      "state": "not_covered",
+      "progress": null,
+      "totals": {
+        "candidates": null,
+        "recovered": null,
+        "ruled_out": null,
+        "unsure": null,
+        "unchecked": null
+      },
+      "coverage": {
+        "squares_covered": 0,
+        "squares_total": 4,
+        "not_covered": [
+          {
+            "square": 1,
+            "code": "hunt:active_asteroids:not_covered:square_1:outside_footprint"
+          },
+          {
+            "square": 2,
+            "code": "hunt:active_asteroids:not_covered:square_2:outside_footprint"
+          },
+          {
+            "square": 3,
+            "code": "hunt:active_asteroids:not_covered:square_3:outside_footprint"
+          },
+          {
+            "square": 4,
+            "code": "hunt:active_asteroids:not_covered:square_4:outside_footprint"
+          }
+        ]
+      },
+      "selection": [],
+      "missing": [
+        "hunt:active_asteroids:not_covered:square_1:outside_footprint",
+        "hunt:active_asteroids:not_covered:square_2:outside_footprint",
+        "hunt:active_asteroids:not_covered:square_3:outside_footprint",
+        "hunt:active_asteroids:not_covered:square_4:outside_footprint"
+      ],
+      "calibration_id": null,
+      "compute_path": null,
+      "started_at": null,
+      "finished_at": "2026-11-17T08:07:30Z",
+      "error": null
+    },
+    {
+      "id": "slow_movers",
+      "version": "0.1.0",
+      "level": "validated",
+      "state": "failed",
+      "progress": {
+        "done": 0,
+        "total": 4,
+        "unit": "squares"
+      },
+      "totals": {
+        "candidates": null,
+        "recovered": null,
+        "ruled_out": null,
+        "unsure": null,
+        "unchecked": null
+      },
+      "coverage": {
+        "squares_covered": 0,
+        "squares_total": 4,
+        "not_covered": []
+      },
+      "selection": [],
+      "missing": [
+        "hunt:slow_movers:archive:tess"
+      ],
+      "calibration_id": null,
+      "compute_path": null,
+      "started_at": "2026-11-17T08:08:00Z",
+      "finished_at": "2026-11-17T08:08:30Z",
+      "error": {
+        "code": "hunt:slow_movers:archive:tess",
+        "detail": "Synthetic fixture: the TESS archive did not answer."
+      }
+    }
+  ],
+  "seed": 1,
+  "software": {
+    "app": "synthetic-fixture",
+    "python": "synthetic-fixture",
+    "packages": "synthetic-fixture"
+  }
+}

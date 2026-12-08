@@ -9,10 +9,6 @@
     "squares_total": 4,
     "not_covered": [
       {
-        "square": 0,
-        "code": "hunt:active_asteroids:not_covered:square_0:outside_footprint"
-      },
-      {
         "square": 1,
         "code": "hunt:active_asteroids:not_covered:square_1:outside_footprint"
       },
@@ -23,6 +19,10 @@
       {
         "square": 3,
         "code": "hunt:active_asteroids:not_covered:square_3:outside_footprint"
+      },
+      {
+        "square": 4,
+        "code": "hunt:active_asteroids:not_covered:square_4:outside_footprint"
       }
     ]
   },
@@ -36,10 +36,10 @@
   "rows": [],
   "method": "Synthetic fixture: the patch lies outside the footprint of the archive images.",
   "missing": [
-    "hunt:active_asteroids:not_covered:square_0:outside_footprint",
     "hunt:active_asteroids:not_covered:square_1:outside_footprint",
     "hunt:active_asteroids:not_covered:square_2:outside_footprint",
-    "hunt:active_asteroids:not_covered:square_3:outside_footprint"
+    "hunt:active_asteroids:not_covered:square_3:outside_footprint",
+    "hunt:active_asteroids:not_covered:square_4:outside_footprint"
   ],
   "provenance": [],
   "computed_at": "2026-11-17T09:00:00Z",

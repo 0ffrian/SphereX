@@ -411,6 +411,8 @@ All of this section is **Proposed** (R-11 decides the Measured-only rule in it).
 - **`RunTotals`** gains `hunts_done`, `hunts_failed` and `candidates` (over hunts other than H4).
 - **`software`** records what produced the run, for the bundle.
 
+**Status (issue #245):** these fields and the plan's `hunts[]` ([A22.7.1](#a2271-endpoints)) are in `run.schema.json` and `scan-plan.schema.json`; no route fills them yet. Shape choices are in [Q-533](../decisions/discovery-hunts.md).
+
 #### A22.7.3 The row
 
 One shape for every hunt. Hunt-specific numbers go in `evidence` and `series`.
@@ -497,7 +499,7 @@ There is no `truncated` code: a query that would hit a row limit is split or the
 
 `shared/fixtures/hunts/`: one synthetic run with every hunt (states: done, done with a coverage gap, failed, disabled, not covered, experimental), and for each hunt at least one candidate, one recovery, one measurement where the hunt makes them, one ruled-out, one unsure where the hunt has that status, and one unchecked, plus a sample bundle. All synthetic, with the dev-only Fixture badge, served with `X-SX-Fixture: synthetic` (Q-32). The frontend builds the cards against these before any hunt exists (D-29).
 
-**Status (issue #224):** the row and list schemas and the run without its sample bundle are built; shape choices are in [Q-530](../decisions/discovery-hunts.md). A failed or not covered hunt serves no rows, so "at least one candidate per hunt" holds for the hunts that are done. [Q-530](../decisions/discovery-hunts.md) point 9 proposes that the rows route answers 200 with an empty `rows` for a failed or not covered hunt instead of 409; until Moon confirms, A22.7.1 stands. The sample bundle comes with #227.
+**Status (issue #224):** the row and list schemas and the run without its sample bundle are built; shape choices are in [Q-530](../decisions/discovery-hunts.md). A failed or not covered hunt serves no rows, so "at least one candidate per hunt" holds for the hunts that are done. [Q-530](../decisions/discovery-hunts.md) point 9 proposes that the rows route answers 200 with an empty `rows` for a failed or not covered hunt instead of 409; until Moon confirms, A22.7.1 stands. The sample bundle comes with #227. The run record and the plan (`run.json`, `plan.json`) came with issue #245.
 
 ### A22.8 Results, provenance and honesty rules
 
