@@ -92,6 +92,39 @@ def effective_psf(
     return hdu
 
 
+# A lopsided PSF, (weight, dx, dy) per Gaussian: a wing offset by different amounts in x and y, so a
+# transposed or mirrored model gives different pixel values.
+LOPSIDED = ((0.7, 0.0, 0.0), (0.3, 1.0, 0.4))
+
+
+def lopsided_optical_psf(oversample: int = 10, n: int = 121) -> fits.ImageHDU:
+    hdu = optical_psf(oversample, n, zones=1)
+    c = (n - 1) / 2.0
+    hdu.data = sum(
+        gaussian_pixels(n, n, c + dx * oversample, c + dy * oversample, w, SIGMA * oversample)
+        for w, dx, dy in LOPSIDED
+    )[None]
+    return hdu
+
+
+def lopsided_effective_psf(oversample: int = 5, n: int = 61) -> fits.BinTableHDU:
+    hdu = effective_psf(oversample, n)
+    off = (np.arange(n) - (n - 1) / 2.0) / oversample
+
+    def axis(centre: float) -> Any:
+        k = SIGMA * math.sqrt(2)
+        return np.array(
+            [
+                0.5 * (math.erf((u - centre + 0.5) / k) - math.erf((u - centre - 0.5) / k))
+                for u in off
+            ]
+        )
+
+    model = sum(w * np.outer(axis(dy), axis(dx)) for w, dx, dy in LOPSIDED)
+    hdu.data["EPSF"][0] = model / model.sum()
+    return hdu
+
+
 def frame(psf: Any = None, s: AreaSynth | None = None, crpixa: Any = CRPIXA) -> fits.HDUList:
     """A synthetic cutout read back from bytes (as the pipeline opens it)."""
     h = (s or AreaSynth(nx=40, ny=40, var=VAR)).hdul()
@@ -123,6 +156,18 @@ def test_limit_matches_the_analytic_five_sigma(psf: Any, xy: tuple[float, float]
     assert got.flux_uJy == pytest.approx(AB_ZERO_UJY * 10 ** (-0.4 * got.mag_ab), rel=1e-3)
     assert got.snr == 5.0 and got.tag == "derived" and "VARIANCE" in got.formula
     assert got.unused_psf_fraction == pytest.approx(0.0, abs=1e-6)
+
+
+@pytest.mark.parametrize("psf", [lopsided_optical_psf, lopsided_effective_psf], ids=["PSF", "EPSF"])
+def test_a_lopsided_psf_keeps_its_orientation(psf: Any) -> None:
+    x0, y0 = 19.25, 20.4
+    stamp = lim.psf_stamp(frame(psf()), x0, y0)
+    assert isinstance(stamp, lim.PsfStamp), stamp
+    got = np.zeros((40, 40))
+    h, w = stamp.values.shape
+    got[stamp.y_first : stamp.y_first + h, stamp.x_first : stamp.x_first + w] = stamp.values
+    want = sum(gaussian_pixels(40, 40, x0 + dx, y0 + dy, wt, SIGMA) for wt, dx, dy in LOPSIDED)
+    assert np.abs(got - want).max() < 1e-3
 
 
 def test_noise_equivalent_pixels_of_a_wide_gaussian() -> None:
