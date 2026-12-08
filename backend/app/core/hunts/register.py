@@ -11,6 +11,8 @@ from __future__ import annotations
 from copy import deepcopy
 from typing import Any
 
+from app.core.hunts import codes
+
 SCHEMA = "hunt-register.schema.json"
 UNBUILT_VERSION = "0.0.0"
 # H4 runs today as Discovery (A17); its version bumps when the method or thresholds change.
@@ -33,7 +35,7 @@ def _hunt(
 ) -> dict[str, Any]:
     availability: dict[str, str] = {"state": "available"}
     if not available:
-        availability = {"state": "disabled", "reason": reason or f"hunt:{hunt_id}:not_built"}
+        availability = {"state": "disabled", "reason": reason or codes.not_built(hunt_id)}
     return {
         "id": hunt_id,
         "title": title,
@@ -149,7 +151,7 @@ _REGISTER: tuple[dict[str, Any], ...] = (
         level="off",
         weight="light",
         releases=("Gaia DR4",),
-        reason="hunt:dark_companions:needs_release:gaia_dr4",
+        reason=codes.needs_release("dark_companions", "gaia_dr4"),
     ),
 )
 

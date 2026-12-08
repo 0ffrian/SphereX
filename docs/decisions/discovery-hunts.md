@@ -1,8 +1,8 @@
 # Decisions: Discovery hunts
 
-> **Part of:** the decision log ([index](README.md)) · **Holds:** the decisions of [A22.15](../architecture/discovery-hunts.md#a2215-decisions) (R-0 to R-28, R-51 to R-54 and the PD rows), registered by HN-0 (issue #203) as Q-487 to Q-528; Q-529 is the register of issue #221 · **Authority:** highest; an entry here wins over [rendering/](../rendering/README.md) and [architecture/](../architecture/README.md) (see the index for precedence)
+> **Part of:** the decision log ([index](README.md)) · **Holds:** the decisions of [A22.15](../architecture/discovery-hunts.md#a2215-decisions) (R-0 to R-28, R-51 to R-54 and the PD rows), registered by HN-0 (issue #203) as Q-487 to Q-528; Q-529 is the register of issue #221, Q-531 the codes of issue #222 · **Authority:** highest; an entry here wins over [rendering/](../rendering/README.md) and [architecture/](../architecture/README.md) (see the index for precedence)
 
-Each entry except Q-529 is the A22.15 row **verbatim**, so where wording is later corrected, correct both. **Not registered yet:** R-29 to R-49 (they wait for V37, ticket #195; HN-0 registers them when it closes), R-50 (a process note, not a decision), and PD-1 and PD-2 (superseded by R-0). Cross-references inside the text (R-n, PD-n) stay as written; the table below maps them to their IDs.
+Each entry except Q-529 and Q-531 is the A22.15 row **verbatim**, so where wording is later corrected, correct both. **Not registered yet:** R-29 to R-49 (they wait for V37, ticket #195; HN-0 registers them when it closes), R-50 (a process note, not a decision), and PD-1 and PD-2 (superseded by R-0). Cross-references inside the text (R-n, PD-n) stay as written; the table below maps them to their IDs.
 
 ## Map from A22.15 to this log
 
@@ -134,4 +134,18 @@ Each entry except Q-529 is the A22.15 row **verbatim**, so where wording is late
 7. **`coverage`** is `{moc?, squares_covered?, squares_total?, not_covered[{square?, code}]}`; the three counts and the MOC are optional because pixel hunts and catalogue hunts report differently ([A22.5](../architecture/discovery-hunts.md#a225-shared-core), R-10).
 8. **Hunt state in the list reply** is the A22.7.2 state list. The route serves rows only for a done hunt, so a failed, stopped or not covered hunt has `rows` empty and its reason in `missing`; a disabled hunt appears only in the register.
 9. **Amends A22.7.1 (Moon to confirm).** A22.7.1 serves rows "for hunts that are done" and answers `409 hunt_not_done` otherwise. The list reply has a `state` field and nullable totals, and A22.7.6 asks for a failed and a not covered hunt in the fixture run, so the schema and the fixtures model a **200 reply with `rows` empty** for a failed, stopped or not covered hunt. If Moon keeps the 409, the failed and not covered examples move to the run-record fixture (HN-2) and `hunt-rows` keeps the done state only. Until then the real route and the fixtures differ for these states.
-10. **Codes and coverage.** `hunt:<id>:not_covered:<where>:<reason>`: `<where>` is `square_<n>` for a pixel hunt and `patch` for a catalogue hunt on a MOC (A22.7.4 names the reasons, not the form of `<where>`); the schema accepts only the eight kinds of A22.7.4. A service that failed is "not searched" (A22.3.6): its `archive:<service>` code goes in `missing` only, never in `coverage.not_covered`, and a failed or not covered hunt has an empty `provenance` list because it holds no values.
+10. **Codes and coverage.** The form of `<where>` is Q-531 point 2; the schema accepts only the eight kinds of A22.7.4. A service that failed is "not searched" (A22.3.6): its `archive:<service>` code goes in `missing` only, never in `coverage.not_covered`, and a failed or not covered hunt has an empty `provenance` list because it holds no values.
+
+## Hunt codes and errors (issue #222)
+
+| ID | Decision | Owner | Status |
+|---|---|---|---|
+| Q-531 | **Hunt code and error shapes the spec does not state** (issue #222, [A22.7.4](../architecture/discovery-hunts.md#a2274-missing-and-refusal-codes-new-namespaces), [A22.7.1](../architecture/discovery-hunts.md#a2271-endpoints)): the five points below. Kevin and Moon to confirm. | Kevin, Moon | Open (built) |
+
+### Q-531 points
+
+1. **Segments** (`<release>`, `<service>`, `<catalogue>`, `<criterion>`) are lowercase `a-z`, digits and `_`, as `hunt-register.schema.json` already requires of a reason. The hunt that raises a code chooses their values (`<where>`: point 2).
+2. **`not_covered`** is `hunt:<id>:not_covered:<where>:<reason>`: both segments are required and the reason is one of the four listed. `<where>` is `square_<index>` for a pixel hunt and `patch` for a catalogue hunt, which covers the whole patch (R-10); the builder and parser refuse anything else.
+3. **Words** are in `shared/hunt-codes.json`: the proposed words of A22.7.4, with instance values as `{placeholders}`. A22.7.4 gives none for `no_sector` and `outside_footprint`, so they are `null`; the cards (#225, #226) must word them. A placeholder takes a readable value, never a code segment. Proposed sources: `{release}` the release name (as the register's `releases`), `{service}` and `{catalogue}` the readable name of the archive or catalogue, `{square}`, `{percent}` and `{count}` the plan's or run's coverage, `{criterion}` the hunt's selection function. No reply field holds `{why}` yet; the hunt that limits its sample must supply it.
+4. **Error `detail`** of `hunt:disabled` names the hunt and the reason in plain words, never the code (Q-477).
+5. **Order.** An empty list is `hunt:none`; an unknown id is reported before a disabled one.
