@@ -6935,3 +6935,12 @@ li[data-state='running'] > .sx-live-mk {
     text-align: right;
   }
 }
+/* The buttons stay in reach under a long list (the phone sheet scrolls, mock-up 2b). */
+.sx-hp .sx-live-btns {
+  position: sticky;
+  bottom: -16px;
+  margin-bottom: -16px;
+  padding: 10px 0 16px;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}

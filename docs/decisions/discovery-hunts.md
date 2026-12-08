@@ -149,3 +149,18 @@ Each entry except Q-529 and Q-531 is the A22.15 row **verbatim**, so where wordi
 3. **Words** are in `shared/hunt-codes.json`: the proposed words of A22.7.4, with instance values as `{placeholders}`. A22.7.4 gives none for `no_sector` and `outside_footprint`, so they are `null`; the cards (#225, #226) must word them. A placeholder takes a readable value, never a code segment. Proposed sources: `{release}` the release name (as the register's `releases`), `{service}` and `{catalogue}` the readable name of the archive or catalogue, `{square}`, `{percent}` and `{count}` the plan's or run's coverage, `{criterion}` the hunt's selection function. No reply field holds `{why}` yet; the hunt that limits its sample must supply it.
 4. **Error `detail`** of `hunt:disabled` names the hunt and the reason in plain words, never the code (Q-477).
 5. **Order.** An empty list is `hunt:none`; an unknown id is reported before a disabled one.
+
+## Hunt picker (issue #225)
+
+| ID | Decision | Owner | Status |
+|---|---|---|---|
+| Q-532 | **Hunt picker choices the spec does not state** ([A22.3.2](../architecture/discovery-hunts.md#a2232-step-2-choose-what-to-run-new-card), `frontend/src/app/area/hunts/`): the six points below. Moon to confirm before HN-3 wires the card. | Moon | Open (built) |
+
+### Q-532 points
+
+1. **Time rule in the frontend.** A22.3.2 says the backend computes the estimate, and that ticking changes it with no new request. The plan has per-hunt `estimate_s` only, so the picker adds them by the rule (heavy total, plus the light work that does not overlap it) with two `[verify]` factors taken from the mock-up (contention 1.1, floor 0.1; `huntEstimate.ts`). HN-1 should return the factors or a per-set estimate; until then the number is the mock-up's rule, not a measurement.
+2. **Level `off` search hunts** (not built, Q-529 point 2) sit in a fifth group, "Not available yet", after Context; an `off` hunt of kind context or characterisation sits in its own kind's group, as the mock-up draws H10. A22.3.2 lists four groups.
+3. **State words of a row that cannot be ticked:** "not here" when the plan says `not_covered`, "not yet" otherwise (the plan has no date, so the mock-up's "after 2 Dec" is not drawn).
+4. **Words for the two reasons A22.7.4 leaves open** (Q-531 point 3): `no_sector` reads "No observing sector." and `outside_footprint` "Outside the survey footprint.", in the shape of the other `not_covered` lines. A reason whose placeholder has no readable value (`{service}`, `{catalogue}`, `{criterion}`, a release not in the register) reads as generic words, never the code segment (Q-477).
+5. **The plan's `hunts[]` types** (`huntsApi.ts`) follow the A22.7.1 text; no schema exists until HN-1. A row with `estimate_s` null says "Size not known offline." (R-17) and Time and Download read "not known offline". The 50 GB budget and a stated limit (R-26) and "gate out of date" (R-34, drawn in mock-up 2b) are not built: the plan has no field for them.
+6. **Mock-up 2b** (`mockup/discovery-hunts.html`) draws the phone width, nothing ticked, "not here", size unknown and the stale gate. It awaits Atish's or Moon's OK.

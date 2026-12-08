@@ -1439,6 +1439,7 @@ Each row below is registered as a `Q-` entry in [discovery-hunts](../decisions/d
 |---|---|---|
 | 1 Pick a patch | The selection rectangle on the sky | A screenshot of the real app |
 | 2 Choose what to run | The picker card by readiness (A22.3.2). **Interactive:** tick and untick hunts; the time, data line and button update. | Sky and grid real; the card new |
+| 2b States of step 2 | Phone width, nothing ticked, "not here" and "not yet" rows, size unknown offline, a gate out of date (A22.3.8, issue #225, [Q-532](../decisions/discovery-hunts.md)). Static. | Cards new |
 | 3 Scanning | The scan card with one row per hunt (A22.3.3) | Sky and square states real; the card new |
 | 4 Results by hunt | One tab per hunt, each with sky markers, the row card and the left-hand chart (A22.3.4, A22.3.5). **Interactive:** the tabs and the in-card switch. The Known rocks tab shows a real run. | Sky real; markers, cards and charts new |
 | 5 How the hunts work | A pointer to this spec, then a visual appendix: the data-path diagram and one signal diagram per hunt (R-13). | Diagrams only; the spec owns the content |
