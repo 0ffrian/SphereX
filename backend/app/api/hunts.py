@@ -1,24 +1,30 @@
-"""``GET /v1/hunts`` (A22.7.1, issue #221): the register of the Discovery hunts. Static data, no
-network; the reply is checked against its schema before it is sent (Q-40).
+"""``GET /v1/hunts`` (A22.7.1, issue #221): the register of the Discovery hunts, and
+``GET /v1/hunts/{hunt_id}/calibration`` (issue #251): the shipped table of the running version.
+Files in the repo only, no network; replies are checked against their schema before they are sent
+(Q-40).
 
 The hunt errors of A22.7.1 (issue #222) are built here, in the ``{error, detail}`` body of the
-scan routes. Only the register route exists so far; the routes that raise the others come with
-the hunt engine."""
+scan routes. The routes that raise the ones not used here come with the hunt engine."""
 
 from __future__ import annotations
 
 import json
+import logging
 from collections.abc import Sequence
+from pathlib import Path
+from typing import Any
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from fastapi.responses import Response
 
+from app.api.deps import get_ctx
 from app.core.card.validate import check
-from app.core.hunts import codes
+from app.core.hunts import calibration, codes
 from app.core.hunts.register import SCHEMA, register
 from app.errors import ApiError
 
 router = APIRouter(prefix="/v1", tags=["hunts"])
+log = logging.getLogger("shift_spectrum")
 
 
 def hunt_unknown(hunt_id: str) -> ApiError:
@@ -64,6 +70,16 @@ def route_not_available(row_id: str) -> ApiError:
     return ApiError(404, "route_not_available", f"Row '{row_id}' has no submission route.")
 
 
+def calibration_none(hunt_id: str) -> ApiError:
+    """No table ships for the running version. The error is the A22.7.4 code and the detail its
+    words in ``shared/hunt-codes.json`` (Q-534)."""
+    return ApiError(
+        404,
+        codes.calibration(hunt_id, "none"),
+        "Completeness not measured for this hunt yet.",
+    )
+
+
 def check_hunts(hunt_ids: Sequence[str]) -> None:
     """Raise 422 unless ``hunt_ids`` names at least one hunt and every one of them can run. An
     unknown id is reported before a disabled one (Q-531)."""
@@ -79,11 +95,42 @@ def check_hunts(hunt_ids: Sequence[str]) -> None:
             raise hunt_disabled(entries[hunt_id]["title"], availability["reason"])
 
 
-@router.get("/hunts")
-def get_hunts() -> Response:
-    body = register()
-    check(body, SCHEMA)
+def _json(body: Any) -> Response:
     return Response(
         content=json.dumps(body, sort_keys=True, separators=(",", ":")).encode(),
         media_type="application/json",
     )
+
+
+def _calibration_ref(assets_dir: Path, hunt: dict[str, Any]) -> dict[str, str] | None:
+    try:
+        table = calibration.load_shipped(assets_dir, hunt["id"], hunt["version"])
+    except Exception:
+        # A defective table hides its own reference only, never the whole register.
+        log.error("bad calibration table for %s", hunt["id"], exc_info=True)
+        return None
+    if table is None:
+        return None
+    return {"id": table["calibration_id"], "measured_at": table["measured_at"]}
+
+
+@router.get("/hunts")
+def get_hunts(request: Request) -> Response:
+    assets_dir = get_ctx(request).settings.assets_dir
+    body = register()
+    for hunt in body:
+        hunt["calibration"] = _calibration_ref(assets_dir, hunt)
+    check(body, SCHEMA)
+    return _json(body)
+
+
+@router.get("/hunts/{hunt_id}/calibration")
+def get_calibration(hunt_id: str, request: Request) -> Response:
+    entry = next((h for h in register() if h["id"] == hunt_id), None)
+    if entry is None:
+        raise hunt_unknown(hunt_id)
+    assets_dir = get_ctx(request).settings.assets_dir
+    table = calibration.load_shipped(assets_dir, entry["id"], entry["version"])
+    if table is None:
+        raise calibration_none(entry["id"])
+    return _json(table)

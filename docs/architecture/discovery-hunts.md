@@ -2,7 +2,7 @@
 
 > **Part of:** Architecture spec ([index](README.md)) · **Sections:** A22 to A22.16 (proposed numbers; see "Status" below) · **Builds on:** Area search and Discovery ([A16](moving-objects/area-search.md), [A17](moving-objects/area-backend.md), [A17.6 to A17.13](moving-objects/area-contract.md), [A18](moving-objects/area-ui.md)), scans and runs ([Q-470](../decisions/moving-objects.md), Q-471, Q-472, Q-473, Q-483), the gap analysis ([Q-478](../decisions/moving-objects.md)), the scan honesty rules ([Q-479](../decisions/moving-objects.md)) · **Rules it follows:** provenance tags and badges ([A5.2](data-contract.md#a52-provenance-tags-and-badges), D-02, D-21), the cache ([D-25](../decisions/data-sources.md)), the generated contract ([D-18](../decisions/contract.md)), the design language ([design-language.md](../design-language.md), D-38) · **Mock-up:** [`mockup/discovery-hunts.html`](../../mockup/discovery-hunts.html)
 
-**Status: proposal, revised 20 Nov 2026, not built except the hunt register, `GET /v1/hunts` (#221, [Q-529](../decisions/discovery-hunts.md)).** First written on 17 Nov 2026. Revised on 18, 19 and 20 Nov 2026 after Atish's reviews on PR #182 (the 20 Nov revision is Atish's third review, applied as corrections) (three comments: findings per hunt, credit routes checked one by one, sizes, calibration, twelve citations to correct). Moon took twelve decisions on the first review (R-1 to R-12) answered the rest on the re-review (R-13 to R-28, and the PD rows), and improved them from the literature (R-29 to R-49, with R-50 a process note; all in [A22.15](#a2215-decisions)) and changed the tool's purpose: **it is a scientific tool meant for research**, not an outreach tool. Three things are still needed before any code:
+**Status: proposal, revised 20 Nov 2026, not built except the hunt register, `GET /v1/hunts` (#221, [Q-529](../decisions/discovery-hunts.md)), and the calibration table schema and its route (#251, [Q-534](../decisions/discovery-hunts.md)); no table ships yet.** First written on 17 Nov 2026. Revised on 18, 19 and 20 Nov 2026 after Atish's reviews on PR #182 (the 20 Nov revision is Atish's third review, applied as corrections) (three comments: findings per hunt, credit routes checked one by one, sizes, calibration, twelve citations to correct). Moon took twelve decisions on the first review (R-1 to R-12) answered the rest on the re-review (R-13 to R-28, and the PD rows), and improved them from the literature (R-29 to R-49, with R-50 a process note; all in [A22.15](#a2215-decisions)) and changed the tool's purpose: **it is a scientific tool meant for research**, not an outreach tool. Three things are still needed before any code:
 
 1. **Moon approves the revised mock-up** (UI needs an approved mock-up before it is built).
 2. **The decisions in [A22.15](#a2215-decisions) get their `D-` and `Q-` rows** in `docs/decisions/`. **Done by HN-0 (issue #203, 26 Nov 2026) for R-0 to R-28, R-51 to R-54 and the PD rows:** they are Q-487 to Q-528 in [discovery-hunts](../decisions/discovery-hunts.md), and the section map in [README.md](README.md) and the routing table in `docs/README.md` now list A22. **Still to do:** R-29 to R-49 (they wait for V37, #195) and the UML (a component diagram and a sequence for a run with hunts).
@@ -369,7 +369,7 @@ All of this section is **Proposed** (R-11 decides the Measured-only rule in it).
 | `GET /v1/runs/{run_id}/hunts/{hunt_id}/export.zip` | The reproducibility bundle for the hunt (A22.7.5). | The file |
 | `GET /v1/runs/{run_id}/hunts/{hunt_id}/rows/{row_id}/submission.zip` | The package for a verified route (R-4), only where one exists. | The file; 404 `route_not_available` otherwise |
 | `POST /v1/runs/{run_id}/hunts/{hunt_id}/inject` | Run the hunt's injection test on this run's own data (R-5). Queued as a job. | 202; the result is a calibration table tied to the run |
-| `GET /v1/hunts/{hunt_id}/calibration` | The shipped calibration table of the running hunt version. | `hunt-calibration.schema.json` (A22.10.4) |
+| `GET /v1/hunts/{hunt_id}/calibration` | The shipped calibration table of the running hunt version. | `hunt-calibration.schema.json` (A22.10.4); 404 `hunt:<id>:calibration:none` when none ships ([Q-534](../decisions/discovery-hunts.md)) |
 
 `/v1/runs/{run_id}/results` (the asteroid results) is unchanged. H4's rows route answers the same merged rows in the row shape.
 
@@ -1057,7 +1057,7 @@ Measured separately from the gate (R-5, Atish, section 8):
 
 #### A22.10.4 The calibration table
 
-`hunt-calibration.schema.json` (Proposed):
+`hunt-calibration.schema.json` (Proposed; built by #251, shape choices in [Q-534](../decisions/discovery-hunts.md)):
 
 ```json
 {

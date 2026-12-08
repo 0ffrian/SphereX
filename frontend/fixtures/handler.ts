@@ -15,6 +15,9 @@
 // counted per browser session (a cookie the resolve sets), so parallel e2e tests do not share
 // them. And `/v1/sky/cached` lists the targets whose frames are "cached" (complete).
 //
+// Issue #251: `/v1/hunts/{id}/calibration` serves the synthetic table of shared/fixtures/hunts for
+// the one hunt that has one, and the backend's refusal for the others.
+//
 // Issue #92: the eight Area search routes (`/v1/areas…`, A17.8) are in areas.ts; they serve the
 // synthetic replies in shared/fixtures/area/ with the same headers.
 import { existsSync, readFileSync, statSync } from 'node:fs';
@@ -231,6 +234,24 @@ function bodyReply(t: FixtureTarget, what: 'cards' | 'params'): FixtureResponse 
   return json(200, JSON.parse(readFileSync(file, 'utf8')) as unknown);
 }
 
+const HUNT_CALIBRATION = /^\/v1\/hunts\/([a-z_]+)\/calibration$/;
+
+function calibrationReply(hunt: string): FixtureResponse {
+  const dir = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'shared', 'fixtures');
+  const register = JSON.parse(readFileSync(join(dir, 'hunts', 'register.json'), 'utf8')) as {
+    id: string;
+  }[];
+  if (!register.some((h) => h.id === hunt)) return error(422, 'hunt:unknown', `No hunt '${hunt}'.`);
+  const file = join(dir, 'hunts', hunt, 'calibration.json');
+  if (!existsSync(file))
+    return error(
+      404,
+      `hunt:${hunt}:calibration:none`,
+      'Completeness not measured for this hunt yet.',
+    );
+  return json(200, JSON.parse(readFileSync(file, 'utf8')) as unknown);
+}
+
 function png(body: Uint8Array, extra: Record<string, string> = {}): FixtureResponse {
   return { status: 200, headers: { ...BASE_HEADERS, 'content-type': 'image/png', ...extra }, body };
 }
@@ -339,6 +360,9 @@ export function handleFixtureRequest(
       };
     }
   }
+
+  const hunt = HUNT_CALIBRATION.exec(u.pathname);
+  if (hunt) return calibrationReply(hunt[1]!);
 
   const area = areaReply(u.pathname);
   if (area) {

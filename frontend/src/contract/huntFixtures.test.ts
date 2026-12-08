@@ -4,7 +4,7 @@
 // (tests/test_hunt_fixtures.py), which also keeps the if/then rules.
 import Ajv, { type ValidateFunction } from 'ajv';
 import { describe, expect, it } from 'vitest';
-import type { HuntRegister, HuntRow, HuntRows } from '@/contract';
+import type { HuntCalibration, HuntRegister, HuntRow, HuntRows } from '@/contract';
 import { expectNoClaimWords } from '@/test/claimWords';
 
 const schemas = Object.values(
@@ -66,6 +66,17 @@ describe('hunts fixtures (A22.7.6)', () => {
       const v = validator('hunt-row');
       expect(v(row), `${key}: ${JSON.stringify(v.errors)}`).toBe(true);
     }
+  });
+
+  it('hold a calibration table that validates and is the one the register names', () => {
+    const table = files[`${ROOT}variables/calibration.json`] as HuntCalibration;
+    const v = validator('hunt-calibration');
+    expect(v(table), JSON.stringify(v.errors)).toBe(true);
+    expect(register.find((h) => h.id === table.hunt)?.calibration).toEqual({
+      id: table.calibration_id,
+      measured_at: table.measured_at,
+    });
+    for (const text of strings(table)) expectNoClaimWords(text);
   });
 
   it('cover every hunt state and every row status', () => {

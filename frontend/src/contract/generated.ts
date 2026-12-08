@@ -613,6 +613,10 @@ export type HuntCutValue = number | string | boolean | (number | string)[];
  * hunt:<id>:not_covered:<where>:<reason> (A22.7.4). <where> is square_<n> for a pixel hunt, or patch for a catalogue hunt that works on a MOC; <reason> is one of no_sector, south_of_ztf, outside_footprint and no_visit_pair. Example: hunt:variables:not_covered:square_29:no_visit_pair.
  */
 export type HuntNotCoveredCode = string;
+/**
+ * reference_fields: the shipped table. patch: a table measured on one run's own patch (A22.10.2).
+ */
+export type HuntCalibrationScope = 'reference_fields' | 'patch';
 
 /**
  * Bundle root: exists only so that every schema compiles into this one file.
@@ -638,6 +642,7 @@ export interface ContractSchemas {
   huntRegister: HuntRegister;
   huntRow: HuntRow;
   huntRows: HuntRows;
+  huntCalibration: HuntCalibration;
 }
 /**
  * What is known about one object (R3.2). Served by GET /v1/objects/{id}/card (D-16). Single source of the contract (D-18).
@@ -2036,6 +2041,153 @@ export interface HuntRowSummary {
   ra: HuntRa;
   dec: HuntDec;
   squares: number[];
+}
+/**
+ * The completeness and purity table of one hunt version (A22.10.4, issue #251): GET /v1/hunts/{hunt_id}/calibration. Shape choices in Q-534.
+ */
+export interface HuntCalibration {
+  calibration_id: string;
+  hunt: HuntId;
+  hunt_version: HuntVersion;
+  scope: HuntCalibrationScope;
+  measured_at: HuntUtcTime;
+  /**
+   * @minItems 1
+   */
+  fields: [HuntCalibrationField, ...HuntCalibrationField[]];
+  /**
+   * @minItems 1
+   */
+  axes: [HuntCalibrationAxis, ...HuntCalibrationAxis[]];
+  /**
+   * @minItems 1
+   */
+  covariates: [HuntCalibrationCovariate, ...HuntCalibrationCovariate[]];
+  curve: HuntCalibrationCurve;
+  /**
+   * @minItems 1
+   */
+  completeness: [HuntCalibrationBin, ...HuntCalibrationBin[]];
+  purity: HuntCalibrationPurity;
+  threshold: HuntCalibrationThreshold;
+  gate: HuntCalibrationGate;
+  cost: HuntCalibrationCost;
+  method: HuntCalibrationMethod;
+  provenance: HuntCalibrationProvenance;
+}
+/**
+ * One field the injections ran on, with the first and last epoch it covers.
+ */
+export interface HuntCalibrationField {
+  name: string;
+  moc: string;
+  /**
+   * @minItems 2
+   * @maxItems 2
+   */
+  epochs: [HuntDate, HuntDate];
+  sectors?: number[];
+}
+export interface HuntCalibrationAxis {
+  key: string;
+  /**
+   * @minItems 2
+   */
+  edges: [number, number, ...number[]];
+}
+/**
+ * The injected range of one covariate; a row outside it has no value (R-30).
+ */
+export interface HuntCalibrationCovariate {
+  key: string;
+  /**
+   * @minItems 2
+   * @maxItems 2
+   */
+  range: [number, number];
+}
+/**
+ * The fitted completeness curve (R-29). The parameter names depend on the form.
+ */
+export interface HuntCalibrationCurve {
+  form: string;
+  params: {
+    [k: string]: number;
+  };
+  band: string;
+  n_bootstrap: number;
+}
+/**
+ * One bin of injections. `bin` is the bin index on each axis, in the order of `axes`.
+ */
+export interface HuntCalibrationBin {
+  /**
+   * @minItems 1
+   */
+  bin: [number, ...number[]];
+  n_injected: number;
+  n_recovered: number;
+  rate: number;
+  /**
+   * @minItems 2
+   * @maxItems 2
+   */
+  ci: [number, number];
+  interval: 'wilson' | 'jeffreys' | 'agresti_coull' | 'clopper_pearson';
+}
+/**
+ * Purity from controls (A22.10.3). Held-out years are not required (R-25).
+ */
+export interface HuntCalibrationPurity {
+  /**
+   * @minItems 1
+   */
+  controls: [HuntCalibrationControl, ...HuntCalibrationControl[]];
+  /**
+   * @minItems 2
+   * @maxItems 2
+   */
+  false_rate_range: [number, number];
+  held_out?: HuntCalibrationHeldOut;
+}
+export interface HuntCalibrationControl {
+  name: string;
+  n_searched: number;
+  n_false: number;
+  tuned_on: boolean;
+}
+export interface HuntCalibrationHeldOut {
+  cutoff: HuntDate;
+  n_candidates: number;
+  n_later_catalogued: number;
+}
+export interface HuntCalibrationThreshold {
+  statistic: string;
+  value: number;
+  bound: boolean;
+}
+export interface HuntCalibrationGate {
+  kind: 'reference_fields' | 'fixture' | 'every_run';
+  catalogue: string;
+  n_expected: number;
+  n_recovered: number;
+  passed: boolean;
+  inputs_hash: string;
+}
+export interface HuntCalibrationCost {
+  machine_hours: number;
+  download_gb: number;
+}
+export interface HuntCalibrationMethod {
+  seed: number;
+  templates: string;
+}
+/**
+ * Completeness and purity are model_dependent (A22.8.1).
+ */
+export interface HuntCalibrationProvenance {
+  tag: 'model_dependent';
+  assumption: string;
 }
 
 export const TAGS: readonly Tag[] = [

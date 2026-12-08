@@ -150,6 +150,21 @@ export type {
   HuntNotCovered,
   HuntNotCoveredCode,
   HuntTotals,
+  HuntCalibration,
+  HuntCalibrationScope,
+  HuntCalibrationField,
+  HuntCalibrationAxis,
+  HuntCalibrationCovariate,
+  HuntCalibrationCurve,
+  HuntCalibrationBin,
+  HuntCalibrationControl,
+  HuntCalibrationHeldOut,
+  HuntCalibrationPurity,
+  HuntCalibrationThreshold,
+  HuntCalibrationGate,
+  HuntCalibrationCost,
+  HuntCalibrationMethod,
+  HuntCalibrationProvenance,
 } from './generated';
 export { AREA_DOT_LABELS, AREA_VERDICTS, AREA_LINKERS } from './generated';
 /** D-23: IRMode uses the same shape as VisibleMode; `channels_um` is set on IRMode only. */
