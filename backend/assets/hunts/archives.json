@@ -1,0 +1,39 @@
+{
+  "_comment": "Data releases and their acknowledgement texts for cite.md (R-40, A22.7.5). Texts are verbatim from NOTICE.md (a test checks that); DOIs come from CITATION.cff or NOTICE.md. A release not listed here, or an item listed under missing, is left out of cite.md and listed there as missing: nothing is filled from memory.",
+  "acknowledgements": {
+    "irsa": "This research has made use of the NASA/IPAC Infrared Science Archive, which is funded by the National Aeronautics and Space Administration and operated by the California Institute of Technology.",
+    "spherex": "This publication makes use of data products from the Spectro-Photometer for the History of the Universe, Epoch of Reionization and Ices Explorer (SPHEREx), which is a joint project of the Jet Propulsion Laboratory and the California Institute of Technology, and is funded by the National Aeronautics and Space Administration.",
+    "wise": "This publication makes use of data products from the Wide-field Infrared Survey Explorer, which is a joint project of the University of California, Los Angeles, and the Jet Propulsion Laboratory/California Institute of Technology, funded by the National Aeronautics and Space Administration.",
+    "neowise": "This publication makes use of data products from the Near-Earth Object Wide-field Infrared Survey Explorer (NEOWISE), which is a joint project of the Jet Propulsion Laboratory/California Institute of Technology and the University of California, Los Angeles. NEOWISE is funded by the National Aeronautics and Space Administration.",
+    "gaia": "This work has made use of data from the European Space Agency (ESA) mission Gaia (https://www.cosmos.esa.int/gaia), processed by the Gaia Data Processing and Analysis Consortium (DPAC, https://www.cosmos.esa.int/web/gaia/dpac/consortium). Funding for the DPAC has been provided by national institutions, in particular the institutions participating in the Gaia Multilateral Agreement."
+  },
+  "releases": {
+    "Gaia DR3": {
+      "acknowledgements": ["gaia"],
+      "papers": ["10.1051/0004-6361/201629272", "10.1051/0004-6361/202243940"],
+      "datasets": [],
+      "missing": []
+    },
+    "CatWISE2020": {
+      "acknowledgements": ["irsa", "wise", "neowise"],
+      "papers": ["10.3847/1538-4365/abd805", "10.1088/0004-6256/140/6/1868"],
+      "datasets": [{"label": "CatWISE2020 (IRSA dataset DOI)", "doi": "10.26131/IRSA551", "source": "NOTICE.md"}],
+      "missing": []
+    },
+    "AllWISE": {
+      "acknowledgements": ["irsa", "wise"],
+      "papers": ["10.1088/0004-6256/140/6/1868"],
+      "datasets": [],
+      "missing": ["no AllWISE dataset DOI in the repo"]
+    },
+    "SPHEREx QR3": {
+      "acknowledgements": ["irsa", "spherex"],
+      "papers": [],
+      "datasets": [],
+      "missing": [
+        "no QR3 dataset DOI in the repo (10.26131/IRSA652 is the DOI of QR2)",
+        "no SPHEREx mission paper DOI in the repo (NOTICE.md marks it [verify])"
+      ]
+    }
+  }
+}
