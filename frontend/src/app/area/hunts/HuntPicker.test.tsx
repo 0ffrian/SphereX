@@ -44,6 +44,7 @@ async function show(plan: HuntPlan = FIXTURE_PLAN, onRun?: (h: HuntId[]) => void
 }
 const q = (id: string) => host.querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
 const box = (id: string) => q(`hunt-check-${id}`) as HTMLInputElement;
+const off = (id: string) => box(id).getAttribute('aria-disabled') === 'true';
 const text = (id: string) => q(id).textContent ?? '';
 const click = async (el: HTMLElement) => {
   await act(async () => el.click());
@@ -99,7 +100,7 @@ describe('disabled rows', () => {
   it('say why in words from the plan, and cannot be ticked', async () => {
     await show();
     for (const id of ['active_asteroids', 'slow_movers', 'dark_companions']) {
-      expect(box(id).disabled).toBe(true);
+      expect(off(id)).toBe(true);
       expect(box(id).checked).toBe(false);
     }
     expect(text('hunt-row-dark_companions')).toContain('Opens with Gaia DR4.');
@@ -128,7 +129,7 @@ describe('disabled rows', () => {
 
   it('a hunt the plan does not list cannot run, in words', async () => {
     await show({ ...FIXTURE_PLAN, hunts: FIXTURE_PLAN.hunts.filter((h) => h.id !== 'runaways') });
-    expect(box('runaways').disabled).toBe(true);
+    expect(off('runaways')).toBe(true);
     expect(text('hunt-row-runaways')).toContain(GENERIC_WORDS);
   });
 
@@ -162,7 +163,7 @@ describe('a row that can be ticked never says "not available" (A22.3.2 point 4)'
     await show(
       withPlan('variables', { state: 'ready', reason: 'hunt:variables:sample_limited:r_lt_18' }),
     );
-    expect(box('variables').disabled).toBe(false);
+    expect(off('variables')).toBe(false);
     expect(text('hunt-row-variables')).toContain('The sample is limited in this patch.');
     expect(text('hunt-row-variables')).not.toContain(GENERIC_WORDS);
   });
@@ -173,13 +174,13 @@ describe('a row that can be ticked never says "not available" (A22.3.2 point 4)'
     'shows no status line for the %s reason it cannot word, only the releases',
     async (id, reason) => {
       await show(withPlan(id, { state: 'ready', reason }));
-      expect(box(id).disabled).toBe(false);
+      expect(off(id)).toBe(false);
       const row = text(`hunt-row-${id}`);
       expect(row).not.toContain(GENERIC_WORDS);
       const hunt = FIXTURE_REGISTER.find((h) => h.id === id)!;
       expect(hunt.releases.length).toBeGreaterThan(0);
       for (const r of hunt.releases) expect(row).toContain(r);
-      expect(row).not.toMatch(/limited|not covered|Size not known|returns known objects/);
+      expect(row).not.toMatch(/limited|not covered|Size unknown|returns known objects/);
     },
   );
   it('invents no code for an Experimental row whose plan sent none', async () => {
@@ -214,10 +215,38 @@ describe('words of the partial and experimental rows', () => {
         reason: 'hunt:transients:not_covered:patch:south_of_ztf',
       }),
     );
-    expect(box('transients').disabled).toBe(false);
+    expect(off('transients')).toBe(false);
     expect(text('hunt-row-transients')).toContain(
       "29% of the patch not covered: south of ZTF's reach.",
     );
+  });
+  it('words one more square, and several, not covered', async () => {
+    const cov = (n: number) =>
+      withPlan('transients', {
+        state: 'partial',
+        coverage: {
+          squares_covered: 35 - n,
+          squares_total: 35,
+          not_covered: Array.from({ length: n }, (_, i) => ({
+            square: i + 1,
+            code: 'hunt:transients:not_covered:square_' + (i + 1) + ':no_visit_pair',
+          })),
+        },
+      });
+    await show(cov(2));
+    expect(text('hunt-row-transients')).toContain('1 more square not covered.');
+    await show(cov(3));
+    expect(text('hunt-row-transients')).toContain('2 more squares not covered.');
+  });
+  it('says this square when the patch is one square', async () => {
+    await show({ ...FIXTURE_PLAN, cols: 1, rows: 1 });
+    expect(text('hunt-picker-body')).toContain('What should we run on this square?');
+    await show();
+    expect(text('hunt-picker-body')).toContain('What should we run on these 35 squares?');
+  });
+  it('offers Change area', async () => {
+    await show();
+    expect(text('hunt-select-again')).toBe('Change area');
   });
   it('says an Experimental hunt returns known objects only', async () => {
     await show();
@@ -227,10 +256,10 @@ describe('words of the partial and experimental rows', () => {
   });
   it('says the size is not known offline, and shows no time for that hunt', async () => {
     await show(withPlan('variables', { estimate_s: null, download_bytes: null }));
-    expect(text('hunt-row-variables')).toContain('Size not known offline.');
-    expect(text('hunt-row-variables')).toContain('time not known');
-    expect(text('hunt-time')).toBe('not known offline');
-    expect(text('hunt-download')).toBe('not known offline');
+    expect(text('hunt-row-variables')).toContain('Size unknown: no connection to check it.');
+    expect(text('hunt-row-variables')).toContain('time unknown');
+    expect(text('hunt-time')).toBe('unknown, no connection');
+    expect(text('hunt-download')).toBe('unknown, no connection');
   });
   it('shows the releases and version when there is nothing to warn about', async () => {
     await show();
@@ -317,13 +346,28 @@ describe('keyboard and screen readers', () => {
     expect(q('hunt-run').getAttribute('aria-describedby')).toBe(q('hunt-facts').id);
   });
 
-  it('a disabled input is skipped by Tab and keeps its words', async () => {
+  it('a row that cannot be ticked stays in the tab order, aria-disabled, and cannot be ticked', async () => {
     await show();
     const tabbable = [...host.querySelectorAll<HTMLElement>('input, button')].filter(
-      (e) => !(e as HTMLInputElement).disabled,
+      (e) => !(e as HTMLInputElement | HTMLButtonElement).disabled && e.tabIndex >= 0,
     );
-    expect(tabbable).not.toContain(box('dark_companions'));
+    const dark = box('dark_companions');
+    expect(tabbable).toContain(dark);
     expect(tabbable).toContain(box('transients'));
+    expect(dark.getAttribute('aria-disabled')).toBe('true');
+    expect(dark.disabled).toBe(false);
+    await act(async () => dark.focus());
+    expect(document.activeElement).toBe(dark);
+    const before = [text('hunt-time'), text('hunt-download'), text('hunt-run')];
+    await click(dark);
+    expect(dark.checked).toBe(false);
+    expect([text('hunt-time'), text('hunt-download'), text('hunt-run')]).toEqual(before);
+    const desc = dark
+      .getAttribute('aria-describedby')!
+      .split(' ')
+      .map((id) => document.getElementById(id)?.textContent)
+      .join(' ');
+    expect(desc).toContain('Opens with Gaia DR4.');
   });
 });
 

@@ -383,7 +383,7 @@ ul.plain b { color: var(--fg); font-weight: 500; }
             <dt>Download</dt><dd>about 33 GB, from count queries</dd>
             <dt>Data</dt><dd>ZTF DR24, TESS, SPHEREx QR3</dd>
           </dl>
-          <div class="sx-live-btns"><button type="button" class="sx-btn-outline sx-live-primary">Run 2 hunts</button><button type="button" class="sx-btn-outline">Select again</button></div>
+          <div class="sx-live-btns"><button type="button" class="sx-btn-outline sx-live-primary">Run 2 hunts</button><button type="button" class="sx-btn-outline">Change area</button></div>
         </div></div>
       </section>
         <figcaption>Phone width (390 px): the card is a bottom sheet, one column, rows keep their four parts. A ticked row is a tonal fill (D-38); the button stays in reach under the list.</figcaption>
@@ -395,14 +395,14 @@ ul.plain b { color: var(--fg); font-weight: 500; }
           <p class="sx-live-p">What should we run on these 35 squares?</p>
           <div class="hunts">
 <p class="sx-sub">Validated</p>
-            <label class="hunt" data-off><input type="checkbox" disabled><b>Slow movers</b><span class="t">not here</span>
+            <label class="hunt" data-off><input type="checkbox" aria-disabled="true"><b>Slow movers</b><span class="t">not here</span>
               <span class="d">Stacked TESS frames along trial paths.</span><span class="s" data-tone="warn">100% of the patch not covered: outside the survey footprint.</span></label>
 <p class="sx-sub" style="margin-top:8px">Context</p>
-            <label class="hunt" data-off><input type="checkbox" disabled><b>Gaia DR4 dark companions</b><span class="t">not yet</span>
+            <label class="hunt" data-off><input type="checkbox" aria-disabled="true"><b>Gaia DR4 dark companions</b><span class="t">not yet</span>
               <span class="d">A cross-match with DPAC's table.</span><span class="s" data-tone="warn">Opens with Gaia DR4.</span></label>
 <p class="sx-sub" style="margin-top:8px">Characterisation</p>
-            <label class="hunt"><input type="checkbox"><b>Infrared excess: SPHEREx spectra</b><span class="t">time not known</span>
-              <span class="d">SPHEREx spectra of stars with a WISE excess.</span><span class="s" data-tone="warn">Size not known offline.</span></label>
+            <label class="hunt"><input type="checkbox"><b>Infrared excess: SPHEREx spectra</b><span class="t">time unknown</span>
+              <span class="d">SPHEREx spectra of stars with a WISE excess.</span><span class="s" data-tone="warn">Size unknown: no connection to check it.</span></label>
           </div>
           <dl class="sx-live-facts">
             <dt>Squares</dt><dd>35 (7 × 5) of up to 2°</dd>
@@ -410,10 +410,10 @@ ul.plain b { color: var(--fg); font-weight: 500; }
             <dt>Download</dt><dd>–</dd>
             <dt>Data</dt><dd>–</dd>
           </dl>
-          <div class="sx-live-btns"><button type="button" class="sx-btn-outline" disabled>Choose a hunt</button><button type="button" class="sx-btn-outline">Select again</button></div>
+          <div class="sx-live-btns"><button type="button" class="sx-btn-outline sx-live-primary" disabled>Choose a hunt</button><button type="button" class="sx-btn-outline">Change area</button></div>
         </div></div>
       </section>
-        <figcaption>Nothing ticked, so the button reads "Choose a hunt" and is disabled. "Not here" (the plan says the patch is outside the hunt's input) and "not yet" (waiting for a release) rows cannot be ticked and say why in words. A row whose size is unknown offline says so and reads "time not known" in its time slot.</figcaption>
+        <figcaption>Nothing ticked, so the button reads "Choose a hunt" and is disabled. "Not here" (the plan says the patch is outside the hunt's input) and "not yet" (waiting for a release) rows cannot be ticked and say why in words. A row whose size is unknown offline says so and reads "time unknown" in its time slot.</figcaption>
       </figure>
       <figure>
       <section class="sx-panel" aria-label="Discovery: gate out of date, keyboard focus">
@@ -421,7 +421,7 @@ ul.plain b { color: var(--fg); font-weight: 500; }
         <div class="sx-panel-body"><div class="sx-live">
           <p class="sx-live-p">What should we run on these 35 squares?</p>
           <div class="hunts">
-<p class="sx-sub">Experimental: returns known objects only</p>
+<p class="sx-sub">Experimental</p>
             <label class="hunt focus"><input type="checkbox" checked><b>Variable and eclipsing stars</b><span class="t">about 2 h</span>
               <span class="d">Periodic stars in the patch, from ZTF and TESS light curves.</span><span class="s" data-tone="warn">Gate out of date: returns known objects only until it re-runs.</span></label>
           </div>
@@ -431,7 +431,7 @@ ul.plain b { color: var(--fg); font-weight: 500; }
             <dt>Download</dt><dd>about 8 GB, from count queries</dd>
             <dt>Data</dt><dd>ZTF DR24, TESS</dd>
           </dl>
-          <div class="sx-live-btns"><button type="button" class="sx-btn-outline">Run 1 hunt</button><button type="button" class="sx-btn-outline">Select again</button></div>
+          <div class="sx-live-btns"><button type="button" class="sx-btn-outline sx-live-primary">Run 1 hunt</button><button type="button" class="sx-btn-outline">Change area</button></div>
         </div></div>
       </section>
         <figcaption>A Validated hunt whose gate is out of date shows as Experimental with that reason (R-34, R-53). It is not built in issue #225: the plan has no field for it yet. The row shows the keyboard focus ring (2 px accent).</figcaption>

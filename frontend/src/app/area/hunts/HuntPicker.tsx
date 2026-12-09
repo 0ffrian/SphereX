@@ -14,6 +14,11 @@ import { aboutBytes, distinctSources, timeText, totalBytes, totalEstimateS } fro
 import { GENERIC_WORDS, huntWords, tickableStatus } from './pickerWords';
 import type { HuntEntry, HuntId, HuntPlan, HuntPlanEntry, HuntRegister } from './huntsApi';
 
+// One phrasing for a size the plan could not count offline (R-17), in the row, its note and the facts.
+const UNKNOWN_TIME = 'time unknown';
+const UNKNOWN_NOTE = 'Size unknown: no connection to check it.';
+const UNKNOWN_FACT = 'unknown, no connection';
+
 type GroupKey = 'validated' | 'characterisation' | 'experimental' | 'context' | 'not_built';
 
 // A22.3.2 order and headings. ASSUMPTION: a search hunt at level `off` (its code is not merged,
@@ -89,12 +94,14 @@ function buildRow(hunt: HuntEntry, plan: HuntPlanEntry | undefined): RowModel {
   let code: string | undefined;
   if (plan.estimate_s === null || plan.download_bytes === null) {
     // R-17: offline with no cached count. Said in the spec's words, not as a code.
-    status = { text: 'Size not known offline.', tone: 'warn' };
+    status = { text: UNKNOWN_NOTE, tone: 'warn' };
   } else if (plan.state === 'partial' && partialGap) {
     code = partialGap;
     const more = Math.max((plan.coverage?.not_covered?.length ?? 1) - 1, 0);
     status = {
-      text: huntWords(partialGap, ctx) + (more > 0 ? ` ${more} more not covered.` : ''),
+      text:
+        huntWords(partialGap, ctx) +
+        (more > 0 ? ` ${more} more ${more === 1 ? 'square' : 'squares'} not covered.` : ''),
       tone: 'warn',
     };
   } else if (plan.reason) {
@@ -179,14 +186,10 @@ export function HuntPicker({
     n === 0
       ? 'choose a hunt'
       : secs === null
-        ? 'not known offline'
+        ? UNKNOWN_FACT
         : timeText(secs) + (heavy ? ': image work one hunt at a time, the rest alongside' : '');
   const download =
-    n === 0
-      ? '–'
-      : bytes === null
-        ? 'not known offline'
-        : `${aboutBytes(bytes)}, from count queries`;
+    n === 0 ? '–' : bytes === null ? UNKNOWN_FACT : `${aboutBytes(bytes)}, from count queries`;
   const data = n === 0 ? '–' : sources.join(', ');
   // The live region says what changed in a ticking, once (A22.3.2: the estimate is read after the title).
   const announce =
@@ -206,7 +209,7 @@ export function HuntPicker({
       back={back}
     >
       <div className="sx-live sx-hp" data-testid="hunt-picker-body">
-        <p className="sx-live-p">{`What should we run on these ${squares} squares?`}</p>
+        <p className="sx-live-p">{`What should we run on ${squares === 1 ? 'this square' : `these ${squares} squares`}?`}</p>
         <div className="sx-hp-groups">
           {GROUPS.map(({ key, heading }) => {
             const inGroup = rows.filter((r) => r.group === key);
@@ -255,13 +258,15 @@ export function HuntPicker({
             onClick={onSelectAgain}
             data-testid="hunt-select-again"
           >
-            Select again
+            Change area
           </button>
         </div>
       </div>
     </PanelCard>
   );
 }
+
+const noop = () => {};
 
 function HuntGroup({
   heading,
@@ -298,8 +303,7 @@ function HuntRow({
   const timeId = `${base}-e`;
   const descId = `${base}-d`;
   const noteId = `${base}-n`;
-  const time =
-    stateLabel ?? (plan?.estimate_s == null ? 'time not known' : timeText(plan.estimate_s));
+  const time = stateLabel ?? (plan?.estimate_s == null ? UNKNOWN_TIME : timeText(plan.estimate_s));
   // The third line: why it cannot be ticked, a status-dot line, or the releases and version.
   const note = disabledWhy
     ? { text: disabledWhy, warn: true }
@@ -316,8 +320,9 @@ function HuntRow({
       <input
         type="checkbox"
         checked={checked}
-        disabled={disabledWhy !== null}
-        onChange={onToggle}
+        // aria-disabled, not disabled: the row stays in the tab order so its reason is heard.
+        aria-disabled={disabledWhy !== null ? 'true' : undefined}
+        onChange={disabledWhy !== null ? noop : onToggle}
         aria-labelledby={`${titleId} ${timeId}`}
         aria-describedby={`${descId} ${noteId}`}
         data-testid={`hunt-check-${hunt.id}`}

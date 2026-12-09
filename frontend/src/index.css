@@ -6841,8 +6841,10 @@ li[data-state='running'] > .sx-live-mk {
   border: 1px solid var(--line);
   cursor: pointer;
   transition: background 0.2s var(--ease);
+  /* A focused row is never hidden behind the sticky Run bar. */
+  scroll-margin-bottom: 12px;
 }
-.sx-hp-row:hover:not([data-off]) {
+.sx-hp-row:hover:not([data-off]):not(:has(input:checked)) {
   background: var(--s3);
 }
 .sx-hp-row:has(input:checked) {
@@ -6853,13 +6855,18 @@ li[data-state='running'] > .sx-live-mk {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+/* The fallback where :has() is missing: the box itself shows focus. */
+.sx-hp-row input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 .sx-hp-row[data-off] {
   cursor: not-allowed;
 }
 .sx-hp-row[data-off] > b,
 .sx-hp-row[data-off] > .sx-hp-t,
 .sx-hp-row[data-off] > .sx-hp-d {
-  opacity: 0.7;
+  opacity: 0.85;
 }
 .sx-hp-row input {
   appearance: none;
@@ -6886,7 +6893,7 @@ li[data-state='running'] > .sx-live-mk {
   border-width: 0 2px 2px 0;
   transform: translateY(-1px) rotate(45deg);
 }
-.sx-hp-row input:disabled {
+.sx-hp-row input[aria-disabled='true'] {
   border-color: var(--line);
 }
 .sx-hp-row b {
@@ -6937,12 +6944,21 @@ li[data-state='running'] > .sx-live-mk {
     text-align: right;
   }
 }
-/* The buttons stay in reach under a long list (the phone sheet scrolls, mock-up 2b). */
+/* The buttons stay in reach under a long list (the phone sheet scrolls, mock-up 2b). The bar bleeds
+   out of the panel body's 16px padding (--hp-pad), over a glass fill so rows scroll under it. */
+.sx-hp {
+  --hp-pad: 16px;
+}
+.sx-panel[data-testid='hunt-picker'] .sx-panel-body {
+  scroll-padding-bottom: 76px;
+}
 .sx-hp .sx-live-btns {
   position: sticky;
-  bottom: -16px;
-  margin-bottom: -16px;
-  padding: 10px 0 16px;
-  background: var(--bg);
+  bottom: calc(-1 * var(--hp-pad));
+  margin-bottom: calc(-1 * var(--hp-pad));
+  padding: 10px 0 var(--hp-pad);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
   border-top: 1px solid var(--line);
 }
