@@ -1,8 +1,8 @@
 # Decisions: Discovery hunts
 
-> **Part of:** the decision log ([index](README.md)) · **Holds:** the decisions of [A22.15](../architecture/discovery-hunts.md#a2215-decisions) (R-0 to R-28, R-51 to R-54 and the PD rows), registered by HN-0 (issue #203) as Q-487 to Q-528; Q-529 is the register of issue #221, Q-530 the row shape of issue #224, Q-531 the codes of issue #222 and Q-532 the frame limit and sort of issue #223 · **Authority:** highest; an entry here wins over [rendering/](../rendering/README.md) and [architecture/](../architecture/README.md) (see the index for precedence)
+> **Part of:** the decision log ([index](README.md)) · **Holds:** the decisions of [A22.15](../architecture/discovery-hunts.md#a2215-decisions) (R-0 to R-28, R-51 to R-54 and the PD rows), registered by HN-0 (issue #203) as Q-487 to Q-528; Q-529 is the register of issue #221, Q-530 the row shape of issue #224, Q-531 the codes of issue #222, Q-532 the frame limit and sort of issue #223 and Q-533 the run and plan shapes of issue #245 · **Authority:** highest; an entry here wins over [rendering/](../rendering/README.md) and [architecture/](../architecture/README.md) (see the index for precedence)
 
-Each entry except Q-529 to Q-532 is the A22.15 row **verbatim**, so where wording is later corrected, correct both. **Not registered yet:** R-29 to R-49 (they wait for V37, ticket #195; HN-0 registers them when it closes), R-50 (a process note, not a decision), and PD-1 and PD-2 (superseded by R-0). Cross-references inside the text (R-n, PD-n) stay as written; the table below maps them to their IDs.
+Each entry except Q-529 to Q-533 is the A22.15 row **verbatim**, so where wording is later corrected, correct both. **Not registered yet:** R-29 to R-49 (they wait for V37, ticket #195; HN-0 registers them when it closes), R-50 (a process note, not a decision), and PD-1 and PD-2 (superseded by R-0). Cross-references inside the text (R-n, PD-n) stay as written; the table below maps them to their IDs.
 
 ## Map from A22.15 to this log
 
@@ -169,3 +169,22 @@ Each entry except Q-529 to Q-532 is the A22.15 row **verbatim**, so where wordin
 9. **Cache.** Q-20 strips `PSF` from cached cutouts, so a QR2 run needs `SX_CUTOUT_KEEP_PSF=1` (a new cache key) or every limit answers `psf_missing`. `EPSF` is not stripped; it is about 4 MB per cutout, against Q-20's size reason, so Kevin checks the cache size before QR3 or DR1 runs fill it.
 10. **Old QR2 `PSF`.** The tutorial (read 8 Dec 2026) advises against using the `PSF` layer of pipelines before 7.0, and says it is safe to use the ePSF for those images instead, taken from the ePSF calibration files. As built, the limit still reads the cutout's own `PSF` for QR2: the calibration files are not fetched or read. To confirm before HN-5 reports the loss table.
 11. **Gate input hash.** `snr_limit` and `snr_marginal` change the sort the H4 gate reads, so they belong in the gate's input hash (R-34, [A22](../architecture/discovery-hunts.md)). They are not in the area's `params_hash`; HN-5 wires them in.
+
+## Run record and scan plan with hunts (issue #245)
+
+| ID | Decision | Owner | Status |
+|---|---|---|---|
+| Q-533 | **Run and scan-plan shapes with hunts that the spec does not state** (issue #245, [A22.7.1](../architecture/discovery-hunts.md#a2271-endpoints), [A22.7.2](../architecture/discovery-hunts.md#a2272-the-run-record-with-hunts)): the nine points below. Kevin and Moon to confirm before HN-1 writes these records. | Kevin, Moon | Open (built) |
+
+### Q-533 points
+
+1. **Optional where, required inside.** `hunts`, `seed`, `software` and the new totals are optional. A hunt entry that is present has every field of the A22.7.2 example; `progress`, `calibration_id`, `compute_path`, `started_at`, `finished_at` and `error` are null when there is nothing to say. `error` is the `{code, detail}` of a failed square. A run or plan with `hunts` has `kind: discovery`, and the schema enforces it. **Validate replies with `jsonschema`, not `model_validate`:** the Pydantic models are looser (for example `"reason": null` passes) and cannot express the `if`/`then` rules.
+2. **Shared shapes.** A run's hunt reuses the state, totals, selection, coverage and codes of the rows reply (Q-530), so `coverage.moc` is the A22.7.2 key. `totals` are numbers for a done hunt and all null otherwise (schema rule).
+3. **Values.** `level` is the register's without `off`. `compute_path` is `cpu` or `gpu`. `seed` is an integer of 0 or more. `software` holds three non-empty strings. The new run totals are integers of 0 or more.
+4. **Events.** The six hunt types require `hunt` and no other type may carry it. `unit` and `n_rows` belong to `hunt_unit_done` only, `unit` being the index of the chunk **counted from 0** and `n_rows` the rows that chunk gave; a hunt over squares writes one event per square (`unit` is the square number minus 1, so its events run 0 to `progress.total` minus 1), a catalogue hunt one chunk (`unit: 0`); `rows` to `rows_ready` only. The row-id letter rule of Q-530 point 5 is not repeated in `rows_ready`.
+5. **Plan coverage** is `{moc_url}` or `{squares_covered, squares_total, not_covered[{square, code}]}`, never both, and null when not computed (a disabled hunt). Squares are numbered from 1, as the plan's squares. **The coverage percentage** of the picker (A22.3.2, `{percent}` in `hunt-codes.json`) is the optional `covered_fraction` (0 to 1) of the `{moc_url}` shape, which the backend computes from the MOC, so the client never reads it; for the squares shape it is `squares_covered / squares_total`.
+6. **Plan nulls.** `sample` is null when no sample was sized; `sample.expected_rows`, `estimate_s` and `download_bytes` are null when not known (offline, R-17). `sources` are release names.
+7. **`reason`** is a `hunt:` code, required for `partial`, `not_covered` and `disabled`, and allowed on `ready` (for example `sample_limited`).
+8. **`options`** of `POST /v1/scans` is a request field with no schema yet; HN-1 defines it.
+9. **Fixtures.** `run.json` holds the eight hunts that have rows replies, with `square_started` and `square_done` events for squares 1 to 4 inside the `asteroids` window; the other square hunt (`ir_excess`) has its unit events only, as the run's squares are set once. Both square hunts cover 4 of 4 squares in the run, the plan and the rows fixture. A disabled hunt cannot run, so it is in `plan.json` and the register only. The rows fixtures' positions and square numbers are per-hunt placeholders from #224 and do not lie in the run's region. Squares that a not covered part names are numbered from 1, as the run's and the plan's (`active_asteroids` of #224 counted from 0 and is renumbered).
+

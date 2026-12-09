@@ -1,0 +1,310 @@
+{
+  "region": {
+    "ra": 150.0,
+    "dec": 2.0,
+    "width_deg": 3.0,
+    "height_deg": 3.0
+  },
+  "release": "synthetic_fixture",
+  "kind": "discovery",
+  "cols": 2,
+  "rows": 2,
+  "squares": [
+    {
+      "index": 1,
+      "row": 0,
+      "col": 0,
+      "box": {
+        "ra": 150.75,
+        "dec": 2.75,
+        "width_deg": 1.6,
+        "height_deg": 1.6
+      },
+      "area_id": null
+    },
+    {
+      "index": 2,
+      "row": 0,
+      "col": 1,
+      "box": {
+        "ra": 149.25,
+        "dec": 2.75,
+        "width_deg": 1.6,
+        "height_deg": 1.6
+      },
+      "area_id": null
+    },
+    {
+      "index": 3,
+      "row": 1,
+      "col": 0,
+      "box": {
+        "ra": 150.75,
+        "dec": 1.25,
+        "width_deg": 1.6,
+        "height_deg": 1.6
+      },
+      "area_id": null
+    },
+    {
+      "index": 4,
+      "row": 1,
+      "col": 1,
+      "box": {
+        "ra": 149.25,
+        "dec": 1.25,
+        "width_deg": 1.6,
+        "height_deg": 1.6
+      },
+      "area_id": null
+    }
+  ],
+  "estimate_s": 3600,
+  "provenance": {
+    "squares": {
+      "tag": "derived",
+      "source": "synthetic fixture",
+      "formula": "synthetic fixture: the region cut into 2 by 2"
+    }
+  },
+  "hunts": [
+    {
+      "id": "variables",
+      "version": "1.0.0",
+      "state": "ready",
+      "coverage": {
+        "moc_url": "runs/fixture/variables.moc.fits",
+        "covered_fraction": 1.0
+      },
+      "sample": {
+        "expected_rows": 52000,
+        "selection": [
+          {
+            "key": "r_mag",
+            "op": "between",
+            "value": [
+              13,
+              19.5
+            ]
+          },
+          {
+            "key": "n_epochs",
+            "op": "gte",
+            "value": 40
+          },
+          {
+            "key": "abs_b_deg",
+            "op": "gt",
+            "value": 20
+          }
+        ]
+      },
+      "estimate_s": 600,
+      "download_bytes": 1000000,
+      "sources": [
+        "ZTF DR24",
+        "TESS"
+      ]
+    },
+    {
+      "id": "cold_worlds",
+      "version": "1.0.0",
+      "state": "partial",
+      "coverage": {
+        "moc_url": "runs/fixture/cold_worlds.moc.fits",
+        "covered_fraction": 0.71
+      },
+      "sample": {
+        "expected_rows": 1200,
+        "selection": [
+          {
+            "key": "w1_w2",
+            "op": "gte",
+            "value": 1.5
+          },
+          {
+            "key": "motion_mas_yr",
+            "op": "gte",
+            "value": 50
+          }
+        ]
+      },
+      "estimate_s": 300,
+      "download_bytes": 1000000,
+      "sources": [
+        "CatWISE2020",
+        "SPHEREx QR3"
+      ],
+      "reason": "hunt:cold_worlds:not_covered:patch:outside_footprint"
+    },
+    {
+      "id": "asteroids",
+      "version": "1.0.0",
+      "state": "ready",
+      "coverage": {
+        "squares_covered": 4,
+        "squares_total": 4,
+        "not_covered": []
+      },
+      "sample": {
+        "expected_rows": null,
+        "selection": [
+          {
+            "key": "visits",
+            "op": "gte",
+            "value": 2
+          }
+        ]
+      },
+      "estimate_s": 2400,
+      "download_bytes": 1000000,
+      "sources": [
+        "SPHEREx QR3"
+      ]
+    },
+    {
+      "id": "runaways",
+      "version": "1.0.0",
+      "state": "ready",
+      "coverage": {
+        "moc_url": "runs/fixture/runaways.moc.fits",
+        "covered_fraction": 1.0
+      },
+      "sample": {
+        "expected_rows": 52000,
+        "selection": [
+          {
+            "key": "parallax_over_error",
+            "op": "gte",
+            "value": 5
+          }
+        ]
+      },
+      "estimate_s": 100,
+      "download_bytes": 1000000,
+      "sources": [
+        "Gaia DR3"
+      ]
+    },
+    {
+      "id": "ir_excess",
+      "version": "1.0.0",
+      "state": "ready",
+      "coverage": {
+        "squares_covered": 4,
+        "squares_total": 4,
+        "not_covered": []
+      },
+      "sample": {
+        "expected_rows": null,
+        "selection": [
+          {
+            "key": "excess",
+            "op": "gte",
+            "value": 3
+          }
+        ]
+      },
+      "estimate_s": 200,
+      "download_bytes": null,
+      "sources": [
+        "AllWISE",
+        "SPHEREx QR3"
+      ]
+    },
+    {
+      "id": "dimmers",
+      "version": "0.1.0",
+      "state": "ready",
+      "coverage": {
+        "moc_url": "runs/fixture/dimmers.moc.fits",
+        "covered_fraction": 1.0
+      },
+      "sample": {
+        "expected_rows": 200,
+        "selection": [
+          {
+            "key": "tmag",
+            "op": "lte",
+            "value": 13
+          }
+        ]
+      },
+      "estimate_s": 300,
+      "download_bytes": 1000000,
+      "sources": [
+        "TESS"
+      ]
+    },
+    {
+      "id": "active_asteroids",
+      "version": "0.1.0",
+      "state": "not_covered",
+      "coverage": {
+        "squares_covered": 0,
+        "squares_total": 4,
+        "not_covered": [
+          {
+            "square": 1,
+            "code": "hunt:active_asteroids:not_covered:square_1:outside_footprint"
+          },
+          {
+            "square": 2,
+            "code": "hunt:active_asteroids:not_covered:square_2:outside_footprint"
+          },
+          {
+            "square": 3,
+            "code": "hunt:active_asteroids:not_covered:square_3:outside_footprint"
+          },
+          {
+            "square": 4,
+            "code": "hunt:active_asteroids:not_covered:square_4:outside_footprint"
+          }
+        ]
+      },
+      "sample": {
+        "expected_rows": null,
+        "selection": []
+      },
+      "estimate_s": 0,
+      "download_bytes": 0,
+      "sources": [
+        "DECam",
+        "ZTF"
+      ],
+      "reason": "hunt:active_asteroids:not_covered:square_1:outside_footprint"
+    },
+    {
+      "id": "slow_movers",
+      "version": "0.1.0",
+      "state": "ready",
+      "coverage": {
+        "squares_covered": 4,
+        "squares_total": 4,
+        "not_covered": []
+      },
+      "sample": {
+        "expected_rows": null,
+        "selection": []
+      },
+      "estimate_s": 900,
+      "download_bytes": 1000000,
+      "sources": [
+        "TESS"
+      ]
+    },
+    {
+      "id": "dark_companions",
+      "version": "0.0.0",
+      "state": "disabled",
+      "coverage": null,
+      "sample": null,
+      "estimate_s": null,
+      "download_bytes": null,
+      "sources": [
+        "Gaia DR4"
+      ],
+      "reason": "hunt:dark_companions:needs_release:gaia_dr4"
+    }
+  ]
+}

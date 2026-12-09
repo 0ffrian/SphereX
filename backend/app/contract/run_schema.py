@@ -6,7 +6,13 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import area_index_schema, area_job_schema
+from . import (
+    area_index_schema,
+    area_job_schema,
+    hunt_register_schema,
+    hunt_row_schema,
+    hunt_rows_schema,
+)
 
 type RunId = Annotated[
     str, Field(..., pattern="^run-[0-9]{8}T[0-9]{6}-[0-9a-f]{6}$", title="RunId")
@@ -104,6 +110,11 @@ class RunTotals(BaseModel):
     squares_done: int = Field(..., ge=0)
     squares_skipped: int = Field(..., ge=0)
     squares_failed: int = Field(..., ge=0)
+    hunts_done: int | None = Field(None, description="Hunts in state done (A22.7.2).", ge=0)
+    hunts_failed: int | None = Field(None, description="Hunts in state failed.", ge=0)
+    candidates: int | None = Field(
+        None, description="Candidates over the hunts other than asteroids (H4).", ge=0
+    )
 
 
 class RunPosition(BaseModel):
@@ -130,6 +141,70 @@ class RunObject(BaseModel):
     )
 
 
+class RunProgress(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    square: int = Field(..., ge=1)
+    area_id: area_index_schema.AreaId
+    step: str | None
+    steps: list[area_job_schema.LiveJobStep]
+
+
+type CalibrationId = Annotated[str, Field(..., min_length=1)]
+
+
+type RunHuntLevel = Annotated[
+    Literal["validated", "characterisation", "experimental", "context"],
+    Field(
+        ...,
+        description="The level of the hunt version, copied from the register; a hunt that is off does not run.",
+        title="RunHuntLevel",
+    ),
+]
+
+
+class RunHuntProgress(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    done: int = Field(..., ge=0)
+    total: int = Field(..., ge=0)
+    unit: str = Field(..., description="What is counted, in words: stars, squares.", min_length=1)
+
+
+type RunComputePathOrNull = Annotated[
+    Literal["cpu", "gpu"] | None,
+    Field(
+        ...,
+        description="The path that produced the stored results (A22.4.2); null before there are any.",
+        title="RunComputePathOrNull",
+    ),
+]
+
+
+type RunHuntError = Annotated[area_job_schema.LiveJobError | None, Field(..., title="RunHuntError")]
+
+
+class RunSoftware(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    app: str = Field(..., description="Git sha.", min_length=1)
+    python: str = Field(..., min_length=1)
+    packages: str = Field(..., description="Lockfile hash.", min_length=1)
+
+
+class RunRowRef(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    row_id: hunt_row_schema.HuntRowId
+    status: hunt_row_schema.HuntRowStatus
+    ra: hunt_row_schema.HuntRa
+    dec: hunt_row_schema.HuntDec
+
+
 class RunEvent(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -146,20 +221,49 @@ class RunEvent(BaseModel):
         "run_resumed",
         "run_done",
         "run_stopped",
+        "hunt_started",
+        "hunt_unit_done",
+        "hunt_done",
+        "hunt_failed",
+        "hunt_not_covered",
+        "rows_ready",
     ]
     square: int | None = Field(None, ge=1)
     area_id: area_index_schema.AreaId | None = None
     object: RunObject | None = None
+    hunt: hunt_register_schema.HuntId | None = None
+    unit: int | None = Field(
+        None,
+        description="The index of the finished unit of work (a square, or a chunk of stars).",
+        ge=0,
+    )
+    n_rows: int | None = Field(None, description="Rows of the unit before the merge.", ge=0)
+    rows: list[RunRowRef] | None = None
 
 
-class RunProgress(BaseModel):
+type RunHuntProgressOrNull = Annotated[
+    RunHuntProgress | None, Field(..., title="RunHuntProgressOrNull")
+]
+
+
+class RunHunt(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    square: int = Field(..., ge=1)
-    area_id: area_index_schema.AreaId
-    step: str | None
-    steps: list[area_job_schema.LiveJobStep]
+    id: hunt_register_schema.HuntId
+    version: hunt_row_schema.HuntVersion
+    level: RunHuntLevel
+    state: hunt_rows_schema.HuntState
+    progress: RunHuntProgressOrNull
+    totals: hunt_rows_schema.HuntTotals
+    coverage: hunt_rows_schema.HuntCoverage
+    selection: list[hunt_rows_schema.HuntSelectionCut]
+    missing: list[hunt_row_schema.HuntMissingCode]
+    calibration_id: CalibrationId | None
+    compute_path: RunComputePathOrNull
+    started_at: RunTime
+    finished_at: RunTime
+    error: RunHuntError
 
 
 class Run(BaseModel):
@@ -180,3 +284,11 @@ class Run(BaseModel):
     provenance: RunProvenance
     queue_position: int | None = Field(None, description="1 = next; only while queued.", ge=1)
     progress: RunProgress | None = None
+    hunts: list[RunHunt] | None = Field(
+        None,
+        description="The hunts of the run (A22.7.2). Absent: a run of asteroids (H4) alone.",
+    )
+    seed: int | None = Field(
+        None, description="The seed of every random step of the hunts (A22.4.1).", ge=0
+    )
+    software: RunSoftware | None = None

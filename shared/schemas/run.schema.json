@@ -72,6 +72,21 @@
     },
     "progress": {
       "$ref": "#/definitions/RunProgress"
+    },
+    "hunts": {
+      "type": "array",
+      "description": "The hunts of the run (A22.7.2). Absent: a run of asteroids (H4) alone.",
+      "items": {
+        "$ref": "#/definitions/RunHunt"
+      }
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The seed of every random step of the hunts (A22.4.1)."
+    },
+    "software": {
+      "$ref": "#/definitions/RunSoftware"
     }
   },
   "definitions": {
@@ -305,6 +320,21 @@
         "squares_failed": {
           "type": "integer",
           "minimum": 0
+        },
+        "hunts_done": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Hunts in state done (A22.7.2)."
+        },
+        "hunts_failed": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Hunts in state failed."
+        },
+        "candidates": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Candidates over the hunts other than asteroids (H4)."
         }
       }
     },
@@ -399,7 +429,13 @@
             "run_paused",
             "run_resumed",
             "run_done",
-            "run_stopped"
+            "run_stopped",
+            "hunt_started",
+            "hunt_unit_done",
+            "hunt_done",
+            "hunt_failed",
+            "hunt_not_covered",
+            "rows_ready"
           ]
         },
         "square": {
@@ -411,8 +447,126 @@
         },
         "object": {
           "$ref": "#/definitions/RunObject"
+        },
+        "hunt": {
+          "$ref": "hunt-register.schema.json#/definitions/HuntId"
+        },
+        "unit": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The index of the finished unit of work (a square, or a chunk of stars)."
+        },
+        "n_rows": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Rows of the unit before the merge."
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RunRowRef"
+          }
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "hunt_started",
+                  "hunt_unit_done",
+                  "hunt_done",
+                  "hunt_failed",
+                  "hunt_not_covered",
+                  "rows_ready"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "hunt"
+            ],
+            "properties": {
+              "hunt": true
+            }
+          },
+          "else": {
+            "type": "object",
+            "properties": {
+              "hunt": false
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "hunt_unit_done"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "unit",
+              "n_rows"
+            ],
+            "properties": {
+              "unit": true,
+              "n_rows": true
+            }
+          },
+          "else": {
+            "type": "object",
+            "properties": {
+              "unit": false,
+              "n_rows": false
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "rows_ready"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "rows"
+            ],
+            "properties": {
+              "rows": true
+            }
+          },
+          "else": {
+            "type": "object",
+            "properties": {
+              "rows": false
+            }
+          }
+        }
+      ]
     },
     "RunProgress": {
       "title": "RunProgress",
@@ -445,6 +599,292 @@
             "$ref": "area-job.schema.json#/definitions/LiveJobStep"
           }
         }
+      }
+    },
+    "RunHunt": {
+      "title": "RunHunt",
+      "description": "One hunt of a run (A22.7.2). totals are all null until the hunt is done.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "level",
+        "state",
+        "progress",
+        "totals",
+        "coverage",
+        "selection",
+        "missing",
+        "calibration_id",
+        "compute_path",
+        "started_at",
+        "finished_at",
+        "error"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "hunt-register.schema.json#/definitions/HuntId"
+        },
+        "version": {
+          "$ref": "hunt-row.schema.json#/definitions/HuntVersion"
+        },
+        "level": {
+          "$ref": "#/definitions/RunHuntLevel"
+        },
+        "state": {
+          "$ref": "hunt-rows.schema.json#/definitions/HuntState"
+        },
+        "progress": {
+          "$ref": "#/definitions/RunHuntProgressOrNull"
+        },
+        "totals": {
+          "$ref": "hunt-rows.schema.json#/definitions/HuntTotals"
+        },
+        "coverage": {
+          "$ref": "hunt-rows.schema.json#/definitions/HuntCoverage"
+        },
+        "selection": {
+          "type": "array",
+          "items": {
+            "$ref": "hunt-rows.schema.json#/definitions/HuntSelectionCut"
+          }
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "$ref": "hunt-row.schema.json#/definitions/HuntMissingCode"
+          }
+        },
+        "calibration_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "compute_path": {
+          "$ref": "#/definitions/RunComputePathOrNull"
+        },
+        "started_at": {
+          "$ref": "#/definitions/RunTime"
+        },
+        "finished_at": {
+          "$ref": "#/definitions/RunTime"
+        },
+        "error": {
+          "$ref": "#/definitions/RunHuntError"
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "const": "done"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "totals": {
+            "type": "object",
+            "properties": {
+              "candidates": {
+                "type": "integer"
+              },
+              "recovered": {
+                "type": "integer"
+              },
+              "ruled_out": {
+                "type": "integer"
+              },
+              "unsure": {
+                "type": "integer"
+              },
+              "unchecked": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "type": "object",
+        "properties": {
+          "totals": {
+            "type": "object",
+            "properties": {
+              "candidates": {
+                "type": "null"
+              },
+              "recovered": {
+                "type": "null"
+              },
+              "ruled_out": {
+                "type": "null"
+              },
+              "unsure": {
+                "type": "null"
+              },
+              "unchecked": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    "RunHuntLevel": {
+      "title": "RunHuntLevel",
+      "description": "The level of the hunt version, copied from the register; a hunt that is off does not run.",
+      "type": "string",
+      "enum": [
+        "validated",
+        "characterisation",
+        "experimental",
+        "context"
+      ]
+    },
+    "RunHuntProgressOrNull": {
+      "title": "RunHuntProgressOrNull",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RunHuntProgress"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "RunHuntProgress": {
+      "title": "RunHuntProgress",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "done",
+        "total",
+        "unit"
+      ],
+      "properties": {
+        "done": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What is counted, in words: stars, squares."
+        }
+      }
+    },
+    "RunComputePathOrNull": {
+      "title": "RunComputePathOrNull",
+      "description": "The path that produced the stored results (A22.4.2); null before there are any.",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "cpu",
+            "gpu"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "RunHuntError": {
+      "title": "RunHuntError",
+      "anyOf": [
+        {
+          "$ref": "area-job.schema.json#/definitions/LiveJobError"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "RunSoftware": {
+      "title": "RunSoftware",
+      "description": "What produced the run, for the bundle (A22.7.2).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "app",
+        "python",
+        "packages"
+      ],
+      "properties": {
+        "app": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Git sha."
+        },
+        "python": {
+          "type": "string",
+          "minLength": 1
+        },
+        "packages": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Lockfile hash."
+        }
+      }
+    },
+    "RunRowRef": {
+      "title": "RunRowRef",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "row_id",
+        "status",
+        "ra",
+        "dec"
+      ],
+      "properties": {
+        "row_id": {
+          "$ref": "hunt-row.schema.json#/definitions/HuntRowId"
+        },
+        "status": {
+          "$ref": "hunt-row.schema.json#/definitions/HuntRowStatus"
+        },
+        "ra": {
+          "$ref": "hunt-row.schema.json#/definitions/HuntRa"
+        },
+        "dec": {
+          "$ref": "hunt-row.schema.json#/definitions/HuntDec"
+        }
+      }
+    }
+  },
+  "if": {
+    "type": "object",
+    "required": [
+      "hunts"
+    ],
+    "properties": {
+      "hunts": true
+    }
+  },
+  "then": {
+    "type": "object",
+    "properties": {
+      "kind": {
+        "type": "string",
+        "const": "discovery"
       }
     }
   }

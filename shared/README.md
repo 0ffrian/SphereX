@@ -96,7 +96,7 @@ Tests: `backend/tests/test_contract_fixtures.py` and `frontend/src/contract/fixt
 
 ## Hunt rows: schemas and fixtures
 
-`schemas/hunt-row.schema.json` holds the row (A22.7.3) and the definitions the list reply shares; `schemas/hunt-rows.schema.json` is the list reply. They refer to `hunt-register.schema.json` for `HuntId`. The run record and the scan plan gain their `hunts` in the HN-2 tickets, not here.
+`schemas/hunt-row.schema.json` holds the row (A22.7.3) and the definitions the list reply shares; `schemas/hunt-rows.schema.json` is the list reply. They refer to `hunt-register.schema.json` for `HuntId`. `run.schema.json` and `scan-plan.schema.json` carry the optional `hunts` of a run and a plan (A22.7.1, A22.7.2; issue #245, [Q-533](../docs/decisions/discovery-hunts.md)). No route fills them yet.
 
 - **Provenance.** Every `evidence` value, `check`, `series` and `provenance` entry carries a `HuntTag`: `measured`, `derived` or `model_dependent`. A22.8.1 says nothing in a hunt is `artistic` and none is `inferred_from_analog`, so the schema refuses both. A test checks that each evidence key has a `provenance` entry with the same tag.
 - **`row_id`.** A letter and a number (`V7`); `if`/`then` rules tie the letter to the hunt (V variables, W cold worlds, P and D dimmers, T and K asteroids, A active asteroids, M slow movers, R runaways, X infrared excess, B dark companions). A22.7.3 gives H7 (alerts) no letter, so it has no rows yet.
@@ -104,7 +104,7 @@ Tests: `backend/tests/test_contract_fixtures.py` and `frontend/src/contract/fixt
 - **`rates`** is `null` or an object whose completeness always has its interval, source and calibration id (a rate without them is not shown, A22.3.6).
 - The generated types cannot express the `if`/`then` rules: validate with a real validator (`jsonschema`, `ajv`).
 
-`fixtures/hunts/` is one synthetic run, all of it marked "synthetic fixture" (the dev-only Fixture badge, Q-32). `register.json` is the register of all ten hunts (one disabled, one experimental, one context layer); `<hunt>/rows.json` is the list reply and `<hunt>/rows/<row_id>.json` the rows.
+`fixtures/hunts/` is one synthetic run, all of it marked "synthetic fixture" (the dev-only Fixture badge, Q-32). `register.json` is the register of all ten hunts (one disabled, one experimental, one context layer); `<hunt>/rows.json` is the list reply and `<hunt>/rows/<row_id>.json` the rows. `run.json` is the run record of those eight hunts and `plan.json` the matching scan plan, with a `ready`, a `partial`, a `not_covered` and a `disabled` hunt.
 
 | Hunt | State | What it shows |
 |---|---|---|
@@ -117,7 +117,7 @@ Tests: `backend/tests/test_contract_fixtures.py` and `frontend/src/contract/fixt
 | `active_asteroids` | not covered | no rows, `not_covered` code |
 | `dark_companions` | disabled (register only) | waits for Gaia DR4 |
 
-A failed or not covered hunt serves no rows (A22.7.1: rows only for done hunts), so the "one candidate per hunt" rule holds for the hunts that are done. Synthetic values are round placeholders, not results for any real object. Tests: `backend/tests/test_hunt_fixtures.py` (rules, ids, totals, claim words) and `frontend/src/contract/huntFixtures.test.ts`. The sample bundle comes with #227; the frontend fixtures server does not serve these routes yet.
+A failed or not covered hunt serves no rows (A22.7.1: rows only for done hunts), so the "one candidate per hunt" rule holds for the hunts that are done. Synthetic values are round placeholders, not results for any real object. Tests: `backend/tests/test_hunt_fixtures.py` (rules, ids, totals, claim words) and `frontend/src/contract/huntFixtures.test.ts`; for the run and the plan, `backend/tests/test_hunt_run.py` and `frontend/src/contract/huntRun.test.ts`. The sample bundle comes with #227; the frontend fixtures server does not serve these routes yet.
 
 ## Track fixture
 
