@@ -95,6 +95,8 @@ No change. The label reads, for example, "12.0° × 7.2° · 35 squares". **Prop
 
 #### A22.3.2 Step 2: choose what to run (new card)
 
+**Status (issue #225):** built against fixtures in `frontend/src/app/area/hunts/`; choices in [Q-535](../decisions/discovery-hunts.md).
+
 Replaces the single-purpose offer card of state 3 for a Discovery scan. Known objects keeps its own offer card.
 
 - **Card:** the standard glass panel, tall variant. Header "Discovery", subtitle "Scan · 12.0° × 7.2°", minimise and close as on every card.
@@ -1441,6 +1443,7 @@ Each row below is registered as a `Q-` entry in [discovery-hunts](../decisions/d
 |---|---|---|
 | 1 Pick a patch | The selection rectangle on the sky | A screenshot of the real app |
 | 2 Choose what to run | The picker card by readiness (A22.3.2). **Interactive:** tick and untick hunts; the time, data line and button update. | Sky and grid real; the card new |
+| 2b States of step 2 | Phone width, nothing ticked, "not here" and "not yet" rows, size unknown offline, a gate out of date (A22.3.8, issue #225, [Q-535](../decisions/discovery-hunts.md)). Static. | Cards new |
 | 3 Scanning | The scan card with one row per hunt (A22.3.3) | Sky and square states real; the card new |
 | 4 Results by hunt | One tab per hunt, each with sky markers, the row card and the left-hand chart (A22.3.4, A22.3.5). **Interactive:** the tabs and the in-card switch. The Known rocks tab shows a real run. | Sky real; markers, cards and charts new |
 | 5 How the hunts work | A pointer to this spec, then a visual appendix: the data-path diagram and one signal diagram per hunt (R-13). | Diagrams only; the spec owns the content |
