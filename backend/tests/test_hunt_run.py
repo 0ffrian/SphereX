@@ -79,6 +79,60 @@ def test_rows_ready_lists_the_ids_of_the_rows_fixtures_once_per_done_hunt() -> N
     assert times == sorted(times)
 
 
+def test_a_hunt_over_squares_has_one_unit_event_per_square_counted_from_0() -> None:
+    for entry in RUN["hunts"]:
+        units = [
+            e["unit"]
+            for e in RUN["events"]
+            if e["type"] == "hunt_unit_done" and e["hunt"] == entry["id"]
+        ]
+        if entry["state"] != "done":
+            assert units == [], entry["id"]
+        elif entry["progress"]["unit"] == "squares":
+            assert units == list(range(entry["progress"]["total"])), entry["id"]
+        else:
+            assert units == [0], entry["id"]  # one chunk
+
+
+def test_the_square_events_replay_the_squares_inside_the_asteroids_window() -> None:
+    events = RUN["events"]
+    window = next(
+        e["t"] for e in events if e["type"] == "hunt_started" and e["hunt"] == "asteroids"
+    )
+    end = next(e["t"] for e in events if e["type"] == "hunt_done" and e["hunt"] == "asteroids")
+    for square in RUN["squares"]:
+        started, done = (
+            next(e["t"] for e in events if e["type"] == kind and e.get("square") == square["index"])
+            for kind in ("square_started", "square_done")
+        )
+        assert window < started < done < end, square["index"]
+        assert square["state"] == "done"
+
+
+def test_the_square_hunts_cover_the_same_squares_in_the_run_the_plan_and_the_rows() -> None:
+    plan = {h["id"]: h for h in PLAN["hunts"]}
+    for hunt in ("asteroids", "ir_excess"):
+        total = len(RUN["squares"])
+        entry = HUNTS[hunt]
+        assert entry["progress"] == {"done": total, "total": total, "unit": "squares"}
+        for coverage in (entry["coverage"], plan[hunt]["coverage"], REPLIES[hunt]["coverage"]):
+            assert (coverage["squares_covered"], coverage["squares_total"]) == (total, total), hunt
+
+
+def test_the_plan_estimate_is_more_than_the_longest_hunt() -> None:
+    longest = max(h["estimate_s"] for h in PLAN["hunts"] if h["estimate_s"] is not None)
+    assert PLAN["estimate_s"] > longest
+
+
+def test_the_coverage_percentage_comes_from_covered_fraction() -> None:
+    mocs = [h for h in PLAN["hunts"] if h["coverage"] and "moc_url" in h["coverage"]]
+    assert mocs
+    for entry in mocs:
+        fraction = entry["coverage"]["covered_fraction"]
+        assert 0 <= fraction <= 1
+        assert (fraction < 1) == (entry["state"] == "partial"), entry["id"]
+
+
 def test_run_totals_count_the_hunts() -> None:
     done = [h for h in HUNTS.values() if h["state"] == "done"]
     assert RUN["totals"]["hunts_done"] == len(done)
@@ -139,6 +193,10 @@ def test_schema_rejects_the_defects_the_rules_name() -> None:
         "a disabled hunt with no reason": {
             **PLAN,
             "hunts": [{k: v for k, v in entry.items() if k != "reason"}],
+        },
+        "a covered fraction over 1": {
+            **PLAN,
+            "hunts": [{**PLAN["hunts"][0], "coverage": {"moc_url": "x", "covered_fraction": 1.5}}],
         },
         "both coverage shapes at once": {
             **PLAN,

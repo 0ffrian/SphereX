@@ -84,7 +84,7 @@
       "t": 70,
       "type": "hunt_unit_done",
       "hunt": "variables",
-      "unit": 1,
+      "unit": 0,
       "n_rows": 5
     },
     {
@@ -138,7 +138,7 @@
       "t": 130,
       "type": "hunt_unit_done",
       "hunt": "cold_worlds",
-      "unit": 1,
+      "unit": 0,
       "n_rows": 6
     },
     {
@@ -195,11 +195,72 @@
       "hunt": "asteroids"
     },
     {
-      "t": 190,
+      "t": 181,
+      "type": "square_started",
+      "square": 1
+    },
+    {
+      "t": 183,
+      "type": "square_done",
+      "square": 1
+    },
+    {
+      "t": 184,
+      "type": "hunt_unit_done",
+      "hunt": "asteroids",
+      "unit": 0,
+      "n_rows": 2
+    },
+    {
+      "t": 186,
+      "type": "square_started",
+      "square": 2
+    },
+    {
+      "t": 188,
+      "type": "square_done",
+      "square": 2
+    },
+    {
+      "t": 189,
       "type": "hunt_unit_done",
       "hunt": "asteroids",
       "unit": 1,
-      "n_rows": 7
+      "n_rows": 2
+    },
+    {
+      "t": 191,
+      "type": "square_started",
+      "square": 3
+    },
+    {
+      "t": 193,
+      "type": "square_done",
+      "square": 3
+    },
+    {
+      "t": 194,
+      "type": "hunt_unit_done",
+      "hunt": "asteroids",
+      "unit": 2,
+      "n_rows": 2
+    },
+    {
+      "t": 196,
+      "type": "square_started",
+      "square": 4
+    },
+    {
+      "t": 198,
+      "type": "square_done",
+      "square": 4
+    },
+    {
+      "t": 199,
+      "type": "hunt_unit_done",
+      "hunt": "asteroids",
+      "unit": 3,
+      "n_rows": 1
     },
     {
       "t": 200,
@@ -264,7 +325,7 @@
       "t": 250,
       "type": "hunt_unit_done",
       "hunt": "runaways",
-      "unit": 1,
+      "unit": 0,
       "n_rows": 5
     },
     {
@@ -315,11 +376,32 @@
       "hunt": "ir_excess"
     },
     {
-      "t": 310,
+      "t": 302,
+      "type": "hunt_unit_done",
+      "hunt": "ir_excess",
+      "unit": 0,
+      "n_rows": 2
+    },
+    {
+      "t": 305,
       "type": "hunt_unit_done",
       "hunt": "ir_excess",
       "unit": 1,
-      "n_rows": 5
+      "n_rows": 1
+    },
+    {
+      "t": 308,
+      "type": "hunt_unit_done",
+      "hunt": "ir_excess",
+      "unit": 2,
+      "n_rows": 1
+    },
+    {
+      "t": 311,
+      "type": "hunt_unit_done",
+      "hunt": "ir_excess",
+      "unit": 3,
+      "n_rows": 1
     },
     {
       "t": 320,
@@ -372,7 +454,7 @@
       "t": 370,
       "type": "hunt_unit_done",
       "hunt": "dimmers",
-      "unit": 1,
+      "unit": 0,
       "n_rows": 2
     },
     {
@@ -602,8 +684,8 @@
       "level": "characterisation",
       "state": "done",
       "progress": {
-        "done": 3,
-        "total": 3,
+        "done": 4,
+        "total": 4,
         "unit": "squares"
       },
       "totals": {
@@ -614,8 +696,8 @@
         "unchecked": 1
       },
       "coverage": {
-        "squares_covered": 3,
-        "squares_total": 3,
+        "squares_covered": 4,
+        "squares_total": 4,
         "not_covered": []
       },
       "selection": [

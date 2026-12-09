@@ -1670,6 +1670,7 @@ export interface ScanHunt {
 }
 export interface ScanMocCoverage {
   moc_url: string;
+  covered_fraction?: number;
 }
 export interface ScanSquareCoverage {
   squares_covered: number;

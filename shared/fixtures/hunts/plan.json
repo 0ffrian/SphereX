@@ -73,7 +73,8 @@
       "version": "1.0.0",
       "state": "ready",
       "coverage": {
-        "moc_url": "runs/fixture/variables.moc.fits"
+        "moc_url": "runs/fixture/variables.moc.fits",
+        "covered_fraction": 1.0
       },
       "sample": {
         "expected_rows": 52000,
@@ -110,7 +111,8 @@
       "version": "1.0.0",
       "state": "partial",
       "coverage": {
-        "moc_url": "runs/fixture/cold_worlds.moc.fits"
+        "moc_url": "runs/fixture/cold_worlds.moc.fits",
+        "covered_fraction": 0.71
       },
       "sample": {
         "expected_rows": 1200,
@@ -165,7 +167,8 @@
       "version": "1.0.0",
       "state": "ready",
       "coverage": {
-        "moc_url": "runs/fixture/runaways.moc.fits"
+        "moc_url": "runs/fixture/runaways.moc.fits",
+        "covered_fraction": 1.0
       },
       "sample": {
         "expected_rows": 52000,
@@ -214,7 +217,8 @@
       "version": "0.1.0",
       "state": "ready",
       "coverage": {
-        "moc_url": "runs/fixture/dimmers.moc.fits"
+        "moc_url": "runs/fixture/dimmers.moc.fits",
+        "covered_fraction": 1.0
       },
       "sample": {
         "expected_rows": 200,

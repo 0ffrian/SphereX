@@ -53,6 +53,7 @@ class ScanMocCoverage(BaseModel):
         extra="forbid",
     )
     moc_url: str = Field(..., min_length=1)
+    covered_fraction: float | None = Field(None, ge=0.0, le=1.0)
 
 
 class ScanNotCoveredSquare(BaseModel):
