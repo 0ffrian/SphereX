@@ -145,6 +145,8 @@ def _evidence_columns(rows: Sequence[Mapping[str, Any]]) -> list[_Col]:
         evs = [e for _, e in entries]
         tags = {e["tag"] for e in evs}
         units = {e.get("unit") for e in evs}
+        # Only str against non-str is told apart: int-only and float rows share one float column
+        # (the integers are written as doubles), which is deterministic.
         kinds = {isinstance(e["value"], str) for e in evs}
         if len(tags) > 1 or len(units) > 1 or len(kinds) > 1:
             raise BundleTableError(f"evidence key {key!r}: rows disagree on tag, unit or type")
@@ -288,6 +290,8 @@ def _to_table(cols: list[_Col], hunts: list[str]) -> Table:
         elif present:
             data = np.array([np.nan if v is None else v for v in c.values], dtype=np.float64)
         else:
+            # A column with no value at all stays, as a fully masked string column, so the
+            # column set does not depend on which rows are present. This is intentional.
             data = np.array([""] * len(c.values), dtype=str)
         desc = f"{c.description}. Provenance: {c.tag}."
         if given:

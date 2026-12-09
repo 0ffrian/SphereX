@@ -231,6 +231,14 @@ def test_rows_that_disagree_on_unit_are_refused() -> None:
         bt.write_votable([a, b])
 
 
+def test_a_boolean_evidence_value_is_refused() -> None:
+    """The row schema refuses it, so a flag never reaches the writer as 1.0 or 0.0."""
+    row = _rows("variables")[0]
+    row["evidence"][0]["value"] = True
+    with pytest.raises(bt.BundleTableError, match="not valid"):
+        bt.write_ecsv([row])
+
+
 def test_an_evidence_key_that_collides_with_a_fixed_column_is_refused() -> None:
     row = _rows("variables")[0]
     row["evidence"][0]["key"] = "status"
