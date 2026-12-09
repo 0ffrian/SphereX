@@ -518,10 +518,6 @@ export type LiveJobAreaId = string;
  */
 export type RunKind = 'discovery' | 'known';
 export type RunAreaId = AreaId | null;
-export type RunId = string;
-export type RunSquareState = 'todo' | 'running' | 'done' | 'skipped' | 'failed';
-export type RunState = 'queued' | 'running' | 'paused' | 'done' | 'stopped' | 'failed';
-export type RunTime = AreaUtcTime | null;
 export type HuntId =
   | 'variables'
   | 'cold_worlds'
@@ -533,6 +529,97 @@ export type HuntId =
   | 'slow_movers'
   | 'transients'
   | 'dark_companions';
+export type HuntVersion = string;
+export type ScanHuntState = 'ready' | 'partial' | 'not_covered' | 'disabled';
+/**
+ * A MOC (catalogue hunts) or square counts (pixel hunts); null when not computed, as for a disabled hunt.
+ */
+export type ScanHuntCoverageOrNull = ScanMocCoverage | ScanSquareCoverage | null;
+/**
+ * hunt:<id>:not_covered:<where>:<reason> (A22.7.4). <where> is square_<n> for a pixel hunt, or patch for a catalogue hunt that works on a MOC; <reason> is one of no_sector, south_of_ztf, outside_footprint and no_visit_pair. Example: hunt:variables:not_covered:square_29:no_visit_pair.
+ */
+export type HuntNotCoveredCode = string;
+export type ScanHuntSampleOrNull = ScanHuntSample | null;
+/**
+ * The limit of a cut: a number, a word, a flag, or a list (the two ends of a range, or a set of values).
+ */
+export type HuntCutValue = number | string | boolean | (number | string)[];
+/**
+ * A refusal code of the hunt namespaces (A22.7.4), for example hunt:variables:known_check:vsx. The kinds are not_covered (with where and a reason), needs_release, not_built, archive, known_check, calibration, sample_limited and gate_not_passed; any other code is refused. Never shown raw.
+ */
+export type HuntMissingCode = string;
+export type RunId = string;
+export type RunSquareState = 'todo' | 'running' | 'done' | 'skipped' | 'failed';
+export type RunState = 'queued' | 'running' | 'paused' | 'done' | 'stopped' | 'failed';
+export type RunTime = AreaUtcTime | null;
+export type RunEvent = {
+  /**
+   * Seconds since started_at (ms precision).
+   */
+  t: number;
+  type:
+    | 'run_started'
+    | 'square_started'
+    | 'square_done'
+    | 'square_skipped'
+    | 'square_failed'
+    | 'found'
+    | 'run_paused'
+    | 'run_resumed'
+    | 'run_done'
+    | 'run_stopped'
+    | 'hunt_started'
+    | 'hunt_unit_done'
+    | 'hunt_done'
+    | 'hunt_failed'
+    | 'hunt_not_covered'
+    | 'rows_ready';
+  square?: number;
+  area_id?: AreaId;
+  object?: RunObject;
+  hunt?: HuntId;
+  /**
+   * The index of the finished unit of work (a square, or a chunk of stars).
+   */
+  unit?: number;
+  /**
+   * Rows of the unit before the merge.
+   */
+  n_rows?: number;
+  rows?: RunRowRef[];
+};
+/**
+ * A letter per hunt and a number in order of right ascension, assigned after the merge and never changed (A22.7.3): V variables, W cold worlds, P and D periodic and single dips, T and K H4 tracks and known rocks, A active asteroids, M slow movers, R runaways, X infrared excess, B dark companions. H7 (transients) is a context layer with no candidates and has no letter.
+ */
+export type HuntRowId = string;
+/**
+ * candidate: passed every check that ran and matched nothing known. recovery: matches a known object. measurement: characterisation of a named object. unsure: needs the user's eye. ruled_out: a check failed (kept with the reason). unchecked: a known-object query failed. possible: an H4 track below the lead criteria of R-3.
+ */
+export type HuntRowStatus =
+  'candidate' | 'recovery' | 'measurement' | 'unsure' | 'ruled_out' | 'unchecked' | 'possible';
+/**
+ * Right ascension, degrees (ICRS).
+ */
+export type HuntRa = number;
+/**
+ * Declination, degrees (ICRS).
+ */
+export type HuntDec = number;
+/**
+ * The level of the hunt version, copied from the register; a hunt that is off does not run.
+ */
+export type RunHuntLevel = 'validated' | 'characterisation' | 'experimental' | 'context';
+/**
+ * The state of one hunt in a run (A22.7.2). A done hunt lists its rows. The other states are what a failed, stopped or not covered hunt reports, with `rows` empty and the reason in `missing` (Q-530 point 9).
+ */
+export type HuntState =
+  'queued' | 'running' | 'paused' | 'done' | 'failed' | 'stopped' | 'not_covered';
+export type RunHuntProgressOrNull = RunHuntProgress | null;
+/**
+ * The path that produced the stored results (A22.4.2); null before there are any.
+ */
+export type RunComputePathOrNull = ('cpu' | 'gpu') | null;
+export type RunHuntError = LiveJobError | null;
 /**
  * GET /v1/hunts (A22.7.1, issue #221): the static register of the Discovery hunts.
  */
@@ -565,24 +652,6 @@ export type HuntRow = {
   provenance: HuntProvenanceEntry[];
 };
 /**
- * A letter per hunt and a number in order of right ascension, assigned after the merge and never changed (A22.7.3): V variables, W cold worlds, P and D periodic and single dips, T and K H4 tracks and known rocks, A active asteroids, M slow movers, R runaways, X infrared excess, B dark companions. H7 (transients) is a context layer with no candidates and has no letter.
- */
-export type HuntRowId = string;
-export type HuntVersion = string;
-/**
- * candidate: passed every check that ran and matched nothing known. recovery: matches a known object. measurement: characterisation of a named object. unsure: needs the user's eye. ruled_out: a check failed (kept with the reason). unchecked: a known-object query failed. possible: an H4 track below the lead criteria of R-3.
- */
-export type HuntRowStatus =
-  'candidate' | 'recovery' | 'measurement' | 'unsure' | 'ruled_out' | 'unchecked' | 'possible';
-/**
- * Right ascension, degrees (ICRS).
- */
-export type HuntRa = number;
-/**
- * Declination, degrees (ICRS).
- */
-export type HuntDec = number;
-/**
  * The epoch of the position, as a Julian year ("2016.0").
  */
 export type HuntEpoch = string;
@@ -597,22 +666,9 @@ export type HuntTag = 'measured' | 'derived' | 'model_dependent';
 export type HuntUtcTime = string;
 export type HuntDate = string;
 /**
- * A refusal code of the hunt namespaces (A22.7.4), for example hunt:variables:known_check:vsx. The kinds are not_covered (with where and a reason), needs_release, not_built, archive, known_check, calibration, sample_limited and gate_not_passed; any other code is refused. Never shown raw.
+ * reference_fields: the shipped table. patch: a table measured on one run's own patch (A22.10.2).
  */
-export type HuntMissingCode = string;
-/**
- * The state of one hunt in a run (A22.7.2). A done hunt lists its rows. The other states are what a failed, stopped or not covered hunt reports, with `rows` empty and the reason in `missing` (Q-530 point 9).
- */
-export type HuntState =
-  'queued' | 'running' | 'paused' | 'done' | 'failed' | 'stopped' | 'not_covered';
-/**
- * The limit of a cut: a number, a word, a flag, or a list (the two ends of a range, or a set of values).
- */
-export type HuntCutValue = number | string | boolean | (number | string)[];
-/**
- * hunt:<id>:not_covered:<where>:<reason> (A22.7.4). <where> is square_<n> for a pixel hunt, or patch for a catalogue hunt that works on a MOC; <reason> is one of no_sector, south_of_ztf, outside_footprint and no_visit_pair. Example: hunt:variables:not_covered:square_29:no_visit_pair.
- */
-export type HuntNotCoveredCode = string;
+export type HuntCalibrationScope = 'reference_fields' | 'patch';
 
 /**
  * Bundle root: exists only so that every schema compiles into this one file.
@@ -638,6 +694,7 @@ export interface ContractSchemas {
   huntRegister: HuntRegister;
   huntRow: HuntRow;
   huntRows: HuntRows;
+  huntCalibration: HuntCalibration;
 }
 /**
  * What is known about one object (R3.2). Served by GET /v1/objects/{id}/card (D-16). Single source of the contract (D-18).
@@ -1562,10 +1619,14 @@ export interface ScanPlan {
    */
   squares: [ScanSquare, ...ScanSquare[]];
   /**
-   * Rough total for the squares not stored yet.
+   * Rough total for the squares not stored yet. With hunts: the run-level estimate of A22.3.2 (R-9).
    */
   estimate_s: number;
   provenance: ScanPlanProvenance;
+  /**
+   * One entry per asked hunt (A22.7.1). Absent when the request names no hunts.
+   */
+  hunts?: ScanHunt[];
 }
 /**
  * The drawn region snapped to a 0.05 degree grid (Q-470).
@@ -1601,6 +1662,45 @@ export interface RunBox {
 export interface ScanPlanProvenance {
   squares: AreaProvenanceEntry;
 }
+export interface ScanHunt {
+  id: HuntId;
+  version: HuntVersion;
+  state: ScanHuntState;
+  coverage: ScanHuntCoverageOrNull;
+  sample: ScanHuntSampleOrNull;
+  reason?: HuntMissingCode;
+  estimate_s: number | null;
+  download_bytes: number | null;
+  sources: string[];
+}
+export interface ScanMocCoverage {
+  moc_url: string;
+  covered_fraction?: number;
+}
+export interface ScanSquareCoverage {
+  squares_covered: number;
+  squares_total: number;
+  not_covered: ScanNotCoveredSquare[];
+}
+export interface ScanNotCoveredSquare {
+  square: number;
+  code: HuntNotCoveredCode;
+}
+export interface ScanHuntSample {
+  /**
+   * From a count query; null when not known (offline, R-17).
+   */
+  expected_rows: number | null;
+  selection: HuntSelectionCut[];
+}
+/**
+ * One cut of the selection function (A22.5): {key, op, value}, for example r_mag between 13 and 19.5.
+ */
+export interface HuntSelectionCut {
+  key: string;
+  op: string;
+  value: HuntCutValue;
+}
 /**
  * GET /v1/runs/{run_id}, and POST /v1/scans with start=true (Q-471): a scan or a single live area, with its timeline for replay. Stored as <SX_CACHE_DIR>/runs/<run_id>.json; queue_position and progress are added to the reply only.
  */
@@ -1626,6 +1726,15 @@ export interface Run {
    */
   queue_position?: number;
   progress?: RunProgress;
+  /**
+   * The hunts of the run (A22.7.2). Absent: a run of asteroids (H4) alone.
+   */
+  hunts?: RunHunt[];
+  /**
+   * The seed of every random step of the hunts (A22.4.1).
+   */
+  seed?: number;
+  software?: RunSoftware;
 }
 export interface RunSquare {
   /**
@@ -1655,26 +1764,18 @@ export interface RunTotals {
   squares_done: number;
   squares_skipped: number;
   squares_failed: number;
-}
-export interface RunEvent {
   /**
-   * Seconds since started_at (ms precision).
+   * Hunts in state done (A22.7.2).
    */
-  t: number;
-  type:
-    | 'run_started'
-    | 'square_started'
-    | 'square_done'
-    | 'square_skipped'
-    | 'square_failed'
-    | 'found'
-    | 'run_paused'
-    | 'run_resumed'
-    | 'run_done'
-    | 'run_stopped';
-  square?: number;
-  area_id?: AreaId;
-  object?: RunObject;
+  hunts_done?: number;
+  /**
+   * Hunts in state failed.
+   */
+  hunts_failed?: number;
+  /**
+   * Candidates over the hunts other than asteroids (H4).
+   */
+  candidates?: number;
 }
 /**
  * An object of a finished square: known (a track with a SkyBoT match; Horizons positions), unexplained (a track; its measured dots), predicted (a known-list row no track matched; the UI hides it by default).
@@ -1695,6 +1796,12 @@ export interface RunPosition {
   dec: AreaDec;
   time: AreaUtcTime;
 }
+export interface RunRowRef {
+  row_id: HuntRowId;
+  status: HuntRowStatus;
+  ra: HuntRa;
+  dec: HuntDec;
+}
 /**
  * Where the positions of the found objects come from (positions_tag names which).
  */
@@ -1710,6 +1817,73 @@ export interface RunProgress {
   area_id: AreaId;
   step: string | null;
   steps: LiveJobStep[];
+}
+/**
+ * One hunt of a run (A22.7.2). totals are all null until the hunt is done.
+ */
+export interface RunHunt {
+  id: HuntId;
+  version: HuntVersion;
+  level: RunHuntLevel;
+  state: HuntState;
+  progress: RunHuntProgressOrNull;
+  totals: HuntTotals;
+  coverage: HuntCoverage;
+  selection: HuntSelectionCut[];
+  missing: HuntMissingCode[];
+  calibration_id: string | null;
+  compute_path: RunComputePathOrNull;
+  started_at: RunTime;
+  finished_at: RunTime;
+  error: RunHuntError;
+}
+export interface RunHuntProgress {
+  done: number;
+  total: number;
+  /**
+   * What is counted, in words: stars, squares.
+   */
+  unit: string;
+}
+/**
+ * Counts read from the stored rows after the merge, never computed in the API (A22.7.2); null until the hunt is done.
+ */
+export interface HuntTotals {
+  candidates: number | null;
+  recovered: number | null;
+  ruled_out: number | null;
+  unsure: number | null;
+  unchecked: number | null;
+}
+/**
+ * What the hunt searched (A22.5 step 1). `moc` is the file of the area searched; pixel hunts also give the squares covered. `not_covered` is empty when the patch is fully covered.
+ */
+export interface HuntCoverage {
+  moc?: string;
+  squares_covered?: number;
+  squares_total?: number;
+  not_covered: HuntNotCovered[];
+}
+/**
+ * A part of the patch without the hunt's input, with its reason code (A22.7.4). A pixel hunt names the square; a catalogue hunt, which works on a MOC, names none and uses `patch` in its code. A unit that a failed service did not search is not here: it is `not searched`, and its archive code goes in `missing` only (A22.3.6, A22.7.4). A not covered part is never counted as searched.
+ */
+export interface HuntNotCovered {
+  square?: number;
+  code: HuntNotCoveredCode;
+}
+/**
+ * What produced the run, for the bundle (A22.7.2).
+ */
+export interface RunSoftware {
+  /**
+   * Git sha.
+   */
+  app: string;
+  python: string;
+  /**
+   * Lockfile hash.
+   */
+  packages: string;
 }
 /**
  * GET /v1/runs (Q-471): every recorded run, newest first.
@@ -1992,40 +2166,6 @@ export interface HuntRows {
   cached_at: HuntUtcTime | null;
 }
 /**
- * One cut of the selection function (A22.5): {key, op, value}, for example r_mag between 13 and 19.5.
- */
-export interface HuntSelectionCut {
-  key: string;
-  op: string;
-  value: HuntCutValue;
-}
-/**
- * What the hunt searched (A22.5 step 1). `moc` is the file of the area searched; pixel hunts also give the squares covered. `not_covered` is empty when the patch is fully covered.
- */
-export interface HuntCoverage {
-  moc?: string;
-  squares_covered?: number;
-  squares_total?: number;
-  not_covered: HuntNotCovered[];
-}
-/**
- * A part of the patch without the hunt's input, with its reason code (A22.7.4). A pixel hunt names the square; a catalogue hunt, which works on a MOC, names none and uses `patch` in its code. A unit that a failed service did not search is not here: it is `not searched`, and its archive code goes in `missing` only (A22.3.6, A22.7.4). A not covered part is never counted as searched.
- */
-export interface HuntNotCovered {
-  square?: number;
-  code: HuntNotCoveredCode;
-}
-/**
- * Counts read from the stored rows after the merge, never computed in the API (A22.7.2); null until the hunt is done.
- */
-export interface HuntTotals {
-  candidates: number | null;
-  recovered: number | null;
-  ruled_out: number | null;
-  unsure: number | null;
-  unchecked: number | null;
-}
-/**
  * What the results list and the sky markers need of a row; the rest is at .../rows/{row_id}.
  */
 export interface HuntRowSummary {
@@ -2036,6 +2176,153 @@ export interface HuntRowSummary {
   ra: HuntRa;
   dec: HuntDec;
   squares: number[];
+}
+/**
+ * The completeness and purity table of one hunt version (A22.10.4, issue #251): GET /v1/hunts/{hunt_id}/calibration. Shape choices in Q-534.
+ */
+export interface HuntCalibration {
+  calibration_id: string;
+  hunt: HuntId;
+  hunt_version: HuntVersion;
+  scope: HuntCalibrationScope;
+  measured_at: HuntUtcTime;
+  /**
+   * @minItems 1
+   */
+  fields: [HuntCalibrationField, ...HuntCalibrationField[]];
+  /**
+   * @minItems 1
+   */
+  axes: [HuntCalibrationAxis, ...HuntCalibrationAxis[]];
+  /**
+   * @minItems 1
+   */
+  covariates: [HuntCalibrationCovariate, ...HuntCalibrationCovariate[]];
+  curve: HuntCalibrationCurve;
+  /**
+   * @minItems 1
+   */
+  completeness: [HuntCalibrationBin, ...HuntCalibrationBin[]];
+  purity: HuntCalibrationPurity;
+  threshold: HuntCalibrationThreshold;
+  gate: HuntCalibrationGate;
+  cost: HuntCalibrationCost;
+  method: HuntCalibrationMethod;
+  provenance: HuntCalibrationProvenance;
+}
+/**
+ * One field the injections ran on, with the first and last epoch it covers.
+ */
+export interface HuntCalibrationField {
+  name: string;
+  moc: string;
+  /**
+   * @minItems 2
+   * @maxItems 2
+   */
+  epochs: [HuntDate, HuntDate];
+  sectors?: number[];
+}
+export interface HuntCalibrationAxis {
+  key: string;
+  /**
+   * @minItems 2
+   */
+  edges: [number, number, ...number[]];
+}
+/**
+ * The injected range of one covariate; a row outside it has no value (R-30).
+ */
+export interface HuntCalibrationCovariate {
+  key: string;
+  /**
+   * @minItems 2
+   * @maxItems 2
+   */
+  range: [number, number];
+}
+/**
+ * The fitted completeness curve (R-29). The parameter names depend on the form.
+ */
+export interface HuntCalibrationCurve {
+  form: string;
+  params: {
+    [k: string]: number;
+  };
+  band: string;
+  n_bootstrap: number;
+}
+/**
+ * One bin of injections. `bin` is the bin index on each axis, in the order of `axes`.
+ */
+export interface HuntCalibrationBin {
+  /**
+   * @minItems 1
+   */
+  bin: [number, ...number[]];
+  n_injected: number;
+  n_recovered: number;
+  rate: number;
+  /**
+   * @minItems 2
+   * @maxItems 2
+   */
+  ci: [number, number];
+  interval: 'wilson' | 'jeffreys' | 'agresti_coull' | 'clopper_pearson';
+}
+/**
+ * Purity from controls (A22.10.3). Held-out years are not required (R-25).
+ */
+export interface HuntCalibrationPurity {
+  /**
+   * @minItems 1
+   */
+  controls: [HuntCalibrationControl, ...HuntCalibrationControl[]];
+  /**
+   * @minItems 2
+   * @maxItems 2
+   */
+  false_rate_range: [number, number];
+  held_out?: HuntCalibrationHeldOut;
+}
+export interface HuntCalibrationControl {
+  name: string;
+  n_searched: number;
+  n_false: number;
+  tuned_on: boolean;
+}
+export interface HuntCalibrationHeldOut {
+  cutoff: HuntDate;
+  n_candidates: number;
+  n_later_catalogued: number;
+}
+export interface HuntCalibrationThreshold {
+  statistic: string;
+  value: number;
+  bound: boolean;
+}
+export interface HuntCalibrationGate {
+  kind: 'reference_fields' | 'fixture' | 'every_run';
+  catalogue: string;
+  n_expected: number;
+  n_recovered: number;
+  passed: boolean;
+  inputs_hash: string;
+}
+export interface HuntCalibrationCost {
+  machine_hours: number;
+  download_gb: number;
+}
+export interface HuntCalibrationMethod {
+  seed: number;
+  templates: string;
+}
+/**
+ * Completeness and purity are model_dependent (A22.8.1).
+ */
+export interface HuntCalibrationProvenance {
+  tag: 'model_dependent';
+  assumption: string;
 }
 
 export const TAGS: readonly Tag[] = [

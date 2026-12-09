@@ -2496,13 +2496,15 @@ body {
 .sx-seg-wrap .sx-seg-thumb {
   display: none;
 }
-.sx-seg-wrap button[aria-pressed='true'] {
+.sx-seg-wrap button[aria-pressed='true'],
+.sx-seg-wrap button[aria-checked='true'] {
   background: var(--ac);
 }
 .sx-seg button:hover:not(:disabled) {
   color: var(--fg);
 }
-.sx-seg button[aria-pressed='true'] {
+.sx-seg button[aria-pressed='true'],
+.sx-seg button[aria-checked='true'] {
   color: var(--on-ac);
 }
 .sx-seg button:disabled {

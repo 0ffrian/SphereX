@@ -1,6 +1,6 @@
 // SYNTHETIC test values for the picker (issue #225): the shared register fixture (issue #221) and
 // a plan for it. The plan's numbers are the example numbers of the mock-up's step 2, NOT measured
-// costs, and no backend produces this plan yet (HN-1). Imported by tests and the dev harness only (src/test/ is test-only),
+// costs, and no backend produces this plan yet (HN-1). Imported by tests only (src/test/ is test-only),
 // never by the app, so it stays out of a build.
 import registerJson from '../../../shared/fixtures/hunts/register.json';
 import type { HuntPlan, HuntPlanEntry, HuntRegister } from '@/app/area/hunts/huntsApi';

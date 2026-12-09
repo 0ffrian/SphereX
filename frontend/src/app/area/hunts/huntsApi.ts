@@ -12,7 +12,7 @@ export type { HuntEntry, HuntId, HuntRegister };
 
 export type HuntRegisterAnswer =
   | { kind: 'register'; register: HuntRegister }
-  /** No register on this server, or a reply that is not one: the picker says so in words. */
+  /** No register on this server, or a reply that is not one: HN-3 will word it. */
   | { kind: 'unavailable' };
 
 /** `GET /v1/hunts`. A server without the route (or an odd reply) answers `unavailable`. */

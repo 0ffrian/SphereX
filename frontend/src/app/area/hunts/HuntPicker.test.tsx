@@ -8,7 +8,7 @@ import { expectNoClaimWords } from '@/test/claimWords';
 import table from '../../../../../shared/hunt-codes.json';
 import { totalEstimateS } from './huntEstimate';
 import { HuntPicker } from './HuntPicker';
-import { huntWords, GENERIC_WORDS } from './huntWords';
+import { huntWords, GENERIC_WORDS } from './pickerWords';
 import { loadHuntRegister, type HuntPlan, type HuntId } from './huntsApi';
 import { FIXTURE_PLAN, FIXTURE_REGISTER } from '@/test/huntPlanFixture';
 
@@ -154,6 +154,42 @@ describe('disabled rows', () => {
       expect(t).not.toMatch(/[a-z]+_[a-z]+/); // no snake_case code segment, e.g. gaia_dr4
       expect(t).not.toMatch(/<|\{[a-z]+\}/); // no unfilled placeholder
     }
+  });
+});
+
+describe('a row that can be ticked never says "not available" (A22.3.2 point 4)', () => {
+  it('words sample_limited as a warning and keeps the row tickable', async () => {
+    await show(
+      withPlan('variables', { state: 'ready', reason: 'hunt:variables:sample_limited:r_lt_18' }),
+    );
+    expect(box('variables').disabled).toBe(false);
+    expect(text('hunt-row-variables')).toContain('The sample is limited in this patch.');
+    expect(text('hunt-row-variables')).not.toContain(GENERIC_WORDS);
+  });
+  it('shows no status line for an archive or known_check reason it cannot word', async () => {
+    await show(
+      withPlan('cold_worlds', { state: 'ready', reason: 'hunt:cold_worlds:archive:irsa' }),
+    );
+    await show(withPlan('ir_excess', { state: 'ready', reason: 'hunt:ir_excess:known_check:vsx' }));
+    for (const id of ['ir_excess']) {
+      expect(box(id).disabled).toBe(false);
+      expect(text(`hunt-row-${id}`)).not.toContain(GENERIC_WORDS);
+    }
+  });
+  it('invents no code for an Experimental row whose plan sent none', async () => {
+    await show(withPlan('dimmers', { reason: undefined }));
+    expect(text('hunt-row-dimmers')).toContain('returns known objects only');
+    expect(q('hunt-row-dimmers').getAttribute('data-code')).toBeNull();
+  });
+});
+
+describe('a new plan', () => {
+  it('starts from its own default ticks, not the old ones', async () => {
+    await show();
+    await click(box('variables'));
+    expect(box('variables').checked).toBe(false);
+    await show({ ...FIXTURE_PLAN, hunts: [...FIXTURE_PLAN.hunts] });
+    expect(box('variables').checked).toBe(true);
   });
 });
 

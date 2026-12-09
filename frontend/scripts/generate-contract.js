@@ -44,6 +44,7 @@ const ROOT = {
     'huntRegister',
     'huntRow',
     'huntRows',
+    'huntCalibration',
   ],
   properties: {
     card: { $ref: 'object-card.schema.json' },
@@ -66,6 +67,7 @@ const ROOT = {
     huntRegister: { $ref: 'hunt-register.schema.json' },
     huntRow: { $ref: 'hunt-row.schema.json' },
     huntRows: { $ref: 'hunt-rows.schema.json' },
+    huntCalibration: { $ref: 'hunt-calibration.schema.json' },
   },
 };
 

@@ -2,7 +2,7 @@
   "hunt": "ir_excess",
   "version": "1.0.0",
   "state": "done",
-  "source_line": "Done · WISE and SPHEREx (synthetic fixture) · ir_excess v1.0.0 · 3 squares",
+  "source_line": "Done · WISE and SPHEREx (synthetic fixture) · ir_excess v1.0.0 · 4 squares",
   "selection": [
     {
       "key": "excess",
@@ -11,8 +11,8 @@
     }
   ],
   "coverage": {
-    "squares_covered": 3,
-    "squares_total": 3,
+    "squares_covered": 4,
+    "squares_total": 4,
     "not_covered": []
   },
   "totals": {

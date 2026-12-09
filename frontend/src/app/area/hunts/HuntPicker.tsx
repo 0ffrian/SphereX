@@ -1,7 +1,7 @@
 // Step 2 of a Discovery scan: choose what to run (issue #225, A22.3.2; mock-up
 // `mockup/discovery-hunts.html` section 2 and 2b). One card of checkbox rows grouped by readiness.
 // The groups come from the register's `level` and `kind`, the reasons and sizes from the plan; the
-// frontend words codes (huntWords) and adds up numbers, it decides nothing else (A22.3.2). A
+// frontend words codes (pickerWords) and adds up numbers, it decides nothing else (A22.3.2). A
 // ticked row only changes the lines under the list: no new request.
 //
 // Not wired into the scan flow yet (HN-3): it takes the register and the plan as props, and its
@@ -11,7 +11,7 @@ import { formatAreaDims } from '@/app/shell/areaStore';
 import { useCallback, useId, useMemo, useState } from 'react';
 import { SQUARE_DEG } from '../scanGrid';
 import { aboutBytes, distinctSources, timeText, totalBytes, totalEstimateS } from './huntEstimate';
-import { GENERIC_WORDS, huntWords } from './huntWords';
+import { GENERIC_WORDS, huntWords, tickableStatus } from './pickerWords';
 import type { HuntEntry, HuntId, HuntPlan, HuntPlanEntry, HuntRegister } from './huntsApi';
 
 type GroupKey = 'validated' | 'characterisation' | 'experimental' | 'context' | 'not_built';
@@ -92,12 +92,13 @@ function buildRow(hunt: HuntEntry, plan: HuntPlanEntry | undefined): RowModel {
       tone: 'warn',
     };
   } else if (plan.reason) {
+    // A row that can be ticked never says "not available" (A22.3.2 point 4, A22.3.6): words, a neutral
+    // line for its kind, or no line at all.
     code = plan.reason;
-    status = { text: huntWords(plan.reason, ctx), tone: 'plain' };
+    status = tickableStatus(plan.reason, ctx);
   } else if (hunt.level === 'experimental') {
-    // A22.3.2: an Experimental row says so.
-    code = `hunt:${hunt.id}:gate_not_passed`;
-    status = { text: huntWords(code, ctx), tone: 'plain' };
+    // A22.3.2: an Experimental row says so. The plan sent no code, so none is kept.
+    status = { text: huntWords(`hunt:${hunt.id}:gate_not_passed`, ctx), tone: 'plain' };
   }
   return { hunt, plan, group, disabledWhy: null, stateLabel: null, status, code };
 }
@@ -141,6 +142,12 @@ export function HuntPicker({
     [register, plan],
   );
   const [picked, setPicked] = useState<Set<HuntId>>(() => defaultTicks(rows));
+  // A new plan (after "Select again") starts from its own default ticks, not the old ones.
+  const [seenPlan, setSeenPlan] = useState(plan);
+  if (seenPlan !== plan) {
+    setSeenPlan(plan);
+    setPicked(defaultTicks(rows));
+  }
   // A row that cannot be ticked is never ticked, whatever state was kept.
   const ticked = rows.filter((r) => !r.disabledWhy && picked.has(r.hunt.id));
   const n = ticked.length;

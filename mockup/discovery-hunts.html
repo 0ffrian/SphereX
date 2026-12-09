@@ -373,13 +373,14 @@ ul.plain b { color: var(--fg); font-weight: 500; }
 <p class="sx-sub">Validated</p>
             <label class="hunt"><input type="checkbox" checked><b>Variable and eclipsing stars</b><span class="t">about 2 h</span>
               <span class="d">Periodic stars in the patch, from ZTF and TESS light curves.</span><span class="s">ZTF DR24, TESS · v1.0.0</span></label>
+<p class="sx-sub" style="margin-top:8px">Characterisation</p>
             <label class="hunt"><input type="checkbox" checked><b>Known rocks: spectra and precovery</b><span class="t">about 23 h</span>
               <span class="d">Known asteroids in the patch, with SPHEREx spectra.</span><span class="s">SPHEREx QR3 · v1.0.0</span></label>
           </div>
           <dl class="sx-live-facts">
             <dt>Squares</dt><dd>35 (7 × 5) of up to 2°</dd>
-            <dt>Time</dt><dd>about 25 h: image work one hunt at a time, the rest alongside</dd>
-            <dt>Download</dt><dd>about 33 GB</dd>
+            <dt>Time</dt><dd>about 23 h: image work one hunt at a time, the rest alongside</dd>
+            <dt>Download</dt><dd>about 33 GB, from count queries</dd>
             <dt>Data</dt><dd>ZTF DR24, TESS, SPHEREx QR3</dd>
           </dl>
           <div class="sx-live-btns"><button type="button" class="sx-btn-outline sx-live-primary">Run 2 hunts</button><button type="button" class="sx-btn-outline">Select again</button></div>
@@ -393,9 +394,10 @@ ul.plain b { color: var(--fg); font-weight: 500; }
         <div class="sx-panel-body"><div class="sx-live">
           <p class="sx-live-p">What should we run on these 35 squares?</p>
           <div class="hunts">
-<p class="sx-sub">Context</p>
-            <label class="hunt" data-off><input type="checkbox" disabled><b>Alerts in this patch</b><span class="t">not here</span>
-              <span class="d">What the brokers and TNS already hold in the patch. A context layer.</span><span class="s" data-tone="warn">29% of the patch not covered: south of ZTF's reach.</span></label>
+<p class="sx-sub">Validated</p>
+            <label class="hunt" data-off><input type="checkbox" disabled><b>Slow movers</b><span class="t">not here</span>
+              <span class="d">Stacked TESS frames along trial paths.</span><span class="s" data-tone="warn">100% of the patch not covered: outside the survey footprint.</span></label>
+<p class="sx-sub" style="margin-top:8px">Context</p>
             <label class="hunt" data-off><input type="checkbox" disabled><b>Gaia DR4 dark companions</b><span class="t">not yet</span>
               <span class="d">A cross-match with DPAC's table.</span><span class="s" data-tone="warn">Opens with Gaia DR4.</span></label>
 <p class="sx-sub" style="margin-top:8px">Characterisation</p>
