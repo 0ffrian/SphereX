@@ -243,6 +243,7 @@ describe('words of the partial and experimental rows', () => {
     expect(text('hunt-picker-body')).toContain('What should we run on this square?');
     await show();
     expect(text('hunt-picker-body')).toContain('What should we run on these 35 squares?');
+    expect(text('hunt-facts')).toMatch(/Squares\d+ squares? \(\d+ × \d+\), each up to 2°/);
   });
   it('offers Change area', async () => {
     await show();

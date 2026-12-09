@@ -155,7 +155,7 @@ export function HuntPicker({
     [register, plan],
   );
   const [picked, setPicked] = useState<Set<HuntId>>(() => defaultTicks(rows));
-  // A new plan (after "Select again") starts from its own default ticks, not the old ones.
+  // A new plan (after "Change area") starts from its own default ticks, not the old ones.
   const [seenPlan, setSeenPlan] = useState(plan);
   if (seenPlan !== plan) {
     setSeenPlan(plan);
@@ -230,7 +230,7 @@ export function HuntPicker({
         </div>
         <dl className="sx-live-facts" id={factsId} data-testid="hunt-facts">
           <dt>Squares</dt>
-          <dd>{`${squares} (${plan.cols} × ${plan.rows}) of up to ${SQUARE_DEG}°`}</dd>
+          <dd>{`${squares} ${squares === 1 ? 'square' : 'squares'} (${plan.cols} × ${plan.rows}), each up to ${SQUARE_DEG}°`}</dd>
           <dt>Time</dt>
           <dd data-testid="hunt-time">{time}</dd>
           <dt>Download</dt>
@@ -279,12 +279,12 @@ function HuntGroup({
 }) {
   const id = useId();
   return (
-    <section role="group" aria-labelledby={id} className="sx-hp-group" data-testid={testId}>
+    <div role="group" aria-labelledby={id} className="sx-hp-group" data-testid={testId}>
       <h3 id={id} className="sx-hp-h">
         {heading}
       </h3>
       <div className="sx-hp-rows">{children}</div>
-    </section>
+    </div>
   );
 }
 
