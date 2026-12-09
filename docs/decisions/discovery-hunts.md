@@ -1,8 +1,8 @@
 # Decisions: Discovery hunts
 
-> **Part of:** the decision log ([index](README.md)) · **Holds:** the decisions of [A22.15](../architecture/discovery-hunts.md#a2215-decisions) (R-0 to R-28, R-51 to R-54 and the PD rows), registered by HN-0 (issue #203) as Q-487 to Q-528; Q-529 is the register of issue #221, Q-530 the row shape of issue #224, Q-531 the codes of issue #222, Q-532 the frame limit and sort of issue #223, Q-533 the run and plan shapes of issue #245 and Q-535 the bundle files of issue #248 · **Authority:** highest; an entry here wins over [rendering/](../rendering/README.md) and [architecture/](../architecture/README.md) (see the index for precedence)
+> **Part of:** the decision log ([index](README.md)) · **Holds:** the decisions of [A22.15](../architecture/discovery-hunts.md#a2215-decisions) (R-0 to R-28, R-51 to R-54 and the PD rows), registered by HN-0 (issue #203) as Q-487 to Q-528; Q-529 is the register of issue #221, Q-530 the row shape of issue #224, Q-531 the codes of issue #222, Q-532 the frame limit and sort of issue #223, Q-533 the run and plan shapes of issue #245, Q-534 the calibration table of issue #251 and Q-535 the bundle files of issue #248 · **Authority:** highest; an entry here wins over [rendering/](../rendering/README.md) and [architecture/](../architecture/README.md) (see the index for precedence)
 
-Each entry except Q-529 to Q-533 and Q-535 is the A22.15 row **verbatim**, so where wording is later corrected, correct both. **Not registered yet:** R-29 to R-49 (they wait for V37, ticket #195; HN-0 registers them when it closes), R-50 (a process note, not a decision), and PD-1 and PD-2 (superseded by R-0). Cross-references inside the text (R-n, PD-n) stay as written; the table below maps them to their IDs.
+Each entry except Q-529 to Q-535 is the A22.15 row **verbatim**, so where wording is later corrected, correct both. **Not registered yet:** R-29 to R-49 (they wait for V37, ticket #195; HN-0 registers them when it closes), R-50 (a process note, not a decision), and PD-1 and PD-2 (superseded by R-0). Cross-references inside the text (R-n, PD-n) stay as written; the table below maps them to their IDs.
 
 ## Map from A22.15 to this log
 
@@ -187,6 +187,22 @@ Each entry except Q-529 to Q-533 and Q-535 is the A22.15 row **verbatim**, so wh
 7. **`reason`** is a `hunt:` code, required for `partial`, `not_covered` and `disabled`, and allowed on `ready` (for example `sample_limited`).
 8. **`options`** of `POST /v1/scans` is a request field with no schema yet; HN-1 defines it.
 9. **Fixtures.** `run.json` holds the eight hunts that have rows replies, with `square_started` and `square_done` events for squares 1 to 4 inside the `asteroids` window; the other square hunt (`ir_excess`) has its unit events only, as the run's squares are set once. Both square hunts cover 4 of 4 squares in the run, the plan and the rows fixture. A disabled hunt cannot run, so it is in `plan.json` and the register only. The rows fixtures' positions and square numbers are per-hunt placeholders from #224 and do not lie in the run's region. Squares that a not covered part names are numbered from 1, as the run's and the plan's (`active_asteroids` of #224 counted from 0 and is renumbered).
+
+## Calibration table (issue #251)
+
+| ID | Decision | Owner | Status |
+|---|---|---|---|
+| Q-534 | **Calibration table and route shapes the spec does not state** (issue #251, [A22.10.4](../architecture/discovery-hunts.md#a22104-the-calibration-table), [A22.7.1](../architecture/discovery-hunts.md#a2271-endpoints)): the seven points below. Kevin and Moon to confirm before HN-4 writes a table. | Kevin, Moon | Open (built) |
+
+### Q-534 points
+
+1. **Required keys.** Every key of the A22.10.4 example is required, `threshold`, `gate`, `cost`, `method` and `provenance` too. Only `purity.held_out` (R-25) and `fields[].sectors` are optional.
+2. **Closed lists.** `scope` is `reference_fields` or `patch`; `gate.kind` is `reference_fields`, `fixture` or `every_run` (R-15); `completeness[].interval` is `wilson`, `jeffreys`, `agresti_coull` or `clopper_pearson` (R-29); `provenance.tag` is `model_dependent` only ([A22.8.1](../architecture/discovery-hunts.md#a2281-tags-per-kind-of-value)), with an `assumption`.
+3. **Open shapes.** `curve.params` is a set of named numbers, as the names depend on the form. `fields[].moc` is a string whose form HN-4 chooses. `fields[].epochs` is the first and last date; TESS sectors may be listed beside them.
+4. **One control** (R-31): `controls` takes one entry or more, and `false_rate_range` then has both ends equal.
+5. **No table** answers 404 with `error` the code `hunt:<id>:calibration:none` and `detail` its words in `shared/hunt-codes.json`. It is not a new row in that file's `errors` list. This also covers a hunt that is not built (version `0.0.0`).
+6. **A shipped file that is wrong** (schema, another hunt or version, `scope` not `reference_fields`, a rate outside its interval or not `n_recovered / n_injected` (to 4 decimals), a `false_rate_range` end that is not the lowest or highest of the controls' `n_false / n_searched`, `fields[].epochs` out of order, a repeated `axes[].key` or `covariates[].key`, a bin off the axes, axis edges that do not increase, a reversed range, a count larger than its total, two different range ends with one control, `NaN` or infinity) is a server error (500), never sent. The register then lists `calibration: null` for that hunt and logs it, so one bad file does not remove the register.
+7. **Register.** `GET /v1/hunts` fills `calibration` `{id, measured_at}` from the shipped table of the running version. The synthetic table of `shared/fixtures/hunts/variables/` is served by the dev fixture server only.
 
 ## Bundle files (issue #248)
 
