@@ -230,11 +230,44 @@ def _status_sentence(hunt: Mapping[str, Any]) -> str:
     return f"This hunt ended in state {state}. It gave no result."
 
 
+def _controls(
+    hunt_id: str, cal: str | None, table: Mapping[str, Any] | None
+) -> tuple[str, str | None]:
+    """The method.md words for a hunt's controls and, when they cannot be given, why.
+
+    The run record holds only the id of the calibration table (A22.7.2); the controls and the
+    false-hit rates are in the table itself, so the writer takes the table as an input."""
+    if not cal:
+        return "no calibration table was used", None
+    if table is None:
+        return (
+            f"calibration table {cal} (its controls were not given to the writer)",
+            f"{hunt_id}: calibration table {cal} was not given, so its controls are not described",
+        )
+    if table.get("calibration_id") != cal or table.get("hunt") != hunt_id:
+        return (
+            f"calibration table {cal} (the table given is for another hunt or table)",
+            f"{hunt_id}: the table given for {cal} is not that hunt's table",
+        )
+    purity = table["purity"]
+    runs = "; ".join(
+        f"'{c['name']}' ({c['n_false']} false of {c['n_searched']} searched"
+        + (", tuned on" if c.get("tuned_on") else "")
+        + ")"
+        for c in purity["controls"]
+    )
+    low, high = purity["false_rate_range"]
+    rate = f"{low}" if low == high else f"{low} to {high}"
+    tag = table["provenance"]["tag"]
+    return f"calibration table {cal} ({tag}): control runs {runs}; false-hit rate {rate}", None
+
+
 def _method_section(
     run: Mapping[str, Any],
     hunt: Mapping[str, Any],
     entry: Mapping[str, Any] | None,
     sources: Sources,
+    calibrations: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> tuple[str, str | None]:
     """The hunt's section and, when it could not be written in full, why."""
     hunt_id = str(hunt["id"])
@@ -253,6 +286,7 @@ def _method_section(
         )
     synthetic = _is_synthetic(run, entry)
     cal = hunt.get("calibration_id")
+    controls, controls_gap = _controls(hunt_id, cal, (calibrations or {}).get(str(cal)))
     values = {
         "hunt_id": hunt_id,
         "title": entry["title"],
@@ -260,7 +294,7 @@ def _method_section(
         "level": hunt["level"],
         "releases": _list([str(r) for r in entry["releases"]], "none recorded"),
         "cuts": _list([_cut(c) for c in hunt.get("selection") or []], "none recorded"),
-        "controls": f"calibration table {cal}" if cal else "no calibration table was used",
+        "controls": controls,
         "coverage": _coverage(hunt.get("coverage") or {}),
         "missing": _list([f"`{m}`" for m in hunt.get("missing") or []], "none"),
         "totals": _totals(hunt.get("totals") or {}),
@@ -272,11 +306,14 @@ def _method_section(
         ),
     }
     text = Template(template_path.read_text(encoding="utf-8")).substitute(values)
-    return text.rstrip("\n").replace(" \n", "\n") + "\n", None
+    return text.rstrip("\n").replace(" \n", "\n") + "\n", controls_gap
 
 
 def build_method_md(
-    run: Mapping[str, Any], register: Sequence[Mapping[str, Any]], sources: Sources | None = None
+    run: Mapping[str, Any],
+    register: Sequence[Mapping[str, Any]],
+    sources: Sources | None = None,
+    calibrations: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> tuple[str, list[str]]:
     """method.md and the hunts it could not write in full (listed in provenance.json)."""
     sources = sources or Sources()
@@ -309,7 +346,7 @@ def build_method_md(
     ]
     gaps: list[str] = []
     for hunt in _hunts(run):
-        section, gap = _method_section(run, hunt, by_id.get(str(hunt["id"])), sources)
+        section, gap = _method_section(run, hunt, by_id.get(str(hunt["id"])), sources, calibrations)
         lines += [section.rstrip("\n"), ""]
         if gap:
             gaps.append(gap)
@@ -480,10 +517,13 @@ def build_bundle_files(
     register: Sequence[Mapping[str, Any]],
     queries: Sequence[ExternalQuery] = (),
     sources: Sources | None = None,
+    calibrations: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> dict[str, bytes]:
-    """The three files as ``{name: bytes}``; the same inputs always give the same bytes."""
+    """The three files as ``{name: bytes}``; the same inputs always give the same bytes.
+
+    ``calibrations`` maps a calibration id to its table, so method.md can describe the controls."""
     sources = sources or Sources()
-    method, method_gaps = build_method_md(run, register, sources)
+    method, method_gaps = build_method_md(run, register, sources, calibrations)
     cite, cite_missing = build_cite_md(run, register, sources)
     missing = [f"method.md: {g}" for g in method_gaps] + [f"cite.md: {m}" for m in cite_missing]
     if not queries:
@@ -502,11 +542,12 @@ def write_bundle_files(
     out_dir: Path,
     queries: Sequence[ExternalQuery] = (),
     sources: Sources | None = None,
+    calibrations: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> list[Path]:
     """Write the three files into ``out_dir`` (created if absent) and return their paths."""
     out_dir.mkdir(parents=True, exist_ok=True)
     paths = []
-    for name, data in build_bundle_files(run, register, queries, sources).items():
+    for name, data in build_bundle_files(run, register, queries, sources, calibrations).items():
         path = out_dir / name
         path.write_bytes(data)
         paths.append(path)

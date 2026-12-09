@@ -19,6 +19,7 @@ from app.core.hunts.bundle_provenance import (
     used_releases,
     write_bundle_files,
 )
+from app.core.hunts.register import register as app_register
 from tests.test_hunt_fixtures import CLAIMS, HUNTS_DIR, REGISTER, _load
 
 RUN = _load(HUNTS_DIR / "run.json")
@@ -157,3 +158,95 @@ def test_a_missing_template_is_listed(tmp_path: Path) -> None:
     prov = json.loads(files["provenance.json"])
     assert "method.md: asteroids: no methods template" in prov["missing"]
     assert "No methods template exists for hunt `asteroids`" in files["method.md"].decode()
+
+
+# ----------------------------------------------------------------------------- controls (#248)
+
+CALIBRATION = _load(HUNTS_DIR / "variables" / "calibration.json")
+CALIBRATIONS = {CALIBRATION["calibration_id"]: CALIBRATION}
+
+
+def _built(calibrations: dict[str, dict] | None = None) -> dict[str, str]:  # type: ignore[type-arg]
+    files = build_bundle_files(RUN, REGISTER, QUERIES, calibrations=calibrations)
+    return {n: b.decode("utf-8") for n, b in files.items()}
+
+
+def _variables_section(method: str) -> str:
+    return next(s for s in method.split("### ") if s.startswith("Synthetic fixture: variable"))
+
+
+def test_method_describes_the_controls_of_a_calibration_table_it_is_given() -> None:
+    method = _built(CALIBRATIONS)["method.md"]
+    section = _variables_section(method)
+    assert "'magnitudes shuffled at fixed times' (95 false of 50000 searched)" in section
+    assert "'constant stars' (130 false of 50000 searched)" in section
+    assert "false-hit rate 0.0019 to 0.0026" in section
+    assert "(model_dependent)" in section
+    prov = json.loads(_built(CALIBRATIONS)["provenance.json"])
+    assert not any("variables-1.0.0-fixture was not given" in m for m in prov["missing"])
+
+
+def test_a_calibration_table_that_is_not_given_is_listed_not_described() -> None:
+    built = _built()
+    section = _variables_section(built["method.md"])
+    assert "its controls were not given to the writer" in section
+    assert "false of" not in section
+    prov = json.loads(built["provenance.json"])
+    assert any(
+        "variables: calibration table variables-1.0.0-fixture was not given" in m
+        for m in prov["missing"]
+    )
+
+
+def test_a_table_for_another_hunt_is_never_described_as_the_controls() -> None:
+    wrong = {CALIBRATION["calibration_id"]: {**CALIBRATION, "hunt": "asteroids"}}
+    section = _variables_section(_built(wrong)["method.md"])
+    assert "false of" not in section
+    assert "another hunt or table" in section
+
+
+def test_the_markdown_with_controls_is_still_free_of_claim_words() -> None:
+    built = _built(CALIBRATIONS)
+    for name in ("method.md", "cite.md"):
+        for pattern in CLAIMS:
+            assert not re.search(pattern, built[name], re.IGNORECASE), (name, pattern)
+    assert build_bundle_files(RUN, REGISTER, QUERIES, calibrations=CALIBRATIONS) == (
+        build_bundle_files(RUN, REGISTER, QUERIES, calibrations=CALIBRATIONS)
+    )
+
+
+# ------------------------------------------------------------ release spellings (#248)
+
+
+def _real_cite() -> str:
+    """cite.md for the fixture run against the register the app serves (``GET /v1/hunts``): its
+    spellings of a release ("Gaia", "WISE", "SPHEREx spectral images") differ from the fixture
+    register's ("Gaia DR3", "AllWISE", "SPHEREx QR3")."""
+    return build_bundle_files(RUN, app_register(), QUERIES)["cite.md"].decode("utf-8")
+
+
+def test_the_register_spellings_of_a_release_the_repo_covers_are_cited() -> None:
+    cite = _real_cite()
+    cited, listed = cite.split("## Not cited")
+    for release in ("Gaia", "WISE", "SPHEREx", "SPHEREx spectral images", "2MASS"):
+        assert (
+            f"- {release}: no acknowledgement text or DOI in the repo" not in listed.splitlines()
+        ), release
+    # the texts NOTICE.md holds for them are in the file, once each
+    notice = (ROOT / "NOTICE.md").read_text(encoding="utf-8")
+    two_mass = re.search(r'- \*\*2MASS:\*\* "(.*?)"\n', notice)
+    assert two_mass and cited.count(two_mass.group(1)) == 1
+    assert "Wide-field Infrared Survey Explorer" in cited
+    assert "Spectro-Photometer for the History of the Universe" in cited
+
+
+def test_a_release_the_repo_has_no_text_for_stays_listed() -> None:
+    listed = _real_cite().split("## Not cited")[1]
+    for release in ("ZTF DR24 light curves", "TESS light curves", "DECam archive images", "unWISE"):
+        assert f"- {release}: no acknowledgement text or DOI in the repo" in listed.splitlines(), (
+            release
+        )
+    # a release the register does not name is not guessed at: the gap is stated
+    assert "the Gaia data release is not named" in listed
+    assert "the WISE data release is not named" in listed
+    assert "Giorgini et al. 1996" in listed
