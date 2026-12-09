@@ -8,11 +8,14 @@ Every segment is lowercase ``a-z``, digits and ``_``, as ``hunt-register.schema.
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass
+from functools import cache
 from typing import get_args
 
 from app.contract.hunt_register_schema import HuntId
+from app.core.card.validate import SCHEMAS_DIR
 
 PREFIX = "hunt"
 # Relies on the generated type being Annotated[Literal[...], Field];
@@ -70,6 +73,24 @@ class HuntCode:
 
     def __str__(self) -> str:
         return ":".join((PREFIX, self.hunt_id, self.namespace, *self.parts))
+
+
+@cache
+def _words() -> dict[str, str | None]:
+    path = SCHEMAS_DIR.parent / "hunt-codes.json"
+    table = json.loads(path.read_text(encoding="utf-8"))
+    return {c["code"]: c["words"] for c in table["codes"]}
+
+
+def words(code: str) -> str:
+    """The words of ``code`` from ``shared/hunt-codes.json``, the only place they are written.
+    Raises ``HuntCodeError`` when the file has no words for it (a ``null`` row)."""
+    parsed = parse(code)
+    pattern = ":".join((PREFIX, "<id>", parsed.namespace, *parsed.parts))
+    found = _words().get(pattern)
+    if found is None:
+        raise HuntCodeError(f"no words for {pattern!r}")
+    return found
 
 
 def parse(code: str) -> HuntCode:

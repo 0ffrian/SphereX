@@ -1,0 +1,480 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "hunt-calibration.schema.json",
+  "title": "HuntCalibration",
+  "description": "The completeness and purity table of one hunt version (A22.10.4, issue #251): GET /v1/hunts/{hunt_id}/calibration. Shape choices in Q-534.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "calibration_id",
+    "hunt",
+    "hunt_version",
+    "scope",
+    "measured_at",
+    "fields",
+    "axes",
+    "covariates",
+    "curve",
+    "completeness",
+    "purity",
+    "threshold",
+    "gate",
+    "cost",
+    "method",
+    "provenance"
+  ],
+  "properties": {
+    "calibration_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hunt": {
+      "$ref": "hunt-register.schema.json#/definitions/HuntId"
+    },
+    "hunt_version": {
+      "$ref": "hunt-row.schema.json#/definitions/HuntVersion"
+    },
+    "scope": {
+      "$ref": "#/definitions/HuntCalibrationScope"
+    },
+    "measured_at": {
+      "$ref": "hunt-row.schema.json#/definitions/HuntUtcTime"
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/HuntCalibrationField"
+      },
+      "minItems": 1
+    },
+    "axes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/HuntCalibrationAxis"
+      },
+      "minItems": 1
+    },
+    "covariates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/HuntCalibrationCovariate"
+      },
+      "minItems": 1
+    },
+    "curve": {
+      "$ref": "#/definitions/HuntCalibrationCurve"
+    },
+    "completeness": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/HuntCalibrationBin"
+      },
+      "minItems": 1
+    },
+    "purity": {
+      "$ref": "#/definitions/HuntCalibrationPurity"
+    },
+    "threshold": {
+      "$ref": "#/definitions/HuntCalibrationThreshold"
+    },
+    "gate": {
+      "$ref": "#/definitions/HuntCalibrationGate"
+    },
+    "cost": {
+      "$ref": "#/definitions/HuntCalibrationCost"
+    },
+    "method": {
+      "$ref": "#/definitions/HuntCalibrationMethod"
+    },
+    "provenance": {
+      "$ref": "#/definitions/HuntCalibrationProvenance"
+    }
+  },
+  "definitions": {
+    "HuntCalibrationScope": {
+      "title": "HuntCalibrationScope",
+      "description": "reference_fields: the shipped table. patch: a table measured on one run's own patch (A22.10.2).",
+      "type": "string",
+      "enum": [
+        "reference_fields",
+        "patch"
+      ]
+    },
+    "HuntCalibrationField": {
+      "title": "HuntCalibrationField",
+      "description": "One field the injections ran on, with the first and last epoch it covers.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "moc",
+        "epochs"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "moc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "epochs": {
+          "type": "array",
+          "items": {
+            "$ref": "hunt-row.schema.json#/definitions/HuntDate"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "sectors": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "HuntCalibrationAxis": {
+      "title": "HuntCalibrationAxis",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "edges"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2
+        }
+      }
+    },
+    "HuntCalibrationCovariate": {
+      "title": "HuntCalibrationCovariate",
+      "description": "The injected range of one covariate; a row outside it has no value (R-30).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "range"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "range": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "HuntCalibrationCurve": {
+      "title": "HuntCalibrationCurve",
+      "description": "The fitted completeness curve (R-29). The parameter names depend on the form.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "params",
+        "band",
+        "n_bootstrap"
+      ],
+      "properties": {
+        "form": {
+          "type": "string",
+          "minLength": 1
+        },
+        "params": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "band": {
+          "type": "string",
+          "minLength": 1
+        },
+        "n_bootstrap": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "HuntCalibrationBin": {
+      "title": "HuntCalibrationBin",
+      "description": "One bin of injections. `bin` is the bin index on each axis, in the order of `axes`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bin",
+        "n_injected",
+        "n_recovered",
+        "rate",
+        "ci",
+        "interval"
+      ],
+      "properties": {
+        "bin": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 1
+        },
+        "n_injected": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "n_recovered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "ci": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "interval": {
+          "type": "string",
+          "enum": [
+            "wilson",
+            "jeffreys",
+            "agresti_coull",
+            "clopper_pearson"
+          ]
+        }
+      }
+    },
+    "HuntCalibrationControl": {
+      "title": "HuntCalibrationControl",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "n_searched",
+        "n_false",
+        "tuned_on"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "n_searched": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "n_false": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tuned_on": {
+          "type": "boolean"
+        }
+      }
+    },
+    "HuntCalibrationHeldOut": {
+      "title": "HuntCalibrationHeldOut",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cutoff",
+        "n_candidates",
+        "n_later_catalogued"
+      ],
+      "properties": {
+        "cutoff": {
+          "$ref": "hunt-row.schema.json#/definitions/HuntDate"
+        },
+        "n_candidates": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n_later_catalogued": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "HuntCalibrationPurity": {
+      "title": "HuntCalibrationPurity",
+      "description": "Purity from controls (A22.10.3). Held-out years are not required (R-25).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "controls",
+        "false_rate_range"
+      ],
+      "properties": {
+        "controls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/HuntCalibrationControl"
+          },
+          "minItems": 1
+        },
+        "false_rate_range": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "held_out": {
+          "$ref": "#/definitions/HuntCalibrationHeldOut"
+        }
+      }
+    },
+    "HuntCalibrationThreshold": {
+      "title": "HuntCalibrationThreshold",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statistic",
+        "value",
+        "bound"
+      ],
+      "properties": {
+        "statistic": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "number"
+        },
+        "bound": {
+          "type": "boolean"
+        }
+      }
+    },
+    "HuntCalibrationGate": {
+      "title": "HuntCalibrationGate",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "catalogue",
+        "n_expected",
+        "n_recovered",
+        "passed",
+        "inputs_hash"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "reference_fields",
+            "fixture",
+            "every_run"
+          ]
+        },
+        "catalogue": {
+          "type": "string",
+          "minLength": 1
+        },
+        "n_expected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n_recovered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "inputs_hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "HuntCalibrationCost": {
+      "title": "HuntCalibrationCost",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "machine_hours",
+        "download_gb"
+      ],
+      "properties": {
+        "machine_hours": {
+          "type": "number",
+          "minimum": 0
+        },
+        "download_gb": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "HuntCalibrationMethod": {
+      "title": "HuntCalibrationMethod",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seed",
+        "templates"
+      ],
+      "properties": {
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "templates": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "HuntCalibrationProvenance": {
+      "title": "HuntCalibrationProvenance",
+      "description": "Completeness and purity are model_dependent (A22.8.1).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tag",
+        "assumption"
+      ],
+      "properties": {
+        "tag": {
+          "type": "string",
+          "const": "model_dependent"
+        },
+        "assumption": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    }
+  }
+}

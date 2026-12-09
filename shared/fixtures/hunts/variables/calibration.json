@@ -1,0 +1,170 @@
+{
+  "calibration_id": "variables-1.0.0-fixture",
+  "hunt": "variables",
+  "hunt_version": "1.0.0",
+  "scope": "reference_fields",
+  "measured_at": "2026-11-16T12:00:00Z",
+  "fields": [
+    {
+      "name": "Synthetic fixture field",
+      "moc": "fixture:moc-variables",
+      "epochs": [
+        "2018-01-01",
+        "2025-01-01"
+      ]
+    }
+  ],
+  "axes": [
+    {
+      "key": "expected_snr",
+      "edges": [
+        5,
+        10,
+        20,
+        50,
+        100
+      ]
+    },
+    {
+      "key": "period_d",
+      "edges": [
+        0.05,
+        100
+      ]
+    }
+  ],
+  "covariates": [
+    {
+      "key": "period_d",
+      "range": [
+        0.05,
+        100
+      ]
+    },
+    {
+      "key": "n_epochs",
+      "range": [
+        40,
+        1200
+      ]
+    }
+  ],
+  "curve": {
+    "form": "logistic in log10(expected_snr)",
+    "params": {
+      "x50": 1.0,
+      "width": 0.1,
+      "plateau": 0.94
+    },
+    "band": "bootstrap 16 to 84%",
+    "n_bootstrap": 1000
+  },
+  "completeness": [
+    {
+      "bin": [
+        0,
+        0
+      ],
+      "n_injected": 200,
+      "n_recovered": 60,
+      "rate": 0.3,
+      "ci": [
+        0.24,
+        0.37
+      ],
+      "interval": "wilson"
+    },
+    {
+      "bin": [
+        1,
+        0
+      ],
+      "n_injected": 200,
+      "n_recovered": 140,
+      "rate": 0.7,
+      "ci": [
+        0.63,
+        0.76
+      ],
+      "interval": "wilson"
+    },
+    {
+      "bin": [
+        2,
+        0
+      ],
+      "n_injected": 200,
+      "n_recovered": 180,
+      "rate": 0.9,
+      "ci": [
+        0.85,
+        0.93
+      ],
+      "interval": "wilson"
+    },
+    {
+      "bin": [
+        3,
+        0
+      ],
+      "n_injected": 200,
+      "n_recovered": 188,
+      "rate": 0.94,
+      "ci": [
+        0.9,
+        0.97
+      ],
+      "interval": "wilson"
+    }
+  ],
+  "purity": {
+    "controls": [
+      {
+        "name": "magnitudes shuffled at fixed times",
+        "n_searched": 50000,
+        "n_false": 95,
+        "tuned_on": false
+      },
+      {
+        "name": "constant stars",
+        "n_searched": 50000,
+        "n_false": 130,
+        "tuned_on": false
+      }
+    ],
+    "false_rate_range": [
+      0.0019,
+      0.0026
+    ],
+    "held_out": {
+      "cutoff": "2023-01-01",
+      "n_candidates": 100,
+      "n_later_catalogued": 70
+    }
+  },
+  "threshold": {
+    "statistic": "max over the search grid of the control runs",
+    "value": 20.0,
+    "bound": false
+  },
+  "gate": {
+    "kind": "reference_fields",
+    "catalogue": "Synthetic fixture catalogue",
+    "n_expected": 300,
+    "n_recovered": 270,
+    "passed": true,
+    "inputs_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "cost": {
+    "machine_hours": 10.0,
+    "download_gb": 40.0
+  },
+  "method": {
+    "seed": 1,
+    "templates": "synthetic fixture templates"
+  },
+  "provenance": {
+    "tag": "model_dependent",
+    "assumption": "synthetic fixture: placeholder values, no injections were run"
+  }
+}
