@@ -91,6 +91,13 @@ def test_no_table_is_a_refusal(api: TestClient, hunt_id: str) -> None:
     }
 
 
+def test_the_route_reads_its_words_from_the_shared_file(
+    api: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setitem(codes._words(), "hunt:<id>:calibration:none", "words from the file")
+    assert api.get("/v1/hunts/asteroids/calibration").json()["detail"] == "words from the file"
+
+
 def test_the_refusal_words_are_the_shared_ones() -> None:
     table = json.loads((SHARED / "hunt-codes.json").read_text(encoding="utf-8"))
     words = {c["code"]: c["words"] for c in table["codes"]}
@@ -132,6 +139,15 @@ BAD = {
     "one control, two ends": _edit(lambda t: t["purity"]["controls"].pop()),
     "held out over": _edit(lambda t: t["purity"]["held_out"].update(n_later_catalogued=101)),
     "gate over": _edit(lambda t: t["gate"].update(n_recovered=301)),
+    "rate is not recovered over injected": _edit(lambda t: t["completeness"][0].update(rate=0.31)),
+    "range end is not the controls' rate": _edit(
+        lambda t: t["purity"].update(false_rate_range=[0.0019, 0.0030])
+    ),
+    "epochs out of order": _edit(
+        lambda t: t["fields"][0].update(epochs=["2025-01-01", "2018-01-01"])
+    ),
+    "axis key twice": _edit(lambda t: t["axes"][1].update(key="expected_snr")),
+    "covariate key twice": _edit(lambda t: t["covariates"][1].update(key="period_d")),
 }
 
 
@@ -149,6 +165,8 @@ def test_a_defective_table_is_never_sent_and_keeps_the_register(
 
 
 def test_every_committed_table_loads() -> None:
+    # Guards the first table HN-4 commits: it passes while no table is committed, and fails
+    # the day a committed table is wrong, in schema, hunt, version or consistency.
     assets = BACKEND_DIR / "assets"
     versions = {h["id"]: h["version"] for h in register()}
     for path in (assets / "hunts").glob("*/calibration-*.json"):

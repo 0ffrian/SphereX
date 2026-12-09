@@ -10,6 +10,8 @@ from typing import Any
 from app.core.card.validate import ContractViolation, check
 
 SCHEMA = "hunt-calibration.schema.json"
+# Rates are written rounded; this is the room that leaves (4 decimals, Q-534 point 6).
+RATE_TOLERANCE = 1e-4
 
 
 def table_path(assets_dir: Path, hunt_id: str, version: str) -> Path:
@@ -24,6 +26,14 @@ def _defects(table: dict[str, Any]) -> list[str]:
     for axis in axes:
         if any(a >= b for a, b in zip(axis["edges"], axis["edges"][1:], strict=False)):
             found.append(f"axis {axis['key']} has edges that do not increase")
+    for name, entries in (("axis", axes), ("covariate", table["covariates"])):
+        keys = [e["key"] for e in entries]
+        found.extend(
+            f"{name} key {k} is used twice" for k in sorted(set(keys)) if keys.count(k) > 1
+        )
+    for field in table["fields"]:
+        if field["epochs"][0] > field["epochs"][1]:
+            found.append(f"field '{field['name']}' has epochs out of order")
     for covariate in table["covariates"]:
         if covariate["range"][0] > covariate["range"][1]:
             found.append(f"covariate {covariate['key']} has a reversed range")
@@ -38,12 +48,23 @@ def _defects(table: dict[str, Any]) -> list[str]:
         low, high = entry["ci"]
         if not low <= entry["rate"] <= high:
             found.append(f"bin {index} has its rate outside its interval")
+        if (
+            entry["n_injected"]
+            and abs(entry["rate"] - entry["n_recovered"] / entry["n_injected"]) > RATE_TOLERANCE
+        ):
+            found.append(f"bin {index} has a rate that is not n_recovered / n_injected")
     purity = table["purity"]
     if purity["false_rate_range"][0] > purity["false_rate_range"][1]:
         found.append("false_rate_range is reversed")
     for control in purity["controls"]:
         if control["n_false"] > control["n_searched"]:
             found.append(f"control '{control['name']}' has more false than searched")
+    rates = [c["n_false"] / c["n_searched"] for c in purity["controls"] if c["n_searched"]]
+    if rates and any(
+        abs(end - observed) > RATE_TOLERANCE
+        for end, observed in zip(purity["false_rate_range"], (min(rates), max(rates)), strict=True)
+    ):
+        found.append("false_rate_range does not match the controls' n_false / n_searched")
     if len(purity["controls"]) == 1 and len(set(purity["false_rate_range"])) > 1:
         found.append("one control but two ends of false_rate_range")
     held_out = purity.get("held_out")

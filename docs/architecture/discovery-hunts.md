@@ -373,7 +373,7 @@ All of this section is **Proposed** (R-11 decides the Measured-only rule in it).
 
 `/v1/runs/{run_id}/results` (the asteroid results) is unchanged. H4's rows route answers the same merged rows in the row shape.
 
-**Errors:** 422 `hunt:unknown`; 422 `hunt:disabled` (names the reason); 422 `hunt:none`; 404 `hunt_not_in_run`; 404 `row_not_found`; 409 `hunt_not_done`; 404 `route_not_available`; existing scan errors unchanged.
+**Errors:** 422 `hunt:unknown`; 422 `hunt:disabled` (names the reason); 422 `hunt:none`; 404 `hunt_not_in_run`; 404 `row_not_found`; 409 `hunt_not_done`; 404 `route_not_available`; 404 `hunt:<id>:calibration:none` (no table ships for the running version); existing scan errors unchanged.
 
 #### A22.7.2 The run record with hunts
 

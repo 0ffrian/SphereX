@@ -165,6 +165,6 @@
   },
   "provenance": {
     "tag": "model_dependent",
-    "assumption": "synthetic fixture: synthetic signals added to real data in these fields"
+    "assumption": "synthetic fixture: placeholder values, no injections were run"
   }
 }

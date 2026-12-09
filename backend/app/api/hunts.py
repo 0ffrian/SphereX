@@ -18,7 +18,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import Response
 
 from app.api.deps import get_ctx
-from app.core.card.validate import check
+from app.core.card.validate import ContractViolation, check
 from app.core.hunts import calibration, codes
 from app.core.hunts.register import SCHEMA, register
 from app.errors import ApiError
@@ -73,11 +73,8 @@ def route_not_available(row_id: str) -> ApiError:
 def calibration_none(hunt_id: str) -> ApiError:
     """No table ships for the running version. The error is the A22.7.4 code and the detail its
     words in ``shared/hunt-codes.json`` (Q-534)."""
-    return ApiError(
-        404,
-        codes.calibration(hunt_id, "none"),
-        "Completeness not measured for this hunt yet.",
-    )
+    code = codes.calibration(hunt_id, "none")
+    return ApiError(404, code, codes.words(code))
 
 
 def check_hunts(hunt_ids: Sequence[str]) -> None:
@@ -105,7 +102,7 @@ def _json(body: Any) -> Response:
 def _calibration_ref(assets_dir: Path, hunt: dict[str, Any]) -> dict[str, str] | None:
     try:
         table = calibration.load_shipped(assets_dir, hunt["id"], hunt["version"])
-    except Exception:
+    except (ContractViolation, ValueError, OSError):
         # A defective table hides its own reference only, never the whole register.
         log.error("bad calibration table for %s", hunt["id"], exc_info=True)
         return None
