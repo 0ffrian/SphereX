@@ -10,6 +10,8 @@ import re
 import shutil
 from pathlib import Path
 
+import pytest
+
 from app.core.hunts.bundle_provenance import (
     BUNDLE_FILES,
     ExternalQuery,
@@ -158,6 +160,19 @@ def test_a_missing_template_is_listed(tmp_path: Path) -> None:
     prov = json.loads(files["provenance.json"])
     assert "method.md: asteroids: no methods template" in prov["missing"]
     assert "No methods template exists for hunt `asteroids`" in files["method.md"].decode()
+
+
+@pytest.mark.parametrize("bad", ["Cost: $5 and $ alone", "Unknown $nope placeholder"])
+def test_a_broken_template_does_not_fail_the_export(tmp_path: Path, bad: str) -> None:
+    assets = tmp_path / "assets"
+    shutil.copytree(Sources().assets, assets)
+    (assets / "asteroids" / "method.md.tmpl").write_text(bad, encoding="utf-8")
+    files = build_bundle_files(RUN, REGISTER, QUERIES, Sources(assets=assets))
+    prov = json.loads(files["provenance.json"])
+    assert "method.md: asteroids: methods template is broken" in prov["missing"]
+    assert (
+        "The methods template cannot be filled for hunt `asteroids`" in files["method.md"].decode()
+    )
 
 
 # ----------------------------------------------------------------------------- controls (#248)

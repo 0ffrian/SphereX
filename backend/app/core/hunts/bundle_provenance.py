@@ -30,7 +30,7 @@ from pathlib import Path
 from string import Template
 from typing import Any
 
-import yaml  # type: ignore[import-untyped,unused-ignore]  # PyYAML comes with astropy
+import yaml
 
 PROVENANCE_SCHEMA = "bundle-provenance/1"
 BUNDLE_FILES = ("provenance.json", "method.md", "cite.md")
@@ -262,6 +262,13 @@ def _controls(
     return f"calibration table {cal} ({tag}): control runs {runs}; false-hit rate {rate}", None
 
 
+def _no_template(entry: Mapping[str, Any], hunt: Mapping[str, Any], why: str) -> str:
+    return (
+        f"### {entry['title']}\n\n{why} for hunt `{hunt['id']}`"
+        f" (version {hunt['version']}); no methods paragraph was written.\n"
+    )
+
+
 def _method_section(
     run: Mapping[str, Any],
     hunt: Mapping[str, Any],
@@ -279,10 +286,8 @@ def _method_section(
             f"{hunt_id}: not in the register",
         )
     if not template_path.is_file():
-        return (
-            f"### {entry['title']}\n\nNo methods template exists for hunt `{hunt_id}`"
-            f" (version {hunt['version']}); no methods paragraph was written.\n",
-            f"{hunt_id}: no methods template",
+        return _no_template(entry, hunt, "No methods template exists"), (
+            f"{hunt_id}: no methods template"
         )
     synthetic = _is_synthetic(run, entry)
     cal = hunt.get("calibration_id")
@@ -305,7 +310,14 @@ def _method_section(
             else ""
         ),
     }
-    text = Template(template_path.read_text(encoding="utf-8")).substitute(values)
+    try:
+        text = Template(template_path.read_text(encoding="utf-8")).substitute(values)
+    except (KeyError, ValueError):
+        # A typo or a stray "$" in a template must not fail the whole export: the hunt is
+        # written as having no template and listed in ``missing``.
+        return _no_template(entry, hunt, "The methods template cannot be filled"), (
+            f"{hunt_id}: methods template is broken"
+        )
     return text.rstrip("\n").replace(" \n", "\n") + "\n", controls_gap
 
 

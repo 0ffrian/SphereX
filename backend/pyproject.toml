@@ -15,6 +15,7 @@ dependencies = [
     # Validates /card and /render-params replies against shared/schemas (Q-40, issue #5).
     "jsonschema==4.26.0",
     "referencing==0.37.0",  # imported directly by core/card/validate.py
+    "pyyaml==6.0.3",  # imported directly by core/hunts/bundle_provenance.py (also an astropy dependency)
     "anyio==4.15.1",  # imported directly by api/objects.py (event streams, issue #41)
 ]
 
@@ -56,5 +57,5 @@ strict = true
 files = ["app", "scripts"]
 
 [[tool.mypy.overrides]]
-module = ["astropy.*", "jsonschema.*"]
+module = ["astropy.*", "jsonschema.*", "yaml.*"]
 ignore_missing_imports = true
