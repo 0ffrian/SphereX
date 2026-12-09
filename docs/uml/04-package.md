@@ -24,7 +24,7 @@ flowchart TB
       BSky["app/core/sky : surveys, healpix, bake (HiPS to equirect), scripts/sky_mirror, sky_bake : prototype, no D-17 owner yet (Q-87, D-35)"]
       BComp["app/core/composite : config, select, grid, service (SPHEREx false colour) : prototype, no D-17 owner yet (Q-92, Q-94)"]
       BTrack["/path, /track.ecsv, track writer (A19, to build, on PR #53's path search) : Kevin"]
-      BArea["app/core/area : frames, dots, clean, join, match, export ; /v1/areas (A17, to build) : Kevin"]
+      BArea["app/core/area : frames, dots, clean, join, match, export ; /v1/areas (A17, to build), limits (hunt H4 stages A2 and A3, A22.9.4, issue #223) : Kevin"]
     end
 
     subgraph Frontend["frontend/ (Vite + TS + React) : owners per package"]
