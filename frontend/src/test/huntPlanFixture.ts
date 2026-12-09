@@ -47,7 +47,7 @@ export const FIXTURE_PLAN: HuntPlan = {
       coverage: {
         squares_covered: 0,
         squares_total: 35,
-        not_covered: [{ code: 'hunt:slow_movers:not_covered:patch:outside_footprint' }],
+        not_covered: [{ square: 1, code: 'hunt:slow_movers:not_covered:patch:outside_footprint' }],
       },
     }),
     entry('transients', '1.0.0', 10 * 60, 0.01, ['ALeRCE', 'Lasair', 'TNS'], {
@@ -55,7 +55,7 @@ export const FIXTURE_PLAN: HuntPlan = {
       coverage: {
         squares_covered: 25,
         squares_total: 35,
-        not_covered: [{ code: 'hunt:transients:not_covered:patch:south_of_ztf' }],
+        not_covered: [{ square: 1, code: 'hunt:transients:not_covered:patch:south_of_ztf' }],
       },
     }),
     entry('dark_companions', '0.0.0', null, null, [], {

@@ -8,6 +8,7 @@ import type { HuntEntry, HuntPlanEntry } from './huntsApi';
 // the backend computes it; the plan has per-hunt `estimate_s` only, so the picker applies the
 // mock-up's two factors (`mockup/discovery-hunts.html`, `upd()`). Replace with the backend's own
 // run-level estimate for the ticked set when HN-1 provides one.
+// null is the "[verify] constant unset" switch: the estimate then refuses (returns null).
 /** Light-lane slowdown from sharing archives with the heavy lane. [verify] */
 export const LIGHT_CONTENTION: number | null = 1.1;
 /** The share of the shorter lane that always adds to the heavy one. [verify] */

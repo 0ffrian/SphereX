@@ -50,15 +50,21 @@ interface RowModel {
   code: string | undefined;
 }
 
-const percentNotCovered = (c: HuntPlanEntry['coverage']): number | undefined =>
-  c?.squares_total && c.squares_covered !== undefined
-    ? Math.round((100 * (c.squares_total - c.squares_covered)) / c.squares_total)
-    : undefined;
+const percentNotCovered = (c: HuntPlanEntry['coverage']): number | undefined => {
+  if (c?.squares_total && c.squares_covered !== undefined)
+    return Math.round((100 * (c.squares_total - c.squares_covered)) / c.squares_total);
+  // A catalogue hunt (`ScanMocCoverage`) sends no squares, only the covered share.
+  if (c?.covered_fraction !== undefined) return Math.round(100 * (1 - c.covered_fraction));
+  return undefined;
+};
 
 function buildRow(hunt: HuntEntry, plan: HuntPlanEntry | undefined): RowModel {
   const ctx = { releases: hunt.releases, percent: percentNotCovered(plan?.coverage) };
   const group = groupOf(hunt);
   const firstGap = plan?.coverage?.not_covered?.[0]?.code;
+  // A catalogue hunt (MOC coverage) has no `not_covered[]`: its gap code rides on the plan's `reason`.
+  const partialGap =
+    firstGap ?? (plan?.reason?.split(':')[2] === 'not_covered' ? plan.reason : undefined);
   const registerOff = hunt.availability.state === 'disabled';
   // The plan's word wins (A22.3.2); a hunt the plan does not list, or the register disables, cannot run.
   const cannot = !plan || plan.state === 'disabled' || plan.state === 'not_covered' || registerOff;
@@ -84,11 +90,11 @@ function buildRow(hunt: HuntEntry, plan: HuntPlanEntry | undefined): RowModel {
   if (plan.estimate_s === null || plan.download_bytes === null) {
     // R-17: offline with no cached count. Said in the spec's words, not as a code.
     status = { text: 'Size not known offline.', tone: 'warn' };
-  } else if (plan.state === 'partial' && firstGap) {
-    code = firstGap;
-    const more = (plan.coverage?.not_covered?.length ?? 1) - 1;
+  } else if (plan.state === 'partial' && partialGap) {
+    code = partialGap;
+    const more = Math.max((plan.coverage?.not_covered?.length ?? 1) - 1, 0);
     status = {
-      text: huntWords(firstGap, ctx) + (more > 0 ? ` ${more} more not covered.` : ''),
+      text: huntWords(partialGap, ctx) + (more > 0 ? ` ${more} more not covered.` : ''),
       tone: 'warn',
     };
   } else if (plan.reason) {

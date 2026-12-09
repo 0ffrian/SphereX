@@ -166,16 +166,22 @@ describe('a row that can be ticked never says "not available" (A22.3.2 point 4)'
     expect(text('hunt-row-variables')).toContain('The sample is limited in this patch.');
     expect(text('hunt-row-variables')).not.toContain(GENERIC_WORDS);
   });
-  it('shows no status line for an archive or known_check reason it cannot word', async () => {
-    await show(
-      withPlan('cold_worlds', { state: 'ready', reason: 'hunt:cold_worlds:archive:irsa' }),
-    );
-    await show(withPlan('ir_excess', { state: 'ready', reason: 'hunt:ir_excess:known_check:vsx' }));
-    for (const id of ['ir_excess']) {
+  it.each([
+    ['cold_worlds', 'hunt:cold_worlds:archive:irsa'],
+    ['ir_excess', 'hunt:ir_excess:known_check:vsx'],
+  ])(
+    'shows no status line for the %s reason it cannot word, only the releases',
+    async (id, reason) => {
+      await show(withPlan(id, { state: 'ready', reason }));
       expect(box(id).disabled).toBe(false);
-      expect(text(`hunt-row-${id}`)).not.toContain(GENERIC_WORDS);
-    }
-  });
+      const row = text(`hunt-row-${id}`);
+      expect(row).not.toContain(GENERIC_WORDS);
+      const hunt = FIXTURE_REGISTER.find((h) => h.id === id)!;
+      expect(hunt.releases.length).toBeGreaterThan(0);
+      for (const r of hunt.releases) expect(row).toContain(r);
+      expect(row).not.toMatch(/limited|not covered|Size not known|returns known objects/);
+    },
+  );
   it('invents no code for an Experimental row whose plan sent none', async () => {
     await show(withPlan('dimmers', { reason: undefined }));
     expect(text('hunt-row-dimmers')).toContain('returns known objects only');
@@ -196,6 +202,19 @@ describe('a new plan', () => {
 describe('words of the partial and experimental rows', () => {
   it('words a partial catalogue hunt with the share of the patch not covered', async () => {
     await show();
+    expect(text('hunt-row-transients')).toContain(
+      "29% of the patch not covered: south of ZTF's reach.",
+    );
+  });
+  it('words a partial catalogue row (moc_url + covered_fraction) with the share not covered', async () => {
+    await show(
+      withPlan('transients', {
+        state: 'partial',
+        coverage: { moc_url: 'https://example.invalid/moc.fits', covered_fraction: 0.71 },
+        reason: 'hunt:transients:not_covered:patch:south_of_ztf',
+      }),
+    );
+    expect(box('transients').disabled).toBe(false);
     expect(text('hunt-row-transients')).toContain(
       "29% of the patch not covered: south of ZTF's reach.",
     );
