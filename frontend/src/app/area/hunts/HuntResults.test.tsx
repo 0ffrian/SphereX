@@ -130,7 +130,7 @@ describe('HuntResults', () => {
     draw('active_asteroids');
     const u = h.q('[data-testid="hunt-unavailable"]')!;
     expect(u.textContent).toContain('Not covered');
-    for (const n of [0, 1, 2, 3]) expect(u.textContent).toContain(`Square ${n} not covered`);
+    for (const n of [1, 2, 3, 4]) expect(u.textContent).toContain(`Square ${n} not covered`);
     expect(h.q('[data-testid="hunt-totals"]')).toBeNull();
     expect(h.text()).not.toMatch(/\b0 candidates|nothing found/i);
   });
