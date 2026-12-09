@@ -1,4 +1,4 @@
-"""The bundle's provenance.json, method.md and cite.md (A22.7.5, R-39, R-40; issue #248, Q-535).
+"""The bundle's provenance.json, method.md and cite.md (A22.7.5, R-39, R-40; issue #248, Q-536).
 
 Three files written from a run record, byte for byte the same for the same inputs:
 
@@ -17,7 +17,7 @@ text, a pinned version) is **left out and listed** as missing, in cite.md ("Not 
 provenance.json (``missing``). No wall-clock time is read: the only times are those in the inputs.
 
 Where the external-query log comes from is not decided here: the hunt engine (HN-1, HN-4) fills a
-list of :class:`ExternalQuery` and passes it in (Q-535).
+list of :class:`ExternalQuery` and passes it in (Q-536).
 """
 
 from __future__ import annotations
@@ -60,7 +60,7 @@ _STATE_WORDS = {
 class ExternalQuery:
     """One request the run made to an outside service.
 
-    ASSUMPTION (Q-535): the run record holds no query log and no cache keys, so this is the
+    ASSUMPTION (Q-536): the run record holds no query log and no cache keys, so this is the
     smallest shape A22.7.5 asks for (URL, parameters, ``fetched_at``, cache key); ``hunt`` is the
     hunt id the query served, or None for one shared by the run. ``params`` values are plain JSON
     scalars.

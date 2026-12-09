@@ -1,8 +1,8 @@
 # Decisions: Discovery hunts
 
-> **Part of:** the decision log ([index](README.md)) · **Holds:** the decisions of [A22.15](../architecture/discovery-hunts.md#a2215-decisions) (R-0 to R-28, R-51 to R-54 and the PD rows), registered by HN-0 (issue #203) as Q-487 to Q-528; Q-529 is the register of issue #221, Q-530 the row shape of issue #224, Q-531 the codes of issue #222, Q-532 the frame limit and sort of issue #223, Q-533 the run and plan shapes of issue #245, Q-534 the calibration table of issue #251 and Q-535 the bundle files of issue #248 · **Authority:** highest; an entry here wins over [rendering/](../rendering/README.md) and [architecture/](../architecture/README.md) (see the index for precedence)
+> **Part of:** the decision log ([index](README.md)) · **Holds:** the decisions of [A22.15](../architecture/discovery-hunts.md#a2215-decisions) (R-0 to R-28, R-51 to R-54 and the PD rows), registered by HN-0 (issue #203) as Q-487 to Q-528; Q-529 is the register of issue #221, Q-530 the row shape of issue #224, Q-531 the codes of issue #222, Q-532 the frame limit and sort of issue #223, Q-533 the run and plan shapes of issue #245, Q-534 the calibration table of issue #251 and Q-536 the bundle files of issue #248 · **Authority:** highest; an entry here wins over [rendering/](../rendering/README.md) and [architecture/](../architecture/README.md) (see the index for precedence)
 
-Each entry except Q-529 to Q-535 is the A22.15 row **verbatim**, so where wording is later corrected, correct both. **Not registered yet:** R-29 to R-49 (they wait for V37, ticket #195; HN-0 registers them when it closes), R-50 (a process note, not a decision), and PD-1 and PD-2 (superseded by R-0). Cross-references inside the text (R-n, PD-n) stay as written; the table below maps them to their IDs.
+Each entry except Q-529 to Q-536 is the A22.15 row **verbatim**, so where wording is later corrected, correct both. **Not registered yet:** R-29 to R-49 (they wait for V37, ticket #195; HN-0 registers them when it closes), R-50 (a process note, not a decision), and PD-1 and PD-2 (superseded by R-0). Cross-references inside the text (R-n, PD-n) stay as written; the table below maps them to their IDs.
 
 ## Map from A22.15 to this log
 
@@ -208,9 +208,9 @@ Each entry except Q-529 to Q-535 is the A22.15 row **verbatim**, so where wordin
 
 | ID | Decision | Owner | Status |
 |---|---|---|---|
-| Q-535 | **Bundle files `provenance.json`, `method.md` and `cite.md`: shapes the spec does not state** ([A22.7.5](../architecture/discovery-hunts.md#a2275-export-formats-and-the-reproducibility-bundle), R-39, R-40): the six points below. Atish and Kevin to confirm before HN-4 wires the writer into the export. | Kevin, Atish | Open (built) |
+| Q-536 | **Bundle files `provenance.json`, `method.md` and `cite.md`: shapes the spec does not state** ([A22.7.5](../architecture/discovery-hunts.md#a2275-export-formats-and-the-reproducibility-bundle), R-39, R-40): the six points below. Atish and Kevin to confirm before HN-4 wires the writer into the export. | Kevin, Atish | Open (built) |
 
-### Q-535 points
+### Q-536 points
 
 1. **The query log is an input, not part of the run.** The run record has no external-query log and no cache keys (A22.7.2), and the schema is not changed. `core/hunts/bundle_provenance.py` takes a list of `ExternalQuery` (`url`, `params`, `fetched_at`, `cache_key`, and `hunt` or null) as a separate argument. Where the real log comes from (the hunt engine, HN-1 and HN-4) is not decided here; with no list, `provenance.json` has an empty `external_queries` and says so in `missing`. Queries are sorted by `fetched_at`, URL, cache key and hunt, so the order given does not matter. **The calibration tables are an input too** (a map from calibration id to table): the run holds only the id (A22.7.2), and the controls that `method.md` describes (each control run, its false hits and searched count, the false-hit rate range) are in the table. A hunt whose table is not given, or is another hunt's, has its id named without controls and is listed in `missing`.
 2. **Determinism.** The files read no clock. Keys are sorted, JSON uses two-space indent, every file is UTF-8 with one final newline.

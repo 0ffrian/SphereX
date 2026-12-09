@@ -27,7 +27,7 @@ from tests.test_hunt_fixtures import CLAIMS, HUNTS_DIR, REGISTER, _load
 RUN = _load(HUNTS_DIR / "run.json")
 ROOT = HUNTS_DIR.parents[2]
 
-# A small synthetic query log: the run record holds none (Q-535).
+# A small synthetic query log: the run record holds none (Q-536).
 QUERIES = [
     ExternalQuery(
         url="https://example.org/fixture/tap",
