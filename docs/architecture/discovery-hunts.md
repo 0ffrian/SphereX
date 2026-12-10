@@ -130,6 +130,8 @@ Replaces the single-purpose offer card of state 3 for a Discovery scan. Known ob
 - **Minimised:** the island pill reads "Discovery · 3 of 6 hunts done" (**Proposed**; today "Discovery · Square 7 of 15").
 - **Closing the card does not stop the scan** (as built).
 
+**Status (issue #246):** the hunt rows are built in `frontend/src/app/area/hunts/HuntRows.tsx` (words in `huntRowWords.ts`) against the run fixture `shared/fixtures/hunts/run.json` only; no route fills `hunts[]` yet. `ScanCard` takes an optional `onOpenHuntResults(huntId)`; nothing passes it yet, so until the results card is wired (HN-3) a done row is plain text. A hunt counts as a pixel hunt when its progress unit is squares or its coverage counts squares. The pill is `HUNTS_PILL` (still Proposed).
+
 #### A22.3.4 Step 4: results by hunt
 
 - **Header:** "Discovery", subtitle "Scan · 12.0° × 7.2° · 6 hunts".

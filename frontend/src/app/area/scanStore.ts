@@ -8,6 +8,7 @@
 // nothing about a square is guessed here.
 import { create } from 'zustand';
 import type { RunProgress } from '@/contract';
+import { HUNTS_PILL } from './hunts/huntRowWords';
 import { failureText } from './liveJobStore';
 import {
   getScanApi,
@@ -373,6 +374,9 @@ export function scanMiniTitle(v: ScanView | null): string | null {
   const n = r.squares.length;
   if (isFinished(r.state)) return `${flow} · Scan ${r.state === 'done' ? 'done' : r.state}`;
   if (r.state === 'paused') return `${flow} · Paused`;
+  // A run with hunts counts its hunts (A22.3.3, Proposed); the wording is `HUNTS_PILL`.
+  if (r.hunts?.length)
+    return HUNTS_PILL(r.hunts.filter((h) => h.state === 'done').length, r.hunts.length);
   const cur = r.squares.find((s) => s.state === 'running');
   return cur ? `${flow} · Square ${cur.index} of ${n}` : `${flow} · Scanning`;
 }
