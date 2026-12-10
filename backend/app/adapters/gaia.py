@@ -8,6 +8,7 @@ tried first, ESA second; both serve the same columns. Positions are ICRS at ``re
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from app.adapters import tap
@@ -303,3 +304,186 @@ def astro_near(
 
     served = ctx.cache.fetch(key, live, refresh=refresh)
     return parse_astro(served.entry.body), served
+
+
+# --- the H8 sample: quality cuts in the query, a count first (issue #228, A22.5 step 2, R-6) ---
+# The area box has great-circle edges (Q-400 (1)), so its four corners as an ADQL POLYGON select
+# exactly the box and need no special case at RA = 0. Checked 10 Dec 2026: IRSA answered a 0.1 deg
+# box and a 1 deg box across RA = 0 within seconds; the ESA archive timed out on both counts
+# (about 60 s), so the mirror fallback is a weak one for patches.
+SAMPLE_COLUMNS = (
+    "source_id",
+    "ra",
+    "dec",
+    "ref_epoch",
+    "parallax",
+    "parallax_error",
+    "pmra",
+    "pmra_error",
+    "pmdec",
+    "pmdec_error",
+    "ruwe",
+    "astrometric_excess_noise_sig",
+    "phot_g_mean_mag",
+    "bp_rp",
+    "radial_velocity",
+    "radial_velocity_error",
+    # The inputs of the Lindegren et al. 2021 zero-point: 5-parameter solutions carry
+    # ``nu_eff_used_in_astrometry``, 6-parameter ones ``pseudocolour``.
+    "nu_eff_used_in_astrometry",
+    "pseudocolour",
+    "ecl_lat",
+    "astrometric_params_solved",
+)
+# Bump when SAMPLE_COLUMNS or the query shape changes, so an older cached body is never read.
+SAMPLE_COLS_TAG = "h8-1"
+COUNT_COLUMNS = ("n",)
+
+
+@dataclass(frozen=True)
+class GaiaSampleStar:
+    source_id: str
+    ra: float  # deg, ICRS at ref_epoch
+    dec: float
+    ref_epoch: float
+    parallax_mas: float | None  # as published, before the zero-point
+    parallax_error_mas: float | None
+    pmra_mas_yr: float | None
+    pmra_error_mas_yr: float | None
+    pmdec_mas_yr: float | None
+    pmdec_error_mas_yr: float | None
+    ruwe: float | None
+    excess_noise_sig: float | None
+    g_mag: float | None
+    bp_rp: float | None
+    rv_km_s: float | None
+    rv_error_km_s: float | None
+    nu_eff: float | None  # um^-1, 5-parameter solutions
+    pseudocolour: float | None  # um^-1, 6-parameter solutions
+    ecl_lat: float | None  # deg
+    params_solved: int | None  # 31 (5 parameters) or 95 (6 parameters)
+
+
+def parse_sample(body: bytes) -> list[GaiaSampleStar]:
+    out: list[GaiaSampleStar] = []
+    for r in tap.read_csv(body, SAMPLE_COLUMNS):
+        epoch = tap.opt_float(r["ref_epoch"])
+        solved = tap.opt_float(r["astrometric_params_solved"])
+        out.append(
+            GaiaSampleStar(
+                source_id=r["source_id"],
+                ra=float(r["ra"]),
+                dec=float(r["dec"]),
+                ref_epoch=DR3_EPOCH_JYEAR if epoch is None else epoch,
+                parallax_mas=tap.opt_float(r["parallax"]),
+                parallax_error_mas=tap.opt_float(r["parallax_error"]),
+                pmra_mas_yr=tap.opt_float(r["pmra"]),
+                pmra_error_mas_yr=tap.opt_float(r["pmra_error"]),
+                pmdec_mas_yr=tap.opt_float(r["pmdec"]),
+                pmdec_error_mas_yr=tap.opt_float(r["pmdec_error"]),
+                ruwe=tap.opt_float(r["ruwe"]),
+                excess_noise_sig=tap.opt_float(r["astrometric_excess_noise_sig"]),
+                g_mag=tap.opt_float(r["phot_g_mean_mag"]),
+                bp_rp=tap.opt_float(r["bp_rp"]),
+                rv_km_s=tap.opt_float(r["radial_velocity"]),
+                rv_error_km_s=tap.opt_float(r["radial_velocity_error"]),
+                nu_eff=tap.opt_float(r["nu_eff_used_in_astrometry"]),
+                pseudocolour=tap.opt_float(r["pseudocolour"]),
+                ecl_lat=tap.opt_float(r["ecl_lat"]),
+                params_solved=None if solved is None else int(solved),
+            )
+        )
+    return out
+
+
+def parse_count(body: bytes) -> int:
+    rows = tap.read_csv(body, COUNT_COLUMNS)
+    if len(rows) != 1:
+        raise ValueError(f"a count query answers one row, got {len(rows)}")
+    return int(rows[0]["n"])
+
+
+def polygon_text(corners: Sequence[tuple[float, float]]) -> str:
+    """``(ra, dec)`` corners as the ADQL POLYGON argument list, at the cache's precision."""
+    return ",".join(f"{norm_ra(ra)},{norm_dec(dec)}" for ra, dec in corners)
+
+
+def sample_where(corners: Sequence[tuple[float, float]], clauses: Sequence[str]) -> str:
+    inside = f"1=CONTAINS(POINT('ICRS',ra,dec),POLYGON('ICRS',{polygon_text(corners)}))"
+    return " AND ".join([inside, *clauses])
+
+
+def sample_key(
+    corners: Sequence[tuple[float, float]], clauses: Sequence[str], *, what: str, top: int | None
+) -> CacheKey:
+    return CacheKey.make(
+        SOURCE,
+        RELEASE,
+        what=what,
+        cols=SAMPLE_COLS_TAG,
+        poly=polygon_text(corners),
+        where=" AND ".join(clauses),
+        top="-" if top is None else str(top),
+    )
+
+
+def sample_count(
+    ctx: Context,
+    corners: Sequence[tuple[float, float]],
+    clauses: Sequence[str],
+    *,
+    refresh: bool = False,
+) -> tuple[int, Served]:
+    """How many sources the cuts select inside the polygon, from a count query through the cache
+    (R-6). Raises ``CacheMissOffline`` / ``UpstreamUnavailable``."""
+    key = sample_key(corners, clauses, what="h8_count", top=None)
+
+    def adql(table: str) -> str:
+        return f"SELECT COUNT(*) AS n FROM {table} WHERE {sample_where(corners, clauses)}"
+
+    def live() -> LiveResponse:
+        return tap.query_csv(
+            ctx,
+            ctx.settings.gaia_mirrors,
+            adql,
+            COUNT_COLUMNS,
+            read_timeout_s=ctx.settings.catalog_read_timeout_s,
+            parse=parse_count,
+        )
+
+    served = ctx.cache.fetch(key, live, refresh=refresh)
+    return parse_count(served.entry.body), served
+
+
+def sample_stars(
+    ctx: Context,
+    corners: Sequence[tuple[float, float]],
+    clauses: Sequence[str],
+    *,
+    max_rows: int,
+    refresh: bool = False,
+) -> tuple[list[GaiaSampleStar], Served]:
+    """The sources the cuts select inside the polygon, ordered by ``source_id``. ``max_rows`` is
+    a safety bound only: the caller counts first and refuses a larger patch (R-6), so a reply
+    that reaches it is one more than the count allowed. Raises ``CacheMissOffline`` /
+    ``UpstreamUnavailable``."""
+    key = sample_key(corners, clauses, what="h8_sample", top=max_rows)
+
+    def adql(table: str) -> str:
+        return (
+            f"SELECT TOP {max_rows} {', '.join(SAMPLE_COLUMNS)} FROM {table} "
+            f"WHERE {sample_where(corners, clauses)} ORDER BY source_id"
+        )
+
+    def live() -> LiveResponse:
+        return tap.query_csv(
+            ctx,
+            ctx.settings.gaia_mirrors,
+            adql,
+            SAMPLE_COLUMNS,
+            read_timeout_s=ctx.settings.catalog_read_timeout_s,
+            parse=parse_sample,
+        )
+
+    served = ctx.cache.fetch(key, live, refresh=refresh)
+    return parse_sample(served.entry.body), served
