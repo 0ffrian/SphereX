@@ -1,6 +1,6 @@
 # Third-party dependencies and their licences
 
-Generated on 24 Nov 2026 from the lockfiles for issue #200. It lists every npm and Python package the project installs, with the licence its metadata declares. [NOTICE.md](NOTICE.md) summarises it and explains the flags. Do not edit it by hand: regenerate it when a lockfile changes.
+Generated on 24 Nov 2026 from the lockfiles for issue #200; the Python section was regenerated on 10 Dec 2026 for issue #228, which added `gaiadr3-zeropoint` (nothing else changed). It lists every npm and Python package the project installs, with the licence its metadata declares. [NOTICE.md](NOTICE.md) summarises it and explains the flags. Do not edit it by hand: regenerate it when a lockfile changes.
 
 **How it was made**
 
@@ -276,7 +276,7 @@ Generated on 24 Nov 2026 from the lockfiles for issue #200. It lists every npm a
 | `zod@4.6.7` | MIT | dev | OSI-approved |
 | `zustand@5.0.16` | MIT | app | OSI-approved |
 
-## Python (`backend/`): 54 packages, 31 runtime
+## Python (`backend/`): 55 packages, 32 runtime
 
 | Package | Version | Licence | Scope | OSI |
 |---|---|---|---|---|
@@ -293,6 +293,7 @@ Generated on 24 Nov 2026 from the lockfiles for issue #200. It lists every npm a
 | `click` | 8.5.0 | BSD-3-Clause | runtime | OSI-approved |
 | `datamodel-code-generator` | 0.89.0 | MIT | dev | OSI-approved |
 | `fastapi` | 0.161.1 | MIT | runtime | OSI-approved |
+| `gaiadr3-zeropoint` | 0.1.0 | GNU Lesser General Public License v3 or later (LGPLv3+) | runtime | OSI-approved; **weak copyleft (LGPL)**: D-41 covers GPL only, so whether it may stay in the default install is pending Q-537 (1) |
 | `genson` | 1.4.0 | MIT License | dev | OSI-approved |
 | `h11` | 0.16.0 | MIT License | runtime | OSI-approved |
 | `httpcore` | 1.0.9 | BSD-3-Clause | runtime | OSI-approved |
