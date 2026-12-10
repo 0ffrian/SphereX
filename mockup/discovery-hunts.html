@@ -151,7 +151,7 @@ li[data-state="running"] > .sx-live-mk { border-color: var(--line); border-top-c
 .sx-kr-nm small { color: var(--muted); font-size: 12.5px; }
 .sx-kr-acts { grid-column: 2 / 4; display: flex; flex-wrap: wrap; gap: 6px; }
 .sx-scan-where { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.sx-sub { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 -6px; }
+.sx-sub { font-size: 12px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 -6px; }
 
 /* ---------- New: the hunt picker (step 2) ---------- */
 .hunts { display: grid; gap: 6px; }
@@ -166,8 +166,25 @@ li[data-state="running"] > .sx-live-mk { border-color: var(--line); border-top-c
 .hunt .d { grid-column: 2 / 4; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
 .hunt .s { grid-column: 2 / 4; font-size: 12px; color: var(--muted); opacity: .8; line-height: 1.4; }
 .hunt[data-off] { opacity: .62; cursor: not-allowed; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.hunts [role="group"] { display: grid; gap: 6px; }
 .hunts .sx-sub { margin: 4px 0 0; }
 .hunt .s[data-tone="warn"]::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); margin-right: 6px; vertical-align: 1px; }
+
+
+/* ---------- Step 2, states the first drawing does not show (A22.3.8, issue #225) ---------- */
+.states { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.states figure { margin: 0; display: grid; gap: 8px; max-width: 100%; }
+.states figcaption { font-size: 13px; color: var(--muted); max-width: 52ch; }
+.states .sx-panel { position: static; width: 360px; max-width: 100%; max-height: none; }
+.states .sx-panel.phone { width: 390px; border-radius: 16px 16px 0 0; }
+/* D-38: a ticked row is tonal (--ac fill), not a bordered or tinted one; a row that cannot be ticked is dimmed, its reason stays readable. */
+.states .hunt:has(input:checked) { background: var(--ac); border-color: var(--glass-inner-edge); }
+.states .hunt:has(input:checked) .d, .states .hunt:has(input:checked) .t, .states .hunt:has(input:checked) .s { color: var(--on-ac); }
+.states .hunt[data-off] > b, .states .hunt[data-off] > .t, .states .hunt[data-off] > .d { opacity: .7; }
+.states .hunt[data-off] > .s { opacity: 1; }
+.states .hunt.focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.states .sx-live-btns .sx-btn-outline:disabled { cursor: not-allowed; background: var(--s3); border-color: var(--s3); color: var(--muted); }
 
 /* ---------- New: evidence list with provenance dots ---------- */
 .ev { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; margin: 0; font-size: 13px; }
@@ -309,7 +326,7 @@ ul.plain b { color: var(--fg); font-weight: 500; }
               <span class="d">Measures known asteroids on their predicted paths: 0.75 to 5 µm spectra.</span><span class="s">SPHEREx DR1, JPL Horizons · v1.0</span></label>
             <label class="hunt"><input type="checkbox" data-h="irx" checked><b>Infrared excess: SPHEREx spectra</b><span class="t">about 30 min</span>
               <span class="d">SPHEREx spectra of WISE excess stars, with a galaxy test.</span><span class="s">AllWISE, 2MASS, Gaia DR3, SPHEREx DR1 · v1.0</span></label>
-            <p class="sx-sub" style="margin-top:8px">Experimental: returns known objects only</p>
+            <p class="sx-sub" style="margin-top:8px">Experimental</p>
             <label class="hunt"><input type="checkbox" data-h="run"><b>Runaway stars</b><span class="t">about 15 min</span>
               <span class="d">Stars far faster than their neighbours, traced back.</span><span class="s">Gaia DR3 · v0.3 · until its control is measured</span></label>
             <label class="hunt" data-off><input type="checkbox" data-h="dim" disabled><b>Single transits</b><span class="t">release 2</span>
@@ -323,14 +340,14 @@ ul.plain b { color: var(--fg); font-weight: 500; }
               <span class="d">Cross-match with Gaia's own black-hole table.</span><span class="s" data-tone="warn">Opens with Gaia DR4, 2 December 2026</span></label>
           </div>
           <dl class="sx-live-facts">
-            <dt>Squares</dt><dd>35 (7 × 5) of up to 2°</dd>
+            <dt>Squares</dt><dd>35 squares (7 × 5), each up to 2°</dd>
             <dt>Time</dt><dd id="pick-time">–</dd>
             <dt>Download</dt><dd id="pick-dl">–</dd>
             <dt>Data</dt><dd id="pick-data">–</dd>
           </dl>
           <div class="sx-live-btns">
             <button type="button" class="sx-btn-outline sx-live-primary" id="pick-start">Run 4 hunts</button>
-            <button type="button" class="sx-btn-outline">Select again</button>
+            <button type="button" class="sx-btn-outline">Change area</button>
           </div>
         </div></div>
       </section>
@@ -339,6 +356,97 @@ ul.plain b { color: var(--fg); font-weight: 500; }
       <div><h3>Grouped by readiness</h3><p>Validated hunts passed their gate and ship completeness and purity tables. Characterisation measures known objects. Experimental hunts return known objects only. Context shows what other surveys already hold.</p></div>
       <div><h3>Sizes come first</h3><p>Time and download come from count queries made with each hunt's cuts. A limit on the sample is a stated criterion on the row, never a silent cap.</p></div>
       <div><h3>What changed on 18 Nov</h3><p>Lenses are gone. Novae became a context layer, black holes a cross-match with Gaia DR4. Transits, active asteroids and TESS slow movers come in release 2.</p></div>
+    </div>
+  </section>
+
+  <!-- 2b -->
+  <section class="block" id="choose-states">
+    <div class="bhead">
+      <h2 class="step"><span class="n">2b</span>Choose what to run: states not drawn above</h2>
+      <div class="src"><span><i style="background:var(--accent)"></i>Cards: new, drawn for issue #225 (A22.3.8); awaiting Atish's or Moon's OK</span></div>
+    </div>
+    <div class="states">
+      <figure>
+      <section class="sx-panel phone" aria-label="Discovery: choose hunts, phone width">
+        <header class="sx-panel-head"><div><h2>Discovery</h2><p>Scan · 12.0° × 7.2°</p></div></header>
+        <div class="sx-panel-body"><div class="sx-live">
+          <p class="sx-live-p">What should we run on these 35 squares?</p>
+          <div class="hunts">
+<div role="group" aria-labelledby="f1h1"><h3 class="sx-sub" id="f1h1">Validated</h3>
+            <label class="hunt"><input type="checkbox" aria-labelledby="f1g1r1t f1g1r1e" aria-describedby="f1g1r1d f1g1r1n" checked><b id="f1g1r1t">Variable and eclipsing stars</b><span class="t" id="f1g1r1e">about 2 h</span>
+              <span class="d" id="f1g1r1d">Periodic stars in the patch, from ZTF and TESS light curves.</span><span class="s" id="f1g1r1n">ZTF DR24, TESS · v1.0.0</span></label>
+</div>
+<div role="group" aria-labelledby="f1h3"><h3 class="sx-sub" id="f1h3" style="margin-top:8px">Characterisation</h3>
+            <label class="hunt"><input type="checkbox" aria-labelledby="f1g3r1t f1g3r1e" aria-describedby="f1g3r1d f1g3r1n" checked><b id="f1g3r1t">Known rocks: spectra and precovery</b><span class="t" id="f1g3r1e">about 23 h</span>
+              <span class="d" id="f1g3r1d">Known asteroids in the patch, with SPHEREx spectra.</span><span class="s" id="f1g3r1n">SPHEREx QR3 · v1.0.0</span></label>
+</div>
+          </div>
+          <dl class="sx-live-facts">
+            <dt>Squares</dt><dd>35 squares (7 × 5), each up to 2°</dd>
+            <dt>Time</dt><dd>about 23 h: image work one hunt at a time, the rest alongside</dd>
+            <dt>Download</dt><dd>about 33 GB, from count queries</dd>
+            <dt>Data</dt><dd>ZTF DR24, TESS, SPHEREx QR3</dd>
+          </dl>
+          <p class="sr-only" role="status" aria-live="polite">2 hunts chosen. Time about 23 h: image work one hunt at a time, the rest alongside. Download about 33 GB, from count queries.</p>
+          <div class="sx-live-btns"><button type="button" class="sx-btn-outline sx-live-primary">Run 2 hunts</button><button type="button" class="sx-btn-outline">Change area</button></div>
+        </div></div>
+      </section>
+        <figcaption>Phone width (390 px): the card is a bottom sheet, one column, rows keep their four parts. A ticked row is a tonal fill (D-38); the button stays in reach under the list.</figcaption>
+      </figure>
+      <figure>
+      <section class="sx-panel" aria-label="Discovery: nothing chosen, hunts that cannot be ticked">
+        <header class="sx-panel-head"><div><h2>Discovery</h2><p>Scan · 12.0° × 7.2°</p></div></header>
+        <div class="sx-panel-body"><div class="sx-live">
+          <p class="sx-live-p">What should we run on these 35 squares?</p>
+          <div class="hunts">
+<div role="group" aria-labelledby="f2h1"><h3 class="sx-sub" id="f2h1">Validated</h3>
+            <label class="hunt" data-off><input type="checkbox" aria-labelledby="f2g1r1t f2g1r1e" aria-describedby="f2g1r1d f2g1r1n" aria-disabled="true"><b id="f2g1r1t">Slow movers</b><span class="t" id="f2g1r1e">not here</span>
+              <span class="d" id="f2g1r1d">Stacked TESS frames along trial paths.</span><span class="s" id="f2g1r1n" data-tone="warn">100% of the patch not covered: outside the survey footprint.</span></label>
+</div>
+<div role="group" aria-labelledby="f2h3"><h3 class="sx-sub" id="f2h3" style="margin-top:8px">Context</h3>
+            <label class="hunt" data-off><input type="checkbox" aria-labelledby="f2g3r1t f2g3r1e" aria-describedby="f2g3r1d f2g3r1n" aria-disabled="true"><b id="f2g3r1t">Gaia DR4 dark companions</b><span class="t" id="f2g3r1e">not yet</span>
+              <span class="d" id="f2g3r1d">A cross-match with DPAC's table.</span><span class="s" id="f2g3r1n" data-tone="warn">Opens with Gaia DR4.</span></label>
+</div>
+<div role="group" aria-labelledby="f2h5"><h3 class="sx-sub" id="f2h5" style="margin-top:8px">Characterisation</h3>
+            <label class="hunt"><input type="checkbox" aria-labelledby="f2g5r1t f2g5r1e" aria-describedby="f2g5r1d f2g5r1n"><b id="f2g5r1t">Infrared excess: SPHEREx spectra</b><span class="t" id="f2g5r1e">time unknown</span>
+              <span class="d" id="f2g5r1d">SPHEREx spectra of stars with a WISE excess.</span><span class="s" id="f2g5r1n" data-tone="warn">Size unknown: no connection to check it.</span></label>
+</div>
+          </div>
+          <dl class="sx-live-facts">
+            <dt>Squares</dt><dd>35 squares (7 × 5), each up to 2°</dd>
+            <dt>Time</dt><dd>choose a hunt</dd>
+            <dt>Download</dt><dd>–</dd>
+            <dt>Data</dt><dd>–</dd>
+          </dl>
+          <p class="sr-only" role="status" aria-live="polite">No hunt chosen.</p>
+          <div class="sx-live-btns"><button type="button" class="sx-btn-outline sx-live-primary" disabled>Choose a hunt</button><button type="button" class="sx-btn-outline">Change area</button></div>
+        </div></div>
+      </section>
+        <figcaption>Nothing ticked, so the button reads "Choose a hunt" and is disabled. "Not here" (the plan says the patch is outside the hunt's input) and "not yet" (waiting for a release) rows cannot be ticked and say why in words. A row whose size is unknown offline says so and reads "time unknown" in its time slot.</figcaption>
+      </figure>
+      <figure>
+      <section class="sx-panel" aria-label="Discovery: gate out of date, keyboard focus">
+        <header class="sx-panel-head"><div><h2>Discovery</h2><p>Scan · 12.0° × 7.2°</p></div></header>
+        <div class="sx-panel-body"><div class="sx-live">
+          <p class="sx-live-p">What should we run on these 35 squares?</p>
+          <div class="hunts">
+<div role="group" aria-labelledby="f3h1"><h3 class="sx-sub" id="f3h1">Experimental</h3>
+            <label class="hunt focus"><input type="checkbox" aria-labelledby="f3g1r1t f3g1r1e" aria-describedby="f3g1r1d f3g1r1n" checked><b id="f3g1r1t">Variable and eclipsing stars</b><span class="t" id="f3g1r1e">about 2 h</span>
+              <span class="d" id="f3g1r1d">Periodic stars in the patch, from ZTF and TESS light curves.</span><span class="s" id="f3g1r1n" data-tone="warn">Gate out of date: returns known objects only until it re-runs.</span></label>
+</div>
+          </div>
+          <dl class="sx-live-facts">
+            <dt>Squares</dt><dd>35 squares (7 × 5), each up to 2°</dd>
+            <dt>Time</dt><dd>about 2 h</dd>
+            <dt>Download</dt><dd>about 8 GB, from count queries</dd>
+            <dt>Data</dt><dd>ZTF DR24, TESS</dd>
+          </dl>
+          <p class="sr-only" role="status" aria-live="polite">1 hunt chosen. Time about 2 h. Download about 8 GB, from count queries.</p>
+          <div class="sx-live-btns"><button type="button" class="sx-btn-outline sx-live-primary">Run 1 hunt</button><button type="button" class="sx-btn-outline">Change area</button></div>
+        </div></div>
+      </section>
+        <figcaption>A Validated hunt whose gate is out of date shows as Experimental with that reason (R-34, R-53). It is not built in issue #225: the plan has no field for it yet. The row shows the keyboard focus ring (2 px accent).</figcaption>
+      </figure>
     </div>
   </section>
 
