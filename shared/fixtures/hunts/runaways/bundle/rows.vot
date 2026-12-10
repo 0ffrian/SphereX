@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Produced with astropy.io.votable version 8.0.2
+     http://www.astropy.org/ -->
+<VOTABLE version="1.4" xmlns="http://www.ivoa.net/xml/VOTable/v1.3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.ivoa.net/xml/VOTable/v1.3 http://www.ivoa.net/xml/VOTable/VOTable-1.4.xsd">
+ <RESOURCE type="results">
+  <TABLE name="rows">
+   <DESCRIPTION>
+    Rows of a Shift &amp; Spectrum hunt export. Each column's provenance
+    tag is in its FIELD description and in the GROUP that names it.
+   </DESCRIPTION>
+   <FIELD ID="row_id" arraysize="2" datatype="unicodeChar" name="row_id" ucd="meta.id;meta.main">
+    <DESCRIPTION>
+     Row id. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="hunt" arraysize="8" datatype="unicodeChar" name="hunt" ucd="meta.id">
+    <DESCRIPTION>
+     Hunt id. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="hunt_version" arraysize="5" datatype="unicodeChar" name="hunt_version" ucd="meta.version">
+    <DESCRIPTION>
+     Hunt version. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="status" arraysize="9" datatype="unicodeChar" name="status" ucd="meta.code.status">
+    <DESCRIPTION>
+     Row status. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="title" arraysize="26" datatype="unicodeChar" name="title" ucd="meta.title">
+    <DESCRIPTION>
+     Row title. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="ra" datatype="double" name="ra" ucd="pos.eq.ra;meta.main" unit="deg">
+    <DESCRIPTION>
+     Right ascension. Provenance: measured.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="dec" datatype="double" name="dec" ucd="pos.eq.dec;meta.main" unit="deg">
+    <DESCRIPTION>
+     Declination. Provenance: measured.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="epoch" arraysize="6" datatype="unicodeChar" name="epoch" ucd="time.epoch">
+    <DESCRIPTION>
+     Epoch of the position. Provenance: measured.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="squares" arraysize="*" datatype="unicodeChar" name="squares" ucd="meta.id">
+    <DESCRIPTION>
+     Patch squares holding the row. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="parallax_mas" datatype="double" name="parallax_mas" ucd="pos.parallax" unit="mas">
+    <DESCRIPTION>
+     Parallax. Provenance: measured.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="parallax_mas_err" datatype="double" name="parallax_mas_err" unit="mas">
+    <DESCRIPTION>
+     Parallax: uncertainty. Provenance: measured.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="pm_mas_yr" datatype="double" name="pm_mas_yr" ucd="pos.pm" unit="mas.yr**-1">
+    <DESCRIPTION>
+     Proper motion. Provenance: measured.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="pm_mas_yr_err" datatype="double" name="pm_mas_yr_err" unit="mas.yr**-1">
+    <DESCRIPTION>
+     Proper motion: uncertainty. Provenance: measured.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="speed_km_s" datatype="double" name="speed_km_s" ucd="phys.veloc" unit="km.s**-1">
+    <DESCRIPTION>
+     Speed on the sky. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="speed_km_s_err" datatype="double" name="speed_km_s_err" unit="km.s**-1">
+    <DESCRIPTION>
+     Speed on the sky: uncertainty. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="id_gaia_dr3" arraysize="15" datatype="unicodeChar" name="id_gaia_dr3">
+    <DESCRIPTION>
+     Identifier: gaia_dr3. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="match_simbad" arraysize="5" datatype="unicodeChar" name="match_simbad">
+    <DESCRIPTION>
+     SIMBAD: none, match or error. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="match_simbad_id" arraysize="17" datatype="unicodeChar" name="match_simbad_id">
+    <DESCRIPTION>
+     SIMBAD: identifier of the match. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="match_simbad_sep_arcsec" datatype="double" name="match_simbad_sep_arcsec" unit="arcsec">
+    <DESCRIPTION>
+     SIMBAD: separation of the match. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="match_simbad_radius_arcsec" datatype="double" name="match_simbad_radius_arcsec" unit="arcsec">
+    <DESCRIPTION>
+     SIMBAD: search radius. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="match_simbad_version" arraysize="28" datatype="unicodeChar" name="match_simbad_version">
+    <DESCRIPTION>
+     SIMBAD: catalogue version. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="match_simbad_fetched_at" arraysize="20" datatype="unicodeChar" name="match_simbad_fetched_at">
+    <DESCRIPTION>
+     SIMBAD: UTC time of the query. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="failed_checks" arraysize="16" datatype="unicodeChar" name="failed_checks">
+    <DESCRIPTION>
+     Ids of the checks the row failed. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="ruled_out_reason" arraysize="59" datatype="unicodeChar" name="ruled_out_reason">
+    <DESCRIPTION>
+     Why the row was ruled out. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <GROUP ID="prov_row_id" name="provenance_row_id">
+    <FIELDref ref="row_id"/>
+    <PARAM ID="provenance_row_id" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_row_id" arraysize="*" datatype="char" name="method" value="assigned by the hunt from the row&apos;s checks and matches (A22.7.3)"/>
+   </GROUP>
+   <GROUP ID="prov_hunt" name="provenance_hunt">
+    <FIELDref ref="hunt"/>
+    <PARAM ID="provenance_hunt" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_hunt" arraysize="*" datatype="char" name="method" value="assigned by the hunt from the row&apos;s checks and matches (A22.7.3)"/>
+   </GROUP>
+   <GROUP ID="prov_hunt_version" name="provenance_hunt_version">
+    <FIELDref ref="hunt_version"/>
+    <PARAM ID="provenance_hunt_version" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_hunt_version" arraysize="*" datatype="char" name="method" value="assigned by the hunt from the row&apos;s checks and matches (A22.7.3)"/>
+   </GROUP>
+   <GROUP ID="prov_status" name="provenance_status">
+    <FIELDref ref="status"/>
+    <PARAM ID="provenance_status" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_status" arraysize="*" datatype="char" name="method" value="assigned by the hunt from the row&apos;s checks and matches (A22.7.3)"/>
+   </GROUP>
+   <GROUP ID="prov_title" name="provenance_title">
+    <FIELDref ref="title"/>
+    <PARAM ID="provenance_title" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_title" arraysize="*" datatype="char" name="method" value="assigned by the hunt from the row&apos;s checks and matches (A22.7.3)"/>
+   </GROUP>
+   <GROUP ID="prov_ra" name="provenance_ra">
+    <FIELDref ref="ra"/>
+    <PARAM ID="provenance_ra" arraysize="*" datatype="char" name="provenance" value="measured"/>
+   </GROUP>
+   <GROUP ID="prov_dec" name="provenance_dec">
+    <FIELDref ref="dec"/>
+    <PARAM ID="provenance_dec" arraysize="*" datatype="char" name="provenance" value="measured"/>
+   </GROUP>
+   <GROUP ID="prov_epoch" name="provenance_epoch">
+    <FIELDref ref="epoch"/>
+    <PARAM ID="provenance_epoch" arraysize="*" datatype="char" name="provenance" value="measured"/>
+   </GROUP>
+   <GROUP ID="prov_squares" name="provenance_squares">
+    <FIELDref ref="squares"/>
+    <PARAM ID="provenance_squares" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_squares" arraysize="*" datatype="char" name="method" value="assigned by the hunt from the row&apos;s checks and matches (A22.7.3)"/>
+   </GROUP>
+   <GROUP ID="prov_parallax_mas" name="provenance_parallax_mas">
+    <FIELDref ref="parallax_mas"/>
+    <PARAM ID="provenance_parallax_mas" arraysize="*" datatype="char" name="provenance" value="measured"/>
+   </GROUP>
+   <GROUP ID="prov_parallax_mas_err" name="provenance_parallax_mas_err">
+    <FIELDref ref="parallax_mas_err"/>
+    <PARAM ID="provenance_parallax_mas_err" arraysize="*" datatype="char" name="provenance" value="measured"/>
+   </GROUP>
+   <GROUP ID="prov_pm_mas_yr" name="provenance_pm_mas_yr">
+    <FIELDref ref="pm_mas_yr"/>
+    <PARAM ID="provenance_pm_mas_yr" arraysize="*" datatype="char" name="provenance" value="measured"/>
+   </GROUP>
+   <GROUP ID="prov_pm_mas_yr_err" name="provenance_pm_mas_yr_err">
+    <FIELDref ref="pm_mas_yr_err"/>
+    <PARAM ID="provenance_pm_mas_yr_err" arraysize="*" datatype="char" name="provenance" value="measured"/>
+   </GROUP>
+   <GROUP ID="prov_speed_km_s" name="provenance_speed_km_s">
+    <FIELDref ref="speed_km_s"/>
+    <PARAM ID="provenance_speed_km_s" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_speed_km_s" arraysize="*" datatype="char" name="method" value="4.74 * proper motion / parallax"/>
+   </GROUP>
+   <GROUP ID="prov_speed_km_s_err" name="provenance_speed_km_s_err">
+    <FIELDref ref="speed_km_s_err"/>
+    <PARAM ID="provenance_speed_km_s_err" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_speed_km_s_err" arraysize="*" datatype="char" name="method" value="4.74 * proper motion / parallax"/>
+   </GROUP>
+   <GROUP ID="prov_id_gaia_dr3" name="provenance_id_gaia_dr3">
+    <FIELDref ref="id_gaia_dr3"/>
+    <PARAM ID="provenance_id_gaia_dr3" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_id_gaia_dr3" arraysize="*" datatype="char" name="method" value="identifier from the named catalogue, cross-matched by position (A22.5)"/>
+   </GROUP>
+   <GROUP ID="prov_match_simbad" name="provenance_match_simbad">
+    <FIELDref ref="match_simbad"/>
+    <PARAM ID="provenance_match_simbad" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_match_simbad" arraysize="*" datatype="char" name="method" value="catalogue match within the search radius (A22.5)"/>
+   </GROUP>
+   <GROUP ID="prov_match_simbad_id" name="provenance_match_simbad_id">
+    <FIELDref ref="match_simbad_id"/>
+    <PARAM ID="provenance_match_simbad_id" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_match_simbad_id" arraysize="*" datatype="char" name="method" value="catalogue match within the search radius (A22.5)"/>
+   </GROUP>
+   <GROUP ID="prov_match_simbad_sep_arcsec" name="provenance_match_simbad_sep_arcsec">
+    <FIELDref ref="match_simbad_sep_arcsec"/>
+    <PARAM ID="provenance_match_simbad_sep_arcsec" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_match_simbad_sep_arcsec" arraysize="*" datatype="char" name="method" value="catalogue match within the search radius (A22.5)"/>
+   </GROUP>
+   <GROUP ID="prov_match_simbad_radius_arcsec" name="provenance_match_simbad_radius_arcsec">
+    <FIELDref ref="match_simbad_radius_arcsec"/>
+    <PARAM ID="provenance_match_simbad_radius_arcsec" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_match_simbad_radius_arcsec" arraysize="*" datatype="char" name="method" value="catalogue match within the search radius (A22.5)"/>
+   </GROUP>
+   <GROUP ID="prov_match_simbad_version" name="provenance_match_simbad_version">
+    <FIELDref ref="match_simbad_version"/>
+    <PARAM ID="provenance_match_simbad_version" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_match_simbad_version" arraysize="*" datatype="char" name="method" value="catalogue match within the search radius (A22.5)"/>
+   </GROUP>
+   <GROUP ID="prov_match_simbad_fetched_at" name="provenance_match_simbad_fetched_at">
+    <FIELDref ref="match_simbad_fetched_at"/>
+    <PARAM ID="provenance_match_simbad_fetched_at" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_match_simbad_fetched_at" arraysize="*" datatype="char" name="method" value="catalogue match within the search radius (A22.5)"/>
+   </GROUP>
+   <GROUP ID="prov_failed_checks" name="provenance_failed_checks">
+    <FIELDref ref="failed_checks"/>
+    <PARAM ID="provenance_failed_checks" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_failed_checks" arraysize="*" datatype="char" name="method" value="the failed checks of the row, as labelled by the hunt (A22.5 step 5)"/>
+   </GROUP>
+   <GROUP ID="prov_ruled_out_reason" name="provenance_ruled_out_reason">
+    <FIELDref ref="ruled_out_reason"/>
+    <PARAM ID="provenance_ruled_out_reason" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_ruled_out_reason" arraysize="*" datatype="char" name="method" value="the failed checks of the row, as labelled by the hunt (A22.5 step 5)"/>
+   </GROUP>
+   <DATA>
+    <TABLEDATA>
+     <TR>
+      <TD>R1</TD>
+      <TD>runaways</TD>
+      <TD>1.0.0</TD>
+      <TD>candidate</TD>
+      <TD>Fast star</TD>
+      <TD>301.2201</TD>
+      <TD>40.1102</TD>
+      <TD>2016.0</TD>
+      <TD>2</TD>
+      <TD>0.9</TD>
+      <TD>0.03</TD>
+      <TD>48</TD>
+      <TD>0.1</TD>
+      <TD>253</TD>
+      <TD>6</TD>
+      <TD>fixture:gaia-r1</TD>
+      <TD>none</TD>
+      <TD/>
+      <TD/>
+      <TD>5</TD>
+      <TD>synthetic fixture 2026-11-15</TD>
+      <TD>2026-11-17T08:30:00Z</TD>
+      <TD/>
+      <TD/>
+     </TR>
+     <TR>
+      <TD>R2</TD>
+      <TD>runaways</TD>
+      <TD>1.0.0</TD>
+      <TD>recovery</TD>
+      <TD>Known runaway</TD>
+      <TD>301.7702</TD>
+      <TD>40.3309</TD>
+      <TD>2016.0</TD>
+      <TD>2</TD>
+      <TD>0.9</TD>
+      <TD>0.03</TD>
+      <TD>48</TD>
+      <TD>0.1</TD>
+      <TD>310</TD>
+      <TD>6</TD>
+      <TD>fixture:gaia-r2</TD>
+      <TD>match</TD>
+      <TD>fixture:simbad-r2</TD>
+      <TD>0.6</TD>
+      <TD>5</TD>
+      <TD>synthetic fixture 2026-11-15</TD>
+      <TD>2026-11-17T08:30:00Z</TD>
+      <TD/>
+      <TD/>
+     </TR>
+     <TR>
+      <TD>R3</TD>
+      <TD>runaways</TD>
+      <TD>1.0.0</TD>
+      <TD>ruled_out</TD>
+      <TD>Ruled out: poor parallax</TD>
+      <TD>302.3305</TD>
+      <TD>39.8806</TD>
+      <TD>2016.0</TD>
+      <TD>3</TD>
+      <TD>0.9</TD>
+      <TD>0.03</TD>
+      <TD>48</TD>
+      <TD>0.1</TD>
+      <TD>540</TD>
+      <TD>6</TD>
+      <TD>fixture:gaia-r3</TD>
+      <TD>none</TD>
+      <TD/>
+      <TD/>
+      <TD>5</TD>
+      <TD>synthetic fixture 2026-11-15</TD>
+      <TD>2026-11-17T08:30:00Z</TD>
+      <TD>parallax_quality</TD>
+      <TD>Parallax well measured (error larger than 30% of the value)</TD>
+     </TR>
+     <TR>
+      <TD>R4</TD>
+      <TD>runaways</TD>
+      <TD>1.0.0</TD>
+      <TD>unchecked</TD>
+      <TD>Not checked against SIMBAD</TD>
+      <TD>302.9901</TD>
+      <TD>40.5503</TD>
+      <TD>2016.0</TD>
+      <TD>3</TD>
+      <TD>0.9</TD>
+      <TD>0.03</TD>
+      <TD>48</TD>
+      <TD>0.1</TD>
+      <TD>270</TD>
+      <TD>6</TD>
+      <TD>fixture:gaia-r4</TD>
+      <TD>error</TD>
+      <TD/>
+      <TD/>
+      <TD>5</TD>
+      <TD>synthetic fixture 2026-11-15</TD>
+      <TD/>
+      <TD/>
+      <TD/>
+     </TR>
+     <TR>
+      <TD>R5</TD>
+      <TD>runaways</TD>
+      <TD>1.0.0</TD>
+      <TD>unsure</TD>
+      <TD>Needs a look</TD>
+      <TD>303.6604</TD>
+      <TD>40.2207</TD>
+      <TD>2016.0</TD>
+      <TD>4</TD>
+      <TD>0.9</TD>
+      <TD>0.03</TD>
+      <TD>48</TD>
+      <TD>0.1</TD>
+      <TD>205</TD>
+      <TD>6</TD>
+      <TD>fixture:gaia-r5</TD>
+      <TD>none</TD>
+      <TD/>
+      <TD/>
+      <TD>5</TD>
+      <TD>synthetic fixture 2026-11-15</TD>
+      <TD>2026-11-17T08:30:00Z</TD>
+      <TD/>
+      <TD/>
+     </TR>
+    </TABLEDATA>
+   </DATA>
+  </TABLE>
+ </RESOURCE>
+</VOTABLE>

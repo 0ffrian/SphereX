@@ -1,0 +1,181 @@
+# %ECSV 1.0
+# ---
+# datatype:
+# - name: row_id
+#   datatype: string
+#   description: 'Row id. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: assigned by the hunt from the row's checks and matches (A22.7.3)}
+#   - {ucd: meta.id;meta.main}
+# - name: hunt
+#   datatype: string
+#   description: 'Hunt id. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: assigned by the hunt from the row's checks and matches (A22.7.3)}
+#   - {ucd: meta.id}
+# - name: hunt_version
+#   datatype: string
+#   description: 'Hunt version. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: assigned by the hunt from the row's checks and matches (A22.7.3)}
+#   - {ucd: meta.version}
+# - name: status
+#   datatype: string
+#   description: 'Row status. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: assigned by the hunt from the row's checks and matches (A22.7.3)}
+#   - {ucd: meta.code.status}
+# - name: title
+#   datatype: string
+#   description: 'Row title. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: assigned by the hunt from the row's checks and matches (A22.7.3)}
+#   - {ucd: meta.title}
+# - name: ra
+#   unit: deg
+#   datatype: float64
+#   description: 'Right ascension. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+#   - {ucd: pos.eq.ra;meta.main}
+# - name: dec
+#   unit: deg
+#   datatype: float64
+#   description: 'Declination. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+#   - {ucd: pos.eq.dec;meta.main}
+# - name: epoch
+#   datatype: string
+#   description: 'Epoch of the position. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+#   - {ucd: time.epoch}
+# - name: squares
+#   datatype: string
+#   description: 'Patch squares holding the row. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: assigned by the hunt from the row's checks and matches (A22.7.3)}
+#   - {ucd: meta.id}
+# - name: amplitude
+#   datatype: float64
+#   description: 'Depth. Provenance: measured. Unit as given: fraction.'
+#   meta: !!omap
+#   - {provenance: measured}
+#   - {unit_as_given: fraction}
+# - name: amplitude_err
+#   datatype: float64
+#   description: 'Depth: uncertainty. Provenance: measured. Unit as given: fraction.'
+#   meta: !!omap
+#   - {provenance: measured}
+#   - {unit_as_given: fraction}
+# - name: period_d
+#   unit: d
+#   datatype: float64
+#   description: 'Period. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+#   - {ucd: time.period}
+# - name: period_d_err
+#   unit: d
+#   datatype: float64
+#   description: 'Period: uncertainty. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+# - name: type
+#   datatype: string
+#   description: 'Type. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: random forest on light-curve features}
+#   - {ucd: src.class}
+# - name: type_prob
+#   datatype: float64
+#   description: 'Type: probability. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: random forest on light-curve features}
+# - name: id_gaia_dr3
+#   datatype: string
+#   description: 'Identifier: gaia_dr3. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: 'identifier from the named catalogue, cross-matched by position (A22.5)'}
+# - name: id_tess
+#   datatype: string
+#   description: 'Identifier: tess. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: 'identifier from the named catalogue, cross-matched by position (A22.5)'}
+# - name: id_ztf
+#   datatype: string
+#   description: 'Identifier: ztf. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: 'identifier from the named catalogue, cross-matched by position (A22.5)'}
+# - name: match_vsx
+#   datatype: string
+#   description: 'VSX: none, match or error. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: catalogue match within the search radius (A22.5)}
+# - name: match_vsx_id
+#   datatype: string
+#   description: 'VSX: identifier of the match. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: catalogue match within the search radius (A22.5)}
+# - name: match_vsx_sep_arcsec
+#   unit: arcsec
+#   datatype: float64
+#   description: 'VSX: separation of the match. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: catalogue match within the search radius (A22.5)}
+# - name: match_vsx_radius_arcsec
+#   unit: arcsec
+#   datatype: float64
+#   description: 'VSX: search radius. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: catalogue match within the search radius (A22.5)}
+# - name: match_vsx_version
+#   datatype: string
+#   description: 'VSX: catalogue version. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: catalogue match within the search radius (A22.5)}
+# - name: match_vsx_fetched_at
+#   datatype: string
+#   description: 'VSX: UTC time of the query. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: catalogue match within the search radius (A22.5)}
+# - name: failed_checks
+#   datatype: string
+#   description: 'Ids of the checks the row failed. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: 'the failed checks of the row, as labelled by the hunt (A22.5 step 5)'}
+# - name: ruled_out_reason
+#   datatype: string
+#   description: 'Why the row was ruled out. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: 'the failed checks of the row, as labelled by the hunt (A22.5 step 5)'}
+# meta: !!omap
+# - {table: rows}
+# - {hunts: variables}
+# schema: astropy-2.0
+row_id hunt hunt_version status title ra dec epoch squares amplitude amplitude_err period_d period_d_err type type_prob id_gaia_dr3 id_tess id_ztf match_vsx match_vsx_id match_vsx_sep_arcsec match_vsx_radius_arcsec match_vsx_version match_vsx_fetched_at failed_checks ruled_out_reason
+V1 variables 1.0.0 candidate "Eclipsing pair" 150.1234 2.2101 2016.0 18 0.18 0.01 0.4127 0.0001 "contact eclipsing pair (suggested)" 0.81 fixture:gaia-v1 fixture:tic-v1 fixture:ztf-v1a;fixture:ztf-v1b none "" "" 5.0 "synthetic fixture 2026-11-15" 2026-11-17T08:30:00Z "" ""
+V2 variables 1.0.0 recovery "Known variable" 150.4411 2.5532 2016.0 18;19 0.09 0.01 0.8302 0.0002 "" "" fixture:gaia-v2 fixture:tic-v2 fixture:ztf-v2a;fixture:ztf-v2b match fixture:vsx-0002 0.4 5.0 "synthetic fixture 2026-11-15" 2026-11-17T08:30:00Z "" ""
+V3 variables 1.0.0 ruled_out "Ruled out: 1-day alias" 150.9021 1.9984 2016.0 19 "" "" 1.0003 0.0004 "" "" fixture:gaia-v3 fixture:tic-v3 fixture:ztf-v3a;fixture:ztf-v3b none "" "" 5.0 "synthetic fixture 2026-11-15" 2026-11-17T08:30:00Z alias "Not a 1-day alias (period within 0.001 of one day)"
+V4 variables 1.0.0 unsure "Needs a look" 151.2307 2.8801 2016.0 20 0.04 0.01 2.19 0.02 "" "" fixture:gaia-v4 fixture:tic-v4 fixture:ztf-v4a;fixture:ztf-v4b none "" "" 5.0 "synthetic fixture 2026-11-15" 2026-11-17T08:30:00Z "" ""
+V5 variables 1.0.0 unchecked "Not checked against VSX" 151.6603 2.0417 2016.0 20 0.12 0.01 0.3318 0.0001 "" "" fixture:gaia-v5 fixture:tic-v5 fixture:ztf-v5a;fixture:ztf-v5b error "" "" 5.0 "synthetic fixture 2026-11-15" "" "" ""

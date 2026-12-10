@@ -1,0 +1,172 @@
+# %ECSV 1.0
+# ---
+# datatype:
+# - name: row_id
+#   datatype: string
+#   description: 'Row id. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: assigned by the hunt from the row's checks and matches (A22.7.3)}
+#   - {ucd: meta.id;meta.main}
+# - name: hunt
+#   datatype: string
+#   description: 'Hunt id. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: assigned by the hunt from the row's checks and matches (A22.7.3)}
+#   - {ucd: meta.id}
+# - name: hunt_version
+#   datatype: string
+#   description: 'Hunt version. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: assigned by the hunt from the row's checks and matches (A22.7.3)}
+#   - {ucd: meta.version}
+# - name: status
+#   datatype: string
+#   description: 'Row status. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: assigned by the hunt from the row's checks and matches (A22.7.3)}
+#   - {ucd: meta.code.status}
+# - name: title
+#   datatype: string
+#   description: 'Row title. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: assigned by the hunt from the row's checks and matches (A22.7.3)}
+#   - {ucd: meta.title}
+# - name: ra
+#   unit: deg
+#   datatype: float64
+#   description: 'Right ascension. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+#   - {ucd: pos.eq.ra;meta.main}
+# - name: dec
+#   unit: deg
+#   datatype: float64
+#   description: 'Declination. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+#   - {ucd: pos.eq.dec;meta.main}
+# - name: epoch
+#   datatype: string
+#   description: 'Epoch of the position. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+#   - {ucd: time.epoch}
+# - name: squares
+#   datatype: string
+#   description: 'Patch squares holding the row. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: assigned by the hunt from the row's checks and matches (A22.7.3)}
+#   - {ucd: meta.id}
+# - name: parallax_mas
+#   unit: mas
+#   datatype: float64
+#   description: 'Parallax. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+#   - {ucd: pos.parallax}
+# - name: parallax_mas_err
+#   unit: mas
+#   datatype: float64
+#   description: 'Parallax: uncertainty. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+# - name: pm_mas_yr
+#   unit: mas / yr
+#   datatype: float64
+#   description: 'Proper motion. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+#   - {ucd: pos.pm}
+# - name: pm_mas_yr_err
+#   unit: mas / yr
+#   datatype: float64
+#   description: 'Proper motion: uncertainty. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+# - name: speed_km_s
+#   unit: km / s
+#   datatype: float64
+#   description: 'Speed on the sky. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: 4.74 * proper motion / parallax}
+#   - {ucd: phys.veloc}
+# - name: speed_km_s_err
+#   unit: km / s
+#   datatype: float64
+#   description: 'Speed on the sky: uncertainty. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: 4.74 * proper motion / parallax}
+# - name: id_gaia_dr3
+#   datatype: string
+#   description: 'Identifier: gaia_dr3. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: 'identifier from the named catalogue, cross-matched by position (A22.5)'}
+# - name: match_simbad
+#   datatype: string
+#   description: 'SIMBAD: none, match or error. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: catalogue match within the search radius (A22.5)}
+# - name: match_simbad_id
+#   datatype: string
+#   description: 'SIMBAD: identifier of the match. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: catalogue match within the search radius (A22.5)}
+# - name: match_simbad_sep_arcsec
+#   unit: arcsec
+#   datatype: float64
+#   description: 'SIMBAD: separation of the match. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: catalogue match within the search radius (A22.5)}
+# - name: match_simbad_radius_arcsec
+#   unit: arcsec
+#   datatype: float64
+#   description: 'SIMBAD: search radius. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: catalogue match within the search radius (A22.5)}
+# - name: match_simbad_version
+#   datatype: string
+#   description: 'SIMBAD: catalogue version. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: catalogue match within the search radius (A22.5)}
+# - name: match_simbad_fetched_at
+#   datatype: string
+#   description: 'SIMBAD: UTC time of the query. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: catalogue match within the search radius (A22.5)}
+# - name: failed_checks
+#   datatype: string
+#   description: 'Ids of the checks the row failed. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: 'the failed checks of the row, as labelled by the hunt (A22.5 step 5)'}
+# - name: ruled_out_reason
+#   datatype: string
+#   description: 'Why the row was ruled out. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: 'the failed checks of the row, as labelled by the hunt (A22.5 step 5)'}
+# meta: !!omap
+# - {table: rows}
+# - {hunts: runaways}
+# schema: astropy-2.0
+row_id hunt hunt_version status title ra dec epoch squares parallax_mas parallax_mas_err pm_mas_yr pm_mas_yr_err speed_km_s speed_km_s_err id_gaia_dr3 match_simbad match_simbad_id match_simbad_sep_arcsec match_simbad_radius_arcsec match_simbad_version match_simbad_fetched_at failed_checks ruled_out_reason
+R1 runaways 1.0.0 candidate "Fast star" 301.2201 40.1102 2016.0 2 0.9 0.03 48.0 0.1 253.0 6.0 fixture:gaia-r1 none "" "" 5.0 "synthetic fixture 2026-11-15" 2026-11-17T08:30:00Z "" ""
+R2 runaways 1.0.0 recovery "Known runaway" 301.7702 40.3309 2016.0 2 0.9 0.03 48.0 0.1 310.0 6.0 fixture:gaia-r2 match fixture:simbad-r2 0.6 5.0 "synthetic fixture 2026-11-15" 2026-11-17T08:30:00Z "" ""
+R3 runaways 1.0.0 ruled_out "Ruled out: poor parallax" 302.3305 39.8806 2016.0 3 0.9 0.03 48.0 0.1 540.0 6.0 fixture:gaia-r3 none "" "" 5.0 "synthetic fixture 2026-11-15" 2026-11-17T08:30:00Z parallax_quality "Parallax well measured (error larger than 30% of the value)"
+R4 runaways 1.0.0 unchecked "Not checked against SIMBAD" 302.9901 40.5503 2016.0 3 0.9 0.03 48.0 0.1 270.0 6.0 fixture:gaia-r4 error "" "" 5.0 "synthetic fixture 2026-11-15" "" "" ""
+R5 runaways 1.0.0 unsure "Needs a look" 303.6604 40.2207 2016.0 4 0.9 0.03 48.0 0.1 205.0 6.0 fixture:gaia-r5 none "" "" 5.0 "synthetic fixture 2026-11-15" 2026-11-17T08:30:00Z "" ""
