@@ -309,8 +309,10 @@ def astro_near(
 # --- the H8 sample: quality cuts in the query, a count first (issue #228, A22.5 step 2, R-6) ---
 # The area box has great-circle edges (Q-400 (1)), so its four corners as an ADQL POLYGON select
 # exactly the box and need no special case at RA = 0. Checked 10 Dec 2026: IRSA answered a 0.1 deg
-# box and a 1 deg box across RA = 0 within seconds; the ESA archive timed out on both counts
-# (about 60 s), so the mirror fallback is a weak one for patches.
+# box and a 1 deg box across RA = 0 within seconds, but it refuses a query with two spatial
+# conditions ("Invalid or unsupported ADQL"). The ESA archive timed out on a bare POLYGON (about
+# 100 s, in either winding order) but answered a CIRCLE in 3 s, and a CIRCLE that holds the box in
+# front of the POLYGON in 4 s with the same count as IRSA. So the circle goes to ESA's table only.
 SAMPLE_COLUMNS = (
     "source_id",
     "ra",
@@ -336,8 +338,12 @@ SAMPLE_COLUMNS = (
     "astrometric_params_solved",
 )
 # Bump when SAMPLE_COLUMNS or the query shape changes, so an older cached body is never read.
-SAMPLE_COLS_TAG = "h8-1"
+SAMPLE_COLS_TAG = "h8-2"
 COUNT_COLUMNS = ("n",)
+# A circle as (ra, dec, radius_deg), holding the polygon.
+Circle = tuple[float, float, float]
+# The tables whose archive needs the circle (see above); the others get the polygon alone.
+CIRCLE_TABLES = frozenset({"gaiadr3.gaia_source"})
 
 
 @dataclass(frozen=True)
@@ -408,13 +414,29 @@ def polygon_text(corners: Sequence[tuple[float, float]]) -> str:
     return ",".join(f"{norm_ra(ra)},{norm_dec(dec)}" for ra, dec in corners)
 
 
-def sample_where(corners: Sequence[tuple[float, float]], clauses: Sequence[str]) -> str:
+def circle_text(circle: Circle) -> str:
+    ra, dec, radius = circle
+    return f"{norm_ra(ra)},{norm_dec(dec)},{norm_float(radius, 5)}"
+
+
+def sample_where(
+    corners: Sequence[tuple[float, float]], circle: Circle, clauses: Sequence[str], table: str
+) -> str:
     inside = f"1=CONTAINS(POINT('ICRS',ra,dec),POLYGON('ICRS',{polygon_text(corners)}))"
+    if table in CIRCLE_TABLES:
+        inside = (
+            f"1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{circle_text(circle)})) AND {inside}"
+        )
     return " AND ".join([inside, *clauses])
 
 
 def sample_key(
-    corners: Sequence[tuple[float, float]], clauses: Sequence[str], *, what: str, top: int | None
+    corners: Sequence[tuple[float, float]],
+    circle: Circle,
+    clauses: Sequence[str],
+    *,
+    what: str,
+    top: int | None,
 ) -> CacheKey:
     return CacheKey.make(
         SOURCE,
@@ -422,6 +444,7 @@ def sample_key(
         what=what,
         cols=SAMPLE_COLS_TAG,
         poly=polygon_text(corners),
+        circle=circle_text(circle),
         where=" AND ".join(clauses),
         top="-" if top is None else str(top),
     )
@@ -430,16 +453,18 @@ def sample_key(
 def sample_count(
     ctx: Context,
     corners: Sequence[tuple[float, float]],
+    circle: Circle,
     clauses: Sequence[str],
     *,
     refresh: bool = False,
 ) -> tuple[int, Served]:
     """How many sources the cuts select inside the polygon, from a count query through the cache
     (R-6). Raises ``CacheMissOffline`` / ``UpstreamUnavailable``."""
-    key = sample_key(corners, clauses, what="h8_count", top=None)
+    key = sample_key(corners, circle, clauses, what="h8_count", top=None)
 
     def adql(table: str) -> str:
-        return f"SELECT COUNT(*) AS n FROM {table} WHERE {sample_where(corners, clauses)}"
+        where = sample_where(corners, circle, clauses, table)
+        return f"SELECT COUNT(*) AS n FROM {table} WHERE {where}"
 
     def live() -> LiveResponse:
         return tap.query_csv(
@@ -458,6 +483,7 @@ def sample_count(
 def sample_stars(
     ctx: Context,
     corners: Sequence[tuple[float, float]],
+    circle: Circle,
     clauses: Sequence[str],
     *,
     max_rows: int,
@@ -467,12 +493,12 @@ def sample_stars(
     a safety bound only: the caller counts first and refuses a larger patch (R-6), so a reply
     that reaches it is one more than the count allowed. Raises ``CacheMissOffline`` /
     ``UpstreamUnavailable``."""
-    key = sample_key(corners, clauses, what="h8_sample", top=max_rows)
+    key = sample_key(corners, circle, clauses, what="h8_sample", top=max_rows)
 
     def adql(table: str) -> str:
         return (
             f"SELECT TOP {max_rows} {', '.join(SAMPLE_COLUMNS)} FROM {table} "
-            f"WHERE {sample_where(corners, clauses)} ORDER BY source_id"
+            f"WHERE {sample_where(corners, circle, clauses, table)} ORDER BY source_id"
         )
 
     def live() -> LiveResponse:

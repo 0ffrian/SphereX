@@ -1,8 +1,8 @@
 """H8 sample: quality cuts in the query, the parallax zero-point, flags, refusals (issue #228).
 
-No network: a mock transport answers the count and the sample queries. Three rows are real IRSA
-answers (recorded 10 Dec 2026, a 0.1 deg box at 83.8, -5.4 in Orion); their motions and RV
-columns, and every other row, are made up to reach the edge cases and are marked as such.
+No network: a mock transport answers the count and the sample queries. The three rows in ``REAL``
+are real IRSA rows from a live sample of a 0.5 deg box at 83.8, -5.4 in Orion (10 Dec 2026), each
+one passing all three cuts. Every other row is made up to reach an edge case and is marked as such.
 """
 
 from __future__ import annotations
@@ -49,36 +49,72 @@ DEFAULTS: dict[str, str] = {
     "astrometric_params_solved": "31",
 }
 
-# Real IRSA rows (6-parameter solutions; their pseudocolour is outside the zero-point's range).
+# Real IRSA rows, as the live query answered them (all three cuts applied in the query).
 REAL = [
-    {
-        "source_id": "3017363616641707136",
-        "ra": "83.78551981360",
-        "dec": "-5.41154692379",
-        "parallax": "2.3953",
-        "parallax_error": "0.1032",
-        "ruwe": "0.535",
-        "astrometric_excess_noise_sig": "5.3087",
-        "phot_g_mean_mag": "16.636408",
-        "bp_rp": "0.682782",
+    {  # 5-parameter solution, nu_eff in range: the zero-point is computed
+        "source_id": "3017251054139986560",
+        "ra": "83.73500611954",
+        "dec": "-5.63480021406",
+        "ref_epoch": "2016.000",
+        "parallax": "2.5210",
+        "parallax_error": "0.0415",
+        "pmra": "1.360",
+        "pmra_error": "0.034",
+        "pmdec": "0.962",
+        "pmdec_error": "0.030",
+        "ruwe": "1.074",
+        "astrometric_excess_noise_sig": "1.1222",
+        "phot_g_mean_mag": "15.723380",
+        "bp_rp": "2.690523",
+        "radial_velocity": "",
+        "radial_velocity_error": "",
+        "nu_eff_used_in_astrometry": "1.287",
+        "pseudocolour": "",
+        "ecl_lat": "-28.91921485698",
+        "astrometric_params_solved": "31",
+    },
+    {  # 6-parameter solution, pseudocolour 1.18 is below the 1.24 to 1.72 range: none
+        "source_id": "3017264935474273408",
+        "ra": "83.76151992995",
+        "dec": "-5.53412920286",
+        "ref_epoch": "2016.000",
+        "parallax": "2.3533",
+        "parallax_error": "0.1533",
+        "pmra": "1.483",
+        "pmra_error": "0.135",
+        "pmdec": "-1.147",
+        "pmdec_error": "0.107",
+        "ruwe": "0.963",
+        "astrometric_excess_noise_sig": "1.3890",
+        "phot_g_mean_mag": "17.844366",
+        "bp_rp": "2.973742",
+        "radial_velocity": "",
+        "radial_velocity_error": "",
         "nu_eff_used_in_astrometry": "",
-        "pseudocolour": "1.1547",
-        "ecl_lat": "-28.69871430062",
+        "pseudocolour": "1.1809",
+        "ecl_lat": "-28.81997233052",
         "astrometric_params_solved": "95",
     },
-    {
-        "source_id": "3017363616646996480",
-        "ra": "83.78190700225",
-        "dec": "-5.40023063889",
-        "parallax": "3.0267",
-        "parallax_error": "0.2564",
-        "ruwe": "0.998",
-        "astrometric_excess_noise_sig": "16.4549",
-        "phot_g_mean_mag": "16.888769",
-        "bp_rp": "0.825741",
+    {  # 6-parameter solution, pseudocolour 1.32 in range: the zero-point is computed
+        "source_id": "3017257754288977792",
+        "ra": "83.57145411702",
+        "dec": "-5.61993612216",
+        "ref_epoch": "2016.000",
+        "parallax": "3.2451",
+        "parallax_error": "0.1577",
+        "pmra": "-2.878",
+        "pmra_error": "0.156",
+        "pmdec": "11.598",
+        "pmdec_error": "0.123",
+        "ruwe": "0.986",
+        "astrometric_excess_noise_sig": "0.0276",
+        "phot_g_mean_mag": "18.226740",
+        "bp_rp": "2.261244",
+        "radial_velocity": "",
+        "radial_velocity_error": "",
         "nu_eff_used_in_astrometry": "",
-        "pseudocolour": "1.2037",
-        "ecl_lat": "-28.68723506047",
+        "pseudocolour": "1.3226",
+        "ecl_lat": "-28.89619370813",
         "astrometric_params_solved": "95",
     },
 ]
@@ -128,6 +164,33 @@ def run(tmp_path: Path, archive: Archive, **kw: object) -> sample.Sample:
 # --- the box ---------------------------------------------------------------------------------
 
 
+def _winding(corners: tuple[tuple[float, float], ...], ra0: float, dec0: float) -> float:
+    """Signed area of the corners on the sky as seen from inside the sphere: east is to the left,
+    so x = -(ra - ra0) cos(dec0). Positive is counter-clockwise."""
+    pts = [(-((ra - ra0 + 180.0) % 360.0 - 180.0), dec - dec0) for ra, dec in corners]
+    return sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(pts, pts[1:] + pts[:1], strict=True))
+
+
+@pytest.mark.parametrize("ra,dec", [(83.8, -5.4), (0.01, 45.0), (200.0, 80.0)])
+def test_the_corners_are_counter_clockwise_seen_from_inside(ra: float, dec: float) -> None:
+    corners = sample.box_corners(ra, dec, 1.0, 1.0)
+    assert _winding(corners, ra, dec) > 0
+
+
+@pytest.mark.parametrize(
+    "ra,dec,w,h", [(83.8, -5.4, 0.1, 0.1), (0.01, 45.0, 1.0, 1.0), (200.0, 85.0, 4.0, 2.0)]
+)
+def test_the_circle_holds_every_corner(ra: float, dec: float, w: float, h: float) -> None:
+    corners = sample.box_corners(ra, dec, w, h)
+    cra, cdec, radius = sample.enclosing_circle(ra, dec, corners)
+    assert (cra, cdec) == (ra, dec)
+    for c_ra, c_dec in corners:
+        assert sample._separation_deg(ra, dec, c_ra, c_dec) < radius
+    assert radius - max(
+        sample._separation_deg(ra, dec, c_ra, c_dec) for c_ra, c_dec in corners
+    ) == pytest.approx(config.CIRCLE_MARGIN_DEG)
+
+
 def test_box_corners_cross_ra_zero() -> None:
     corners = sample.box_corners(0.01, 45.0, 1.0, 1.0)
     assert len(corners) == 4
@@ -151,6 +214,7 @@ def test_the_adql_holds_every_cut_and_a_count_comes_first(tmp_path: Path) -> Non
     assert "COUNT(*)" in archive.queries[0] and "COUNT(*)" not in archive.queries[1]
     for q in archive.queries:
         assert "POLYGON('ICRS'," in q
+        assert "CIRCLE(" not in q  # IRSA refuses two spatial conditions in one query
         for cut in config.cuts():
             assert cut.adql in q
     assert archive.queries[1].endswith("ORDER BY source_id")
@@ -163,17 +227,76 @@ def test_the_adql_holds_every_cut_and_a_count_comes_first(tmp_path: Path) -> Non
     }
 
 
+def test_the_circle_goes_to_the_esa_table_only() -> None:
+    corners = sample.box_corners(83.8, -5.4, 0.1, 0.1)
+    circle = sample.enclosing_circle(83.8, -5.4, corners)
+    irsa = gaia.sample_where(corners, circle, ["ruwe < 1.4"], "gaia_dr3_source")
+    esa = gaia.sample_where(corners, circle, ["ruwe < 1.4"], "gaiadr3.gaia_source")
+    assert "CIRCLE(" not in irsa and "POLYGON('ICRS'," in irsa
+    assert esa.startswith("1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',83.8")
+    assert "AND 1=CONTAINS(POINT('ICRS',ra,dec),POLYGON('ICRS'," in esa and esa.endswith(
+        "ruwe < 1.4"
+    )
+
+
+def test_the_two_queries_can_be_answered_by_different_mirrors(tmp_path: Path) -> None:
+    rows = [{"source_id": "1"}]
+    seen: list[tuple[str, str]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        q = request.url.params["QUERY"]
+        seen.append((request.url.host, "count" if "COUNT(*)" in q else "data"))
+        if request.url.host == "irsa.example" and "COUNT(*)" in q:
+            return httpx.Response(503, content=b"down")  # IRSA fails the count only
+        if "COUNT(*)" in q:
+            return httpx.Response(200, content=b"n\n1\n")
+        return httpx.Response(200, content=body(rows))
+
+    settings = make_settings(
+        tmp_path,
+        offline=False,
+        http_retries=0,
+        gaia_tap_mirrors=(
+            "https://irsa.example/sync gaia_dr3_source,https://esa.example/sync gaiadr3.gaia_source"
+        ),
+    )
+    ctx = make_context(settings, transport=httpx.MockTransport(handler))
+    s = build_sample(ctx, 83.8, -5.4, 0.1, 0.1)
+    assert s.count_table == "gaiadr3.gaia_source" and s.table == "gaia_dr3_source"
+    assert s.count_adql is not None and "CIRCLE(" in s.count_adql  # ESA's query
+    assert s.sample_adql is not None and "CIRCLE(" not in s.sample_adql  # IRSA's query
+    assert s.missing == () and s.count_matches is True
+
+
 def test_the_row_count_matches_the_count_query(tmp_path: Path) -> None:
     s = run(tmp_path, Archive([{"source_id": "1"}, {"source_id": "2"}]))
     assert s.expected_count == 2 and len(s.stars) == 2 and s.count_matches is True
     assert s.missing == ()
-    assert s.release == "gaia_dr3" and s.table == "gaia_dr3_source"
+    assert s.release == "gaia_dr3" and s.table == s.count_table == "gaia_dr3_source"
     assert s.tap_url is not None and s.tap_url.startswith("https://tap.example/")
 
 
 def test_a_count_that_disagrees_with_the_rows_is_reported(tmp_path: Path) -> None:
     s = run(tmp_path, Archive([{"source_id": "1"}], count=5))
     assert s.expected_count == 5 and len(s.stars) == 1 and s.count_matches is False
+    assert s.missing == ("hunt:runaways:sample_limited:count_mismatch",)
+    codes.parse(s.missing[0])
+
+
+def test_a_reply_that_reaches_the_bound_is_refused_not_returned(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(config, "ROW_LIMIT", 2)
+    rows = [{"source_id": str(i)} for i in range(3)]  # one more than the limit: cut off
+    s = run(tmp_path, Archive(rows, count=2))
+    assert s.stars == () and s.missing == ("hunt:runaways:sample_limited:row_limit",)
+    assert s.expected_count == 2 and s.sample_adql is not None
+
+
+def test_no_star_and_a_count_of_zero_is_a_whole_sample(tmp_path: Path) -> None:
+    s = run(tmp_path, Archive([]))
+    assert s.stars == () and s.expected_count == 0 and s.count_matches is True
+    assert s.missing == ()
 
 
 # --- the zero-point (step 2) -------------------------------------------------------------------
@@ -200,15 +323,19 @@ def test_zero_point_is_applied_per_row_in_order(tmp_path: Path) -> None:
         assert star.parallax_mas == 2.0  # the published value stays; no zero is filled in
 
 
-def test_real_six_parameter_rows_outside_the_colour_range_get_no_correction(
-    tmp_path: Path,
-) -> None:
-    stars = run(tmp_path, Archive(REAL)).stars
-    assert [s.source_id for s in stars] == [r["source_id"] for r in REAL]
-    for s in stars:  # pseudocolour 1.15 and 1.20, below the 1.24 to 1.72 range
-        assert s.zero_point_mas is None and s.parallax_corrected_mas is None
-        assert sample.FLAG_ZERO_POINT_NOT_APPLIED in s.flags
-    assert stars[0].parallax_mas == 2.3953 and stars[0].parallax_error_mas == 0.1032
+def test_real_rows_are_corrected_where_the_library_covers_them(tmp_path: Path) -> None:
+    five, six_out, six_in = run(tmp_path, Archive(REAL)).stars
+    assert [s.source_id for s in (five, six_out, six_in)] == [r["source_id"] for r in REAL]
+    for covered in (five, six_in):
+        assert covered.zero_point_mas is not None and math.isfinite(covered.zero_point_mas)
+        assert covered.flags == ()
+        assert covered.parallax_corrected_mas == pytest.approx(
+            covered.parallax_mas - covered.zero_point_mas
+        )
+    # pseudocolour 1.18 is below the 1.24 to 1.72 range: no correction, the published value stays
+    assert six_out.zero_point_mas is None and six_out.parallax_corrected_mas is None
+    assert six_out.flags == (sample.FLAG_ZERO_POINT_NOT_APPLIED,)
+    assert six_out.parallax_mas == 2.3533 and six_out.parallax_error_mas == 0.1533
 
 
 def test_a_six_parameter_row_in_range_is_corrected(tmp_path: Path) -> None:
@@ -222,7 +349,7 @@ def test_a_six_parameter_row_in_range_is_corrected(tmp_path: Path) -> None:
     assert star.parallax_corrected_mas == pytest.approx(2.0 - star.zero_point_mas)
 
 
-# --- bright blue stars: flag and widened error -------------------------------------------------
+# --- bright blue stars: a flag, and no invented factor ------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -236,14 +363,13 @@ def test_a_six_parameter_row_in_range_is_corrected(tmp_path: Path) -> None:
         ("15.0", "-0.2", False),  # blue but faint
     ],
 )
-def test_bright_blue_stars_are_flagged_and_their_error_widened(
+def test_bright_blue_stars_are_flagged_and_their_error_is_the_published_one(
     tmp_path: Path, g: str, bp_rp: str, flagged: bool
 ) -> None:
     (star,) = run(tmp_path, Archive([{"phot_g_mean_mag": g, "bp_rp": bp_rp}])).stars
     assert (sample.FLAG_BRIGHT_BLUE in star.flags) is flagged
-    expected = 0.1 * config.BRIGHT_BLUE_ERROR_FACTOR if flagged else 0.1
-    assert star.parallax_error_used_mas == pytest.approx(expected)
-    assert star.parallax_error_mas == 0.1  # the published error is kept beside it
+    # No sourced factor is chosen yet (Atish, PR #260): the error is never widened.
+    assert star.parallax_error_used_mas == star.parallax_error_mas == 0.1
 
 
 # --- tags ---------------------------------------------------------------------------------------
@@ -259,6 +385,13 @@ def test_every_value_carries_one_known_tag(tmp_path: Path) -> None:
     assert star["parallax_mas"]["tag"] == "measured"
     assert star["parallax_corrected_mas"]["tag"] == "model_dependent"
     assert star["flags"]["tag"] == "derived"
+    assert star["parallax_error_used_mas"]["tag"] == "measured"  # the published error
+
+
+def test_the_undecided_factor_is_stated_in_the_selection_function(tmp_path: Path) -> None:
+    out = run(tmp_path, Archive([{"source_id": "1"}])).to_dict()
+    assert out["pending_decisions"] == {"bright_blue_error_factor": "not decided"}
+    assert not hasattr(config, "BRIGHT_BLUE_ERROR_FACTOR")
 
 
 # --- refuse rather than invent ----------------------------------------------------------
@@ -305,10 +438,11 @@ def test_the_failed_call_is_not_cached(tmp_path: Path) -> None:
         tmp_path,
         httpx.MockTransport(lambda r: httpx.Response(503, content=b"down")),
     )
-    with pytest.raises(UpstreamUnavailable):
-        gaia.sample_count(ctx, sample.box_corners(83.8, -5.4, 0.1, 0.1), ["ruwe < 1.4"])
     corners = sample.box_corners(83.8, -5.4, 0.1, 0.1)
-    key = gaia.sample_key(corners, ["ruwe < 1.4"], what="h8_count", top=None)
+    circle = sample.enclosing_circle(83.8, -5.4, corners)
+    with pytest.raises(UpstreamUnavailable):
+        gaia.sample_count(ctx, corners, circle, ["ruwe < 1.4"])
+    key = gaia.sample_key(corners, circle, ["ruwe < 1.4"], what="h8_count", top=None)
     assert ctx.cache.get(key) is None
 
 
@@ -329,7 +463,8 @@ def test_the_same_cached_reply_gives_the_same_bytes_and_no_second_request(
 
 def test_a_changed_cut_is_a_different_cache_key() -> None:
     corners = sample.box_corners(83.8, -5.4, 0.1, 0.1)
-    a = gaia.sample_key(corners, ["ruwe < 1.4"], what="h8_sample", top=10)
-    b = gaia.sample_key(corners, ["ruwe < 1.2"], what="h8_sample", top=10)
-    c = gaia.sample_key(corners, ["ruwe < 1.4"], what="h8_count", top=None)
+    circle = sample.enclosing_circle(83.8, -5.4, corners)
+    a = gaia.sample_key(corners, circle, ["ruwe < 1.4"], what="h8_sample", top=10)
+    b = gaia.sample_key(corners, circle, ["ruwe < 1.2"], what="h8_sample", top=10)
+    c = gaia.sample_key(corners, circle, ["ruwe < 1.4"], what="h8_count", top=None)
     assert len({a.digest, b.digest, c.digest}) == 3

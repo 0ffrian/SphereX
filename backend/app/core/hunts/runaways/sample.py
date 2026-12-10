@@ -15,6 +15,7 @@ parallax and carries ``zero_point_not_applied``; the zero is never filled in.
 from __future__ import annotations
 
 import json
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import cache
@@ -49,7 +50,9 @@ FIELD_TAGS: dict[str, str] = {
     "rv_error_km_s": "measured",
     "zero_point_mas": "model_dependent",
     "parallax_corrected_mas": "model_dependent",
-    "parallax_error_used_mas": "derived",
+    # The published error, until a sourced factor widens it for bright blue stars
+    # (config.pending()); it is ``derived`` again when one does.
+    "parallax_error_used_mas": "measured",
     "flags": "derived",
 }
 
@@ -80,7 +83,7 @@ class SampleStar:
     rv_error_km_s: float | None
     zero_point_mas: float | None  # Lindegren et al. 2021; ``None`` when it cannot be computed
     parallax_corrected_mas: float | None  # parallax - zero point
-    parallax_error_used_mas: float | None  # widened for bright blue stars
+    parallax_error_used_mas: float | None  # the published error (not widened, see config)
     flags: tuple[str, ...]
 
     def to_dict(self) -> dict[str, Any]:
@@ -98,11 +101,16 @@ class Sample:
     release: str
     region: dict[str, float]  # ra, dec, width_deg, height_deg
     corners: tuple[tuple[float, float], ...]
+    circle: tuple[float, float, float]  # ra, dec, radius_deg: holds the corners
     cuts: tuple[dict[str, Any], ...]  # name, value, adql: the selection function (A22.5)
+    pending_decisions: dict[str, str]  # choices not made yet, stated as such
     stars: tuple[SampleStar, ...]
     expected_count: int | None  # the count query's answer; ``None`` when it failed
-    count_matches: bool | None  # stars == expected_count; ``None`` when there are no stars
-    table: str | None
+    # stars == expected_count. ``None`` when the count query failed or the patch was refused;
+    # a patch with no star and a count of 0 gives ``True``.
+    count_matches: bool | None
+    table: str | None  # the mirror table that answered the data query
+    count_table: str | None  # the one that answered the count query; it can differ
     tap_url: str | None
     count_adql: str | None
     sample_adql: str | None
@@ -116,10 +124,13 @@ class Sample:
             "release": self.release,
             "region": self.region,
             "corners": [list(c) for c in self.corners],
+            "circle": list(self.circle),
             "cuts": list(self.cuts),
+            "pending_decisions": self.pending_decisions,
             "expected_count": self.expected_count,
             "count_matches": self.count_matches,
             "table": self.table,
+            "count_table": self.count_table,
             "tap_url": self.tap_url,
             "count_adql": self.count_adql,
             "sample_adql": self.sample_adql,
@@ -138,13 +149,37 @@ class Sample:
 def box_corners(
     ra: float, dec: float, width_deg: float, height_deg: float
 ) -> tuple[tuple[float, float], ...]:
-    """The area box's corners, south-west first. The box is a rectangle on the gnomonic plane about
+    """The area box's corners: south-west, north-west, north-east, south-east. That is counter-
+    clockwise "when viewed from the origin toward the sky" (east is to the left there), the winding
+    DALI 1.1 section 3.3 asks of a polygon. The box is a rectangle on the gnomonic plane about
     ``(ra, dec)`` with ``width_deg`` along RA (Q-400 (1)); its edges are great circles."""
     if not (0.0 < width_deg <= MAX_BOX_DEG and 0.0 < height_deg <= MAX_BOX_DEG):
         raise ValueError(f"the box sides must be in (0, {MAX_BOX_DEG}] degrees")
     box = AreaBox(ra, dec, width_deg / 2.0, height_deg / 2.0)
     hw, hh = box.half_w, box.half_h
-    return tuple(box.deproject(x, y) for x, y in ((-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh)))
+    return tuple(box.deproject(x, y) for x, y in ((-hw, -hh), (-hw, hh), (hw, hh), (hw, -hh)))
+
+
+def _separation_deg(ra1: float, dec1: float, ra2: float, dec2: float) -> float:
+    """Great-circle distance in degrees (Vincenty form, exact for small and large angles)."""
+    r1, d1, r2, d2 = (math.radians(v) for v in (ra1, dec1, ra2, dec2))
+    dr = r2 - r1
+    num = math.hypot(
+        math.cos(d2) * math.sin(dr),
+        math.cos(d1) * math.sin(d2) - math.sin(d1) * math.cos(d2) * math.cos(dr),
+    )
+    return math.degrees(
+        math.atan2(num, math.sin(d1) * math.sin(d2) + math.cos(d1) * math.cos(d2) * math.cos(dr))
+    )
+
+
+def enclosing_circle(
+    ra: float, dec: float, corners: Sequence[tuple[float, float]]
+) -> tuple[float, float, float]:
+    """A circle about the box centre that holds the box: the largest centre-to-corner distance
+    plus ``CIRCLE_MARGIN_DEG``. On the gnomonic plane the corners are the farthest points."""
+    radius = max(_separation_deg(ra, dec, c_ra, c_dec) for c_ra, c_dec in corners)
+    return (ra, dec, radius + config.CIRCLE_MARGIN_DEG)
 
 
 @cache
@@ -209,11 +244,8 @@ def _correct(star: gaia.GaiaSampleStar, zero_point: float | None) -> SampleStar:
         flags.append(FLAG_ZERO_POINT_NOT_APPLIED)
     else:
         corrected = parallax - zero_point
-    error = star.parallax_error_mas
     if is_bright_blue(star.g_mag, star.bp_rp):
-        flags.append(FLAG_BRIGHT_BLUE)
-        if error is not None:
-            error = error * config.BRIGHT_BLUE_ERROR_FACTOR
+        flags.append(FLAG_BRIGHT_BLUE)  # flag only: no sourced factor yet (config.pending())
     return SampleStar(
         source_id=star.source_id,
         ra=star.ra,
@@ -232,7 +264,7 @@ def _correct(star: gaia.GaiaSampleStar, zero_point: float | None) -> SampleStar:
         rv_error_km_s=star.rv_error_km_s,
         zero_point_mas=zero_point,
         parallax_corrected_mas=corrected,
-        parallax_error_used_mas=error,
+        parallax_error_used_mas=star.parallax_error_mas,
         flags=tuple(flags),
     )
 
@@ -249,6 +281,7 @@ def build_sample(
     """The H8 sample for one box: count, then query with the cuts, then the zero-point. Never
     raises for an archive failure (A22.4.1): it returns the ``missing`` code."""
     corners = box_corners(ra, dec, width_deg, height_deg)
+    circle = enclosing_circle(ra, dec, corners)
     cut_list = config.cuts()
     clauses = [c.adql for c in cut_list]
     base: dict[str, Any] = {
@@ -256,46 +289,58 @@ def build_sample(
         "release": gaia.RELEASE,
         "region": {"ra": ra, "dec": dec, "width_deg": width_deg, "height_deg": height_deg},
         "corners": corners,
+        "circle": circle,
         "cuts": tuple({"name": c.name, "value": c.value, "adql": c.adql} for c in cut_list),
+        "pending_decisions": config.pending(),
         "zero_point_library": f"{ZERO_POINT_PACKAGE} {package_version(ZERO_POINT_PACKAGE)}",
     }
-    empty: dict[str, Any] = {
+    known: dict[str, Any] = {
         "stars": (),
         "expected_count": None,
         "count_matches": None,
         "table": None,
+        "count_table": None,
         "tap_url": None,
         "count_adql": None,
         "sample_adql": None,
         "fetched_at": None,
     }
+    limit_code = codes.sample_limited(config.HUNT_ID, config.ROW_LIMIT_CRITERION)
     try:
-        expected, counted = gaia.sample_count(ctx, corners, clauses, refresh=refresh)
+        expected, counted = gaia.sample_count(ctx, corners, circle, clauses, refresh=refresh)
+        known.update(
+            expected_count=expected,
+            count_table=str(counted.entry.meta.get("table") or gaia.DEFAULT_TABLE),
+            count_adql=str(counted.entry.meta["adql"]),
+        )
         if expected > config.ROW_LIMIT:
-            code = codes.sample_limited(config.HUNT_ID, config.ROW_LIMIT_CRITERION)
-            return Sample(
-                **base,
-                **{**empty, "expected_count": expected, "count_adql": counted.entry.meta["adql"]},
-                missing=(code,),
-            )
+            return Sample(**base, **known, missing=(limit_code,))
         # One more than the limit: a reply that long would mean the count was wrong.
         raw, served = gaia.sample_stars(
-            ctx, corners, clauses, max_rows=config.ROW_LIMIT + 1, refresh=refresh
+            ctx, corners, circle, clauses, max_rows=config.ROW_LIMIT + 1, refresh=refresh
         )
     except (CacheMissOffline, UpstreamUnavailable):
-        return Sample(**base, **empty, missing=(codes.archive(config.HUNT_ID, "gaia"),))
-    zps = zero_points(raw)
-    stars = tuple(_correct(s, zp) for s, zp in zip(raw, zps, strict=True))
+        return Sample(
+            **base,
+            **{**known, "expected_count": None, "count_table": None, "count_adql": None},
+            missing=(codes.archive(config.HUNT_ID, "gaia"),),
+        )
     meta = served.entry.meta
-    return Sample(
-        **base,
-        stars=stars,
-        expected_count=expected,
-        count_matches=len(stars) == expected,
+    known.update(
         table=str(meta.get("table") or gaia.DEFAULT_TABLE),
         tap_url=served.entry.url,
-        count_adql=str(counted.entry.meta["adql"]),
         sample_adql=str(meta["adql"]),
         fetched_at=served.entry.fetched_at.isoformat(),
-        missing=(),
+    )
+    if len(raw) > config.ROW_LIMIT:
+        # The reply reached the bound the count said it could not: never return a cut-off list.
+        return Sample(**base, **known, missing=(limit_code,))
+    zps = zero_points(raw)
+    stars = tuple(_correct(s, zp) for s, zp in zip(raw, zps, strict=True))
+    matches = len(stars) == expected
+    mismatch = codes.sample_limited(config.HUNT_ID, config.COUNT_MISMATCH_CRITERION)
+    return Sample(
+        **base,
+        **{**known, "stars": stars, "count_matches": matches},
+        missing=() if matches else (mismatch,),
     )

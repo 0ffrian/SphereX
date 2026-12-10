@@ -68,6 +68,21 @@ references:
     year: 2023
     doi: "10.1051/0004-6361/202243940"
   - type: article
+    title: "Gaia Early Data Release 3: Parallax bias versus magnitude, colour, and position"
+    authors:
+      - family-names: "Lindegren"
+        given-names: "L."
+      - family-names: "Bastian"
+        given-names: "U."
+      - family-names: "Biermann"
+        given-names: "M."
+      - name: "et al."
+    journal: "Astronomy & Astrophysics"
+    volume: 649
+    start: "A4"
+    year: 2021
+    doi: "10.1051/0004-6361/202039653"
+  - type: article
     title: "The Two Micron All Sky Survey (2MASS)"
     authors:
       - family-names: "Skrutskie"

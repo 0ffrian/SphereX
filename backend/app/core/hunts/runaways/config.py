@@ -25,13 +25,19 @@ BRIGHT_G_MAX = 13.0
 # ASSUMPTION: the spec gives no colour for "blue". OB stars are bluer than this even when
 # reddened by a few tenths of a magnitude. A star with no colour counts as possibly blue.
 BLUE_BP_RP_MAX = 0.5
-# ASSUMPTION (placeholder, no source checked): the spec says "a widened error" without a factor.
-BRIGHT_BLUE_ERROR_FACTOR = 1.3
+# The spec says "a widened error" for these stars without a factor, and no sourced factor is chosen
+# yet (Atish, PR #260 review). Until one is, the flag is set and the error stays the published
+# Gaia error. Candidate sources, neither checked: El-Badry, Rix & Heintz 2021 (MNRAS 506, 2269)
+# and Maiz Apellaniz 2022. ``pending()`` carries this into the selection function.
 
 # R-6: no silent caps. A patch whose count passes this is refused as ``sample_limited``, never cut.
 # ASSUMPTION: sized to what one synchronous TAP call and the cache hold comfortably.
 ROW_LIMIT = 100_000
 ROW_LIMIT_CRITERION = "row_limit"
+# The data query answered a different number of stars than the count query (Q-537 point 11).
+COUNT_MISMATCH_CRITERION = "count_mismatch"
+# A circle that holds the box, sent with it so the archive can use its sky index (Q-537 point 7).
+CIRCLE_MARGIN_DEG = 1e-4
 
 
 @dataclass(frozen=True)
@@ -57,3 +63,8 @@ def cuts() -> tuple[Cut, ...]:
             f"astrometric_excess_noise_sig <= {EXCESS_NOISE_SIG_MAX}",
         ),
     )
+
+
+def pending() -> dict[str, str]:
+    """Choices the hunt has not made, for the selection function (A22.5) to state as such."""
+    return {"bright_blue_error_factor": "not decided"}
