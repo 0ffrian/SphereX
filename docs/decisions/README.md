@@ -35,7 +35,7 @@ The log is split by topic so a task loads only what it needs. **Load this index 
 | [platform-hosting.md](platform-hosting.md) | the three.js pin, hardware and frame budgets, hosting, the demo machine and the event platform | 3 D, 5 Q, 7 KB |
 | [moving-objects.md](moving-objects.md) | Rainbow Trails, the Track tool, Area search and Discovery (agreed), the P3 frames and dots choices (Q-400 to Q-402), the P8 integration into the sky dock (Q-406 to Q-408), the P4 to P7 choices (Q-420), the Stage 2 OUTLIER rule as built (Q-460), known objects' `track_available` and Track pre-fetch (Q-461), live areas drawn anywhere on DR1 (Q-462, Q-463, Q-467), scans and run records (Q-470, Q-471), the scan UI (Q-472), the spectrum check (Q-474, Q-475) and its UI as built (Q-476) | 1 D, 38 Q, ~87 KB |
 | [moving-objects-review.md](moving-objects-review.md) | proposed fixes to Area search and Track after the 9 Nov 2026 audit, and Moon's review list (Q-202) | 0 D, 9 Q, 16 KB |
-| [discovery-hunts.md](discovery-hunts.md) | the Discovery hunts decisions of A22.15 (R-0 to R-28, R-51 to R-54, the PD rows); R-29 to R-49 wait for V37 | 0 D, 42 Q, 12 KB |
+| [discovery-hunts.md](discovery-hunts.md) | the Discovery hunts decisions of A22.15 (R-0 to R-28, R-51 to R-54, the PD rows); R-29 to R-49 wait for V37 | 0 D, 49 Q, 33 KB (over the target; split pending) |
 | [moving-frames.md](moving-frames.md) | frames for moving objects: the path cone search, its tags and refusals, MOST | 0 D, 4 Q, 8 KB |
 | [exoplanets.md](exoplanets.md) | the exoplanet card fields (mass, orbit, host star), radius from the archive, tidal locking, mass in the physics layer, and the two demo exoplanet fixtures | 0 D, 5 Q, 15 KB |
 | [exoplanet-looks.md](exoplanet-looks.md) | the climate scenarios and locked-planet temperature map, starlight colour, scenario looks and presets, and the exoplanet mould steps | 0 D, 5 Q, 15 KB |
@@ -556,5 +556,6 @@ Every entry, in ID order. Status is shortened; the row in the topic file is auth
 | Q-533 | Run and scan-plan shapes with hunts that the spec does not state | Open (built) | [discovery-hunts](discovery-hunts.md) |
 | Q-534 | Calibration table and route shapes the spec does not state | Open (built) | [discovery-hunts](discovery-hunts.md) |
 | Q-535 | Hunt picker choices the spec does not state (issue #225) | Open (built) | [discovery-hunts](discovery-hunts.md) |
+| Q-536 | Bundle files provenance.json, method.md and cite.md: shapes the spec does not state | Open (built) | [discovery-hunts](discovery-hunts.md) |
 | Q-537 | H8 sample choices the spec does not state (issue #228) | Open (built) | [discovery-hunts](discovery-hunts.md) |
 | B-01 to B-04 | Post-event backlog | Backlog | [scope-process](scope-process.md#post-event-backlog) |
