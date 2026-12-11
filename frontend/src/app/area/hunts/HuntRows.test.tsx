@@ -9,7 +9,8 @@ import { expectNoClaimWords } from '@/test/claimWords';
 import { scanMiniTitle, useScanStore } from '../scanStore';
 import { HuntRows } from './HuntRows';
 import { huntFixtureRun, huntFixtureScanning } from './huntRunFixture';
-import { HUNTS_PILL, huntMessages, isPixelHunt, rowModel } from './huntRowWords';
+import { HUNTS_PILL, doneCount, huntMessages, isPixelHunt, rowModel } from './huntRowWords';
+import { doneTally } from './huntWords';
 import { HuntScanFixture } from './HuntScanFixture';
 import { setMeasuredOnly, useHarness } from './testHarness';
 
@@ -29,10 +30,10 @@ describe('hunt rows on the scan card', () => {
       // running: spinner mark, count in its own unit, a thin bar
       expect(row('variables').dataset.state).toBe('run');
       expect(row('variables').textContent).toContain('Variable stars');
-      expect(row('variables').textContent).toContain('18,000 of 52,000');
+      expect(row('variables').textContent).toContain('13,000 of 52,000');
       expect(row('variables').querySelector('[role="progressbar"]')).not.toBeNull();
       expect(row('asteroids').textContent).toContain('Known rocks');
-      expect(row('asteroids').textContent).toContain('square 5 of 35');
+      expect(row('asteroids').textContent).toContain('square 2 of 4');
       // queued: muted dot, "waiting", no bar
       expect(row('runaways').dataset.state).toBe('off');
       expect(row('runaways').textContent).toContain('waiting');
@@ -58,7 +59,7 @@ describe('hunt rows on the scan card', () => {
       expect(row('variables').querySelector('[role="progressbar"]')).toBeNull();
     });
 
-    it('says "no candidates" for a done hunt with none, and counts what it measured or recovered', () => {
+    it('says "0 candidates" for a done hunt with none, and counts what it measured or recovered', () => {
       const run = huntFixtureRun();
       h.render(<HuntRows hunts={run.hunts!} events={run.events} onOpenResults={open} />);
       expect(row('ir_excess').textContent).toMatch(/measured/);
@@ -68,7 +69,13 @@ describe('hunt rows on the scan card', () => {
         ...fixtureHunt('runaways', run),
         totals: { ...fixtureHunt('runaways', run).totals, candidates: 0, recovered: 0 },
       };
-      expect(rowModel(none, run.events, false).count).toBe('no candidates');
+      expect(rowModel(none, run.events, false).count).toBe('0 candidates');
+      // the results switch says the same zero ("Runaway 0"): one tally for both
+      expect(doneTally(none.totals, null)).toEqual({ kind: 'zero' });
+      // a context hunt (H7, H10) never returns candidates, so its row has no count
+      const context = { ...none, level: 'context' as const };
+      expect(rowModel(context, run.events, false).count).toBe('(context)');
+      expect(doneCount(context, null, false)).toBeNull();
     });
 
     it('keeps an older run and a run without hunts untouched: no rows, the grid stays', () => {
@@ -78,6 +85,16 @@ describe('hunt rows on the scan card', () => {
       expect(h.q('[data-testid="hunt-rows"]')).toBeNull();
       expect(h.q('[data-testid="scan-mini"]')).not.toBeNull();
       expect(h.q('[data-testid="area-card"]')?.textContent).toContain('Scanning');
+    });
+
+    it('keeps the Totals, the unchecked note and the "Square n of N" pill for a run without hunts', () => {
+      const run = huntFixtureScanning();
+      delete run.hunts;
+      run.totals = { ...run.totals, unchecked: 2 };
+      renderScan(run);
+      expect(h.q('[data-testid="scan-totals"]')).not.toBeNull();
+      expect(h.q('[data-testid="scan-unchecked"]')).not.toBeNull();
+      expect(scanMiniTitle(useScanStore.getState().view)).toBe('Discovery · Square 2 of 4');
     });
   });
 
@@ -166,7 +183,7 @@ describe('hunt rows on the scan card', () => {
       // the progress counts of a running hunt stay (they are the hunt's own)
       const s = huntFixtureScanning();
       h.render(<HuntRows hunts={s.hunts!} events={s.events} />);
-      expect(row('variables').textContent).toContain('18,000 of 52,000');
+      expect(row('variables').textContent).toContain('13,000 of 52,000');
     });
 
     it('shows no count rather than an invented one before the rows are merged', () => {
@@ -193,7 +210,7 @@ describe('hunt rows on the scan card', () => {
   });
 
   describe('keyboard', () => {
-    it('makes a done hunt a real button that opens its results; Enter and Space activate it', () => {
+    it('makes a done hunt a real, focusable button that opens its results (a native button, so Enter and Space click it)', () => {
       const onOpen = vi.fn();
       renderScan(undefined, onOpen);
       const btn = row('cold_worlds').querySelector('button')!;
@@ -228,10 +245,10 @@ describe('hunt rows on the scan card', () => {
       expect(list.getAttribute('aria-label')).toBe('Hunts');
       const bar = row('variables').querySelector('[role="progressbar"]')!;
       expect(bar.getAttribute('aria-label')).toBe('Variable stars progress');
-      expect(bar.getAttribute('aria-valuenow')).toBe('18000');
+      expect(bar.getAttribute('aria-valuenow')).toBe('13000');
       expect(bar.getAttribute('aria-valuemax')).toBe('52000');
-      expect(bar.getAttribute('aria-valuetext')).toBe('18,000 of 52,000');
-      for (const mk of h.qa('.sx-hr-mk')) expect(mk.getAttribute('aria-hidden')).toBe('true');
+      expect(bar.getAttribute('aria-valuetext')).toBe('13,000 of 52,000');
+      for (const mk of h.qa('.sx-hunt-mk')) expect(mk.getAttribute('aria-hidden')).toBe('true');
     });
 
     it('announces a hunt that ends, once, politely, and nothing for a poll that changes nothing', () => {
@@ -258,6 +275,25 @@ describe('hunt rows on the scan card', () => {
       expect(live().textContent).toBe('Variable stars done: 24 candidates.');
       expectNoClaimWords(live().textContent ?? '');
     });
+
+    it('clears the last line when Measured only is switched on, so no hidden count is kept (R-11)', () => {
+      const run = huntFixtureScanning();
+      h.render(<HuntRows hunts={run.hunts!} events={run.events} />);
+      const live = () => h.q('[data-testid="hunts-announce"]')!;
+      const ended = structuredClone(run.hunts!);
+      const v = ended.find((x) => x.id === 'variables')!;
+      v.state = 'done';
+      v.totals = { candidates: 24, recovered: 3, ruled_out: 0, unsure: 0, unchecked: 0 };
+      h.render(<HuntRows hunts={ended} events={run.events} />);
+      expect(live().textContent).toContain('24 candidates');
+      setMeasuredOnly(true);
+      expect(live().textContent).not.toMatch(/candidate|recover/);
+      // a hunt that ends after the switch is announced under Measured only
+      const later = structuredClone(ended);
+      later.find((x) => x.id === 'asteroids')!.state = 'failed';
+      h.render(<HuntRows hunts={later} events={run.events} />);
+      expect(live().textContent).toBe('Known rocks failed.');
+    });
   });
 
   describe('reduced motion and phone width', () => {
@@ -266,16 +302,16 @@ describe('hunt rows on the scan card', () => {
 
     it('stops the spinner and the bar transition under prefers-reduced-motion', () => {
       const rm = block(
-        /@media \(prefers-reduced-motion: reduce\) \{\s*\.sx-hr-row\[data-state='run'\] \.sx-hr-mk \{[^}]*\}[\s\S]*?\n\}\n/,
+        /@media \(prefers-reduced-motion: reduce\) \{\s*\.sx-hunt-row\[data-state='run'\] \.sx-hunt-mk \{[^}]*\}[\s\S]*?\n\}\n/,
       );
       expect(rm).toContain('animation: none');
-      expect(rm).toContain('.sx-hr .sx-live-bar i');
+      expect(rm).toContain('.sx-hunts .sx-live-bar i');
       expect(rm).toContain('transition: none');
     });
 
     it('draws the spinner only for a running row', () => {
       renderScan();
-      expect(h.qa('.sx-hr-row[data-state="run"]').map((r) => r.dataset.hunt)).toEqual([
+      expect(h.qa('.sx-hunt-row[data-state="run"]').map((r) => r.dataset.hunt)).toEqual([
         'variables',
         'asteroids',
       ]);
@@ -285,9 +321,9 @@ describe('hunt rows on the scan card', () => {
       const phone = block(
         /@media \(max-width: 640px\) \{\s*\/\* Phone: the count wraps[\s\S]*?\n\}\n/,
       );
-      expect(phone).toContain('.sx-hr-in');
+      expect(phone).toContain('.sx-hunt-in');
       expect(phone).toContain('min-height: 44px');
-      expect(phone).toContain('.sx-hr-in .sx-live-n');
+      expect(phone).toContain('.sx-hunt-in .sx-live-n');
     });
   });
 });

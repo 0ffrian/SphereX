@@ -7,6 +7,7 @@ import type { HuntId, Run, RunHunt, RunRowRef } from '@/contract';
 import {
   candidatesCount,
   countWords,
+  doneTally,
   huntName,
   missingLines,
   missingWords,
@@ -60,7 +61,7 @@ export function rowsOf(events: Run['events'], id: HuntId): RunRowRef[] | null {
 
 const num = (n: number) => n.toLocaleString('en-US');
 
-/** "18,000 of 52,000", or "square 5 of 35" for squares (the square being worked on). */
+/** "13,000 of 52,000", or "square 2 of 4" for squares (the square being worked on). */
 export function progressWords(h: RunHunt): string | null {
   const p = h.progress;
   if (!p) return null;
@@ -70,8 +71,10 @@ export function progressWords(h: RunHunt): string | null {
 }
 
 /**
- * The count of a done hunt in its own unit: "2 candidates", "3 measured", "4 known recovered".
- * Measured only (R-11): detections alone, from the merged rows; null while they are not known.
+ * The count of a done hunt in its own unit: "2 candidates", "3 measured", "4 known recovered",
+ * "0 candidates". The same tally as the results switch (`doneTally`), so the two agree. A context
+ * hunt (H7, H10) never returns candidates, so it gets no count. Measured only (R-11): detections
+ * alone, from the merged rows; null while they are not known.
  */
 export function doneCount(
   h: RunHunt,
@@ -79,13 +82,20 @@ export function doneCount(
   measuredOnly: boolean,
 ): string | null {
   if (measuredOnly) return rows ? countWords(rows.length, 'detection', 'detections') : null;
-  const { candidates, recovered } = h.totals;
-  if (candidates) return candidatesCount(candidates);
-  // A characterisation hunt returns measurements of named objects, not candidates (A22.3.6).
-  const measured = rows?.filter((r) => r.status === 'measurement').length ?? 0;
-  if (measured) return `${num(measured)} measured`;
-  if (recovered) return `${num(recovered)} known recovered`;
-  return candidates === 0 ? 'no candidates' : null;
+  if (h.level === 'context') return null;
+  const t = doneTally(h.totals, rows);
+  switch (t.kind) {
+    case 'candidates':
+      return candidatesCount(t.n);
+    case 'measured':
+      return `${num(t.n)} measured`;
+    case 'recovered':
+      return `${num(t.n)} known recovered`;
+    case 'zero':
+      return candidatesCount(0);
+    default:
+      return null;
+  }
 }
 
 const LEVEL_NOTE: Partial<Record<RunHunt['level'], string>> = {

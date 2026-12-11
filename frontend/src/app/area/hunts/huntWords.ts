@@ -368,6 +368,30 @@ export function stateWords(state: HuntState): string {
 }
 
 /**
+ * What a done hunt counts, in one place for the hunt-switch segment and the scan card's row (#246),
+ * so the two never disagree: its candidates when it has any; else what it measured, then what it
+ * recovered; else a zero only when the record says 0 candidates, and nothing when the total is null
+ * (never an invented zero). Detections under Measured only are counted by the callers.
+ */
+export type DoneTally =
+  | { kind: 'candidates' | 'measured' | 'recovered'; n: number }
+  | { kind: 'zero' }
+  | { kind: 'none' };
+
+export function doneTally(
+  totals: Pick<HuntTotals, 'candidates' | 'recovered'>,
+  rows: ReadonlyArray<{ status: HuntRowStatus }> | null,
+): DoneTally {
+  const { candidates, recovered } = totals;
+  if (candidates) return { kind: 'candidates', n: candidates };
+  // A characterisation hunt returns measurements of named objects, not candidates (A22.3.6).
+  const measured = rows?.filter((r) => r.status === 'measurement').length ?? 0;
+  if (measured) return { kind: 'measured', n: measured };
+  if (recovered) return { kind: 'recovered', n: recovered };
+  return candidates === 0 ? { kind: 'zero' } : { kind: 'none' };
+}
+
+/**
  * The hunt-switch segment label (A22.3.4): "Variables 24", "Known rocks 12", "Cold 2";
  * a hunt with no candidates shows what it did return: "Runaway 4 recovered", "IR excess 3 measured";
  * a hunt that is not done shows its state word and never a zero: "Slow movers failed".
@@ -378,13 +402,20 @@ export function segmentLabel(reply: HuntRows, measuredOnly: boolean): string {
   if (reply.state !== 'done') return `${name} ${stateWords(reply.state)}`;
   const detections = segmentDetections(reply, measuredOnly);
   if (detections !== null) return `${name} ${countWords(detections, 'detection', 'detections')}`;
-  const { candidates, recovered } = reply.totals;
-  if (candidates) return `${name} ${candidates.toLocaleString('en-US')}`;
-  const measured = reply.rows.filter((r) => r.status === 'measurement').length;
-  if (measured) return `${name} ${measured} measured`;
-  if (recovered) return `${name} ${recovered} recovered`;
-  // A done hunt whose total is null shows its state, never an invented zero.
-  return candidates === null ? `${name} ${stateWords(reply.state)}` : `${name} 0`;
+  const t = doneTally(reply.totals, reply.rows);
+  switch (t.kind) {
+    case 'candidates':
+      return `${name} ${t.n.toLocaleString('en-US')}`;
+    case 'measured':
+      return `${name} ${t.n} measured`;
+    case 'recovered':
+      return `${name} ${t.n} recovered`;
+    case 'zero':
+      return `${name} 0`;
+    default:
+      // A done hunt whose total is null shows its state, never an invented zero.
+      return `${name} ${stateWords(reply.state)}`;
+  }
 }
 
 const KNOWN_NOUN: Partial<Record<HuntId, string>> = {

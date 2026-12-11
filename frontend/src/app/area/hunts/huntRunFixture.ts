@@ -1,7 +1,8 @@
 // The synthetic hunt run for the scan card (issue #246: fixtures only, no POST /v1/scans). The run
 // record is shared/fixtures/hunts/run.json (issue #245), typed with the contract. `huntFixtureScanning`
-// takes it to a moment mid-scan, by changing states only: no number is invented, and every count a
-// row shows is the fixture's own.
+// takes it to a moment mid-scan: it changes states, and every count a row shows is the fixture's
+// own or follows from it. The moment is one square of four done, so a running hunt's count is that
+// share of its own total (variables: 13,000 of the file's 52,000 stars; rocks: square 2 of 4).
 import type { HuntId, Run, RunHunt } from '@/contract';
 
 // A glob, as huntRowsSource.ts reads its fixtures: the guard in src/fixtures.test.ts keeps imports
@@ -24,10 +25,12 @@ export function huntFixtureRun(): Run {
  */
 export function huntFixtureScanning(): Run {
   const run = huntFixtureRun();
-  const set = (id: HuntId, patch: Partial<RunHunt>) => {
-    const h = run.hunts!.find((x) => x.id === id)!;
-    Object.assign(h, patch);
-  };
+  // The moment: square 1 done, square 2 running, squares 3 and 4 to do (set at the end).
+  const squaresDone = 1;
+  const squaresTotal = run.squares.length;
+  const share = (total: number) => Math.round((total * squaresDone) / squaresTotal);
+  const h = (id: HuntId) => run.hunts!.find((x) => x.id === id)!;
+  const set = (id: HuntId, patch: Partial<RunHunt>) => Object.assign(h(id), patch);
   const open = {
     candidates: null,
     recovered: null,
@@ -37,13 +40,13 @@ export function huntFixtureScanning(): Run {
   };
   set('variables', {
     state: 'running',
-    progress: { done: 18000, total: 52000, unit: 'stars' },
+    progress: { ...h('variables').progress!, done: share(h('variables').progress!.total) },
     totals: open,
     finished_at: null,
   });
   set('asteroids', {
     state: 'running',
-    progress: { done: 4, total: 35, unit: 'squares' },
+    progress: { done: squaresDone, total: squaresTotal, unit: 'squares' },
     totals: open,
     finished_at: null,
   });
@@ -65,6 +68,8 @@ export function huntFixtureScanning(): Run {
   run.events = run.events.filter((e) => !(e.hunt && live.has(e.hunt)));
   run.state = 'running';
   run.finished_at = null;
-  run.squares.forEach((s, i) => (s.state = i === 0 ? 'done' : i === 1 ? 'running' : 'todo'));
+  run.squares.forEach(
+    (s, i) => (s.state = i < squaresDone ? 'done' : i === squaresDone ? 'running' : 'todo'),
+  );
   return run;
 }

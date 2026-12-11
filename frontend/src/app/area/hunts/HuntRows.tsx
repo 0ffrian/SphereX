@@ -13,8 +13,8 @@ import { endedWords, huntMessages, isEnded, rowModel, type HuntRowModel } from '
 function Row({ row, onOpen }: { row: HuntRowModel; onOpen?: (id: HuntId) => void }) {
   const inner = (
     <>
-      <span className="sx-hr-mk" aria-hidden="true" />
-      <span className="sx-hr-name">
+      <span className="sx-hunt-mk" aria-hidden="true" />
+      <span className="sx-hunt-name">
         <b>{row.name}</b>
         {row.count ? ` · ${row.count}` : ''}
       </span>
@@ -36,7 +36,7 @@ function Row({ row, onOpen }: { row: HuntRowModel; onOpen?: (id: HuntId) => void
   );
   return (
     <li
-      className="sx-hr-row"
+      className="sx-hunt-row"
       data-state={row.mark}
       data-hunt={row.id}
       data-hunt-state={row.state}
@@ -45,14 +45,14 @@ function Row({ row, onOpen }: { row: HuntRowModel; onOpen?: (id: HuntId) => void
       {row.state === 'done' && onOpen ? (
         <button
           type="button"
-          className="sx-hr-in sx-hr-open"
+          className="sx-hunt-in sx-hunt-open"
           aria-label={`Open the results of ${row.name}${row.count ? `, ${row.count}` : ''}`}
           onClick={() => onOpen(row.id)}
         >
           {inner}
         </button>
       ) : (
-        <div className="sx-hr-in">{inner}</div>
+        <div className="sx-hunt-in">{inner}</div>
       )}
     </li>
   );
@@ -77,7 +77,9 @@ export function HuntRows({
   // hunts already ended when the card opens are not read out. (React's "adjust state while
   // rendering": only a newly ended hunt changes the text.)
   const ended = hunts.filter((h) => isEnded(h.state)).map((h) => h.id);
-  const [said, setSaid] = useState({ seen: ended, text: '' });
+  // When Measured only changes, the last line is cleared, so it never keeps a match-derived count
+  // that R-11 (Q-498) now hides.
+  const [said, setSaid] = useState({ seen: ended, text: '', measured });
   const fresh = ended.filter((id) => !said.seen.includes(id));
   if (fresh.length > 0)
     setSaid({
@@ -86,14 +88,16 @@ export function HuntRows({
         .filter((r) => fresh.includes(r.id))
         .map(endedWords)
         .join(' '),
+      measured,
     });
+  else if (said.measured !== measured) setSaid({ ...said, text: '', measured });
 
   return (
     <>
       <p className="sr-only" role="status" aria-live="polite" data-testid="hunts-announce">
         {said.text}
       </p>
-      <ul className="sx-hr" aria-label="Hunts" data-testid="hunt-rows">
+      <ul className="sx-hunts" aria-label="Hunts" data-testid="hunt-rows">
         {rows.map((r) => (
           <Row key={r.id} row={r} onOpen={onOpenResults} />
         ))}
