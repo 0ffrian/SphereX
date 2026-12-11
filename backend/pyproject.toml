@@ -17,6 +17,9 @@ dependencies = [
     "referencing==0.37.0",  # imported directly by core/card/validate.py
     "pyyaml==6.0.3",  # imported directly by core/hunts/bundle_provenance.py (also an astropy dependency)
     "anyio==4.15.1",  # imported directly by api/objects.py (event streams, issue #41)
+    # Lindegren et al. 2021 parallax zero-point for H8 (issue #228). LGPL-3.0-or-later: D-41 is silent
+    # on LGPL, so this pin waits for Atish (Q- entry in docs/decisions/discovery-hunts.md).
+    "gaiadr3-zeropoint==0.1.0",
 ]
 
 [dependency-groups]
@@ -57,5 +60,5 @@ strict = true
 files = ["app", "scripts"]
 
 [[tool.mypy.overrides]]
-module = ["astropy.*", "jsonschema.*", "yaml.*"]
+module = ["astropy.*", "jsonschema.*", "yaml.*", "zero_point.*"]
 ignore_missing_imports = true

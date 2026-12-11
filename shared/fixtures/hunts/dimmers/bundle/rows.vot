@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Produced with astropy.io.votable version 8.0.2
+     http://www.astropy.org/ -->
+<VOTABLE version="1.4" xmlns="http://www.ivoa.net/xml/VOTable/v1.3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.ivoa.net/xml/VOTable/v1.3 http://www.ivoa.net/xml/VOTable/VOTable-1.4.xsd">
+ <RESOURCE type="results">
+  <TABLE name="rows">
+   <DESCRIPTION>
+    Rows of a Shift &amp; Spectrum hunt export. Each column's provenance
+    tag is in its FIELD description and in the GROUP that names it.
+   </DESCRIPTION>
+   <FIELD ID="row_id" arraysize="2" datatype="unicodeChar" name="row_id" ucd="meta.id;meta.main">
+    <DESCRIPTION>
+     Row id. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="hunt" arraysize="7" datatype="unicodeChar" name="hunt" ucd="meta.id">
+    <DESCRIPTION>
+     Hunt id. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="hunt_version" arraysize="5" datatype="unicodeChar" name="hunt_version" ucd="meta.version">
+    <DESCRIPTION>
+     Hunt version. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="status" arraysize="8" datatype="unicodeChar" name="status" ucd="meta.code.status">
+    <DESCRIPTION>
+     Row status. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="title" arraysize="23" datatype="unicodeChar" name="title" ucd="meta.title">
+    <DESCRIPTION>
+     Row title. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="ra" datatype="double" name="ra" ucd="pos.eq.ra;meta.main" unit="deg">
+    <DESCRIPTION>
+     Right ascension. Provenance: measured.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="dec" datatype="double" name="dec" ucd="pos.eq.dec;meta.main" unit="deg">
+    <DESCRIPTION>
+     Declination. Provenance: measured.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="epoch" arraysize="6" datatype="unicodeChar" name="epoch" ucd="time.epoch">
+    <DESCRIPTION>
+     Epoch of the position. Provenance: measured.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="squares" arraysize="*" datatype="unicodeChar" name="squares" ucd="meta.id">
+    <DESCRIPTION>
+     Patch squares holding the row. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="depth" datatype="double" name="depth">
+    <DESCRIPTION>
+     Depth. Provenance: measured. Unit as given: fraction.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="depth_err" datatype="double" name="depth_err">
+    <DESCRIPTION>
+     Depth: uncertainty. Provenance: measured. Unit as given:
+     fraction.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="period_d" datatype="double" name="period_d" ucd="time.period" unit="d">
+    <DESCRIPTION>
+     Period. Provenance: measured.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="period_d_err" datatype="double" name="period_d_err" unit="d">
+    <DESCRIPTION>
+     Period: uncertainty. Provenance: measured.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="id_tic" arraysize="14" datatype="unicodeChar" name="id_tic">
+    <DESCRIPTION>
+     Identifier: tic. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="match_toi" arraysize="5" datatype="unicodeChar" name="match_toi">
+    <DESCRIPTION>
+     TOI: none, match or error. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="match_toi_id" arraysize="14" datatype="unicodeChar" name="match_toi_id">
+    <DESCRIPTION>
+     TOI: identifier of the match. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="match_toi_sep_arcsec" datatype="double" name="match_toi_sep_arcsec" unit="arcsec">
+    <DESCRIPTION>
+     TOI: separation of the match. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="match_toi_radius_arcsec" datatype="double" name="match_toi_radius_arcsec" unit="arcsec">
+    <DESCRIPTION>
+     TOI: search radius. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="match_toi_version" arraysize="28" datatype="unicodeChar" name="match_toi_version">
+    <DESCRIPTION>
+     TOI: catalogue version. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="match_toi_fetched_at" arraysize="20" datatype="unicodeChar" name="match_toi_fetched_at">
+    <DESCRIPTION>
+     TOI: UTC time of the query. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="failed_checks" arraysize="*" datatype="unicodeChar" name="failed_checks">
+    <DESCRIPTION>
+     Ids of the checks the row failed. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="ruled_out_reason" arraysize="*" datatype="unicodeChar" name="ruled_out_reason">
+    <DESCRIPTION>
+     Why the row was ruled out. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <GROUP ID="prov_row_id" name="provenance_row_id">
+    <FIELDref ref="row_id"/>
+    <PARAM ID="provenance_row_id" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_row_id" arraysize="*" datatype="char" name="method" value="assigned by the hunt from the row&apos;s checks and matches (A22.7.3)"/>
+   </GROUP>
+   <GROUP ID="prov_hunt" name="provenance_hunt">
+    <FIELDref ref="hunt"/>
+    <PARAM ID="provenance_hunt" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_hunt" arraysize="*" datatype="char" name="method" value="assigned by the hunt from the row&apos;s checks and matches (A22.7.3)"/>
+   </GROUP>
+   <GROUP ID="prov_hunt_version" name="provenance_hunt_version">
+    <FIELDref ref="hunt_version"/>
+    <PARAM ID="provenance_hunt_version" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_hunt_version" arraysize="*" datatype="char" name="method" value="assigned by the hunt from the row&apos;s checks and matches (A22.7.3)"/>
+   </GROUP>
+   <GROUP ID="prov_status" name="provenance_status">
+    <FIELDref ref="status"/>
+    <PARAM ID="provenance_status" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_status" arraysize="*" datatype="char" name="method" value="assigned by the hunt from the row&apos;s checks and matches (A22.7.3)"/>
+   </GROUP>
+   <GROUP ID="prov_title" name="provenance_title">
+    <FIELDref ref="title"/>
+    <PARAM ID="provenance_title" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_title" arraysize="*" datatype="char" name="method" value="assigned by the hunt from the row&apos;s checks and matches (A22.7.3)"/>
+   </GROUP>
+   <GROUP ID="prov_ra" name="provenance_ra">
+    <FIELDref ref="ra"/>
+    <PARAM ID="provenance_ra" arraysize="*" datatype="char" name="provenance" value="measured"/>
+   </GROUP>
+   <GROUP ID="prov_dec" name="provenance_dec">
+    <FIELDref ref="dec"/>
+    <PARAM ID="provenance_dec" arraysize="*" datatype="char" name="provenance" value="measured"/>
+   </GROUP>
+   <GROUP ID="prov_epoch" name="provenance_epoch">
+    <FIELDref ref="epoch"/>
+    <PARAM ID="provenance_epoch" arraysize="*" datatype="char" name="provenance" value="measured"/>
+   </GROUP>
+   <GROUP ID="prov_squares" name="provenance_squares">
+    <FIELDref ref="squares"/>
+    <PARAM ID="provenance_squares" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_squares" arraysize="*" datatype="char" name="method" value="assigned by the hunt from the row&apos;s checks and matches (A22.7.3)"/>
+   </GROUP>
+   <GROUP ID="prov_depth" name="provenance_depth">
+    <FIELDref ref="depth"/>
+    <PARAM ID="provenance_depth" arraysize="*" datatype="char" name="provenance" value="measured"/>
+   </GROUP>
+   <GROUP ID="prov_depth_err" name="provenance_depth_err">
+    <FIELDref ref="depth_err"/>
+    <PARAM ID="provenance_depth_err" arraysize="*" datatype="char" name="provenance" value="measured"/>
+   </GROUP>
+   <GROUP ID="prov_period_d" name="provenance_period_d">
+    <FIELDref ref="period_d"/>
+    <PARAM ID="provenance_period_d" arraysize="*" datatype="char" name="provenance" value="measured"/>
+   </GROUP>
+   <GROUP ID="prov_period_d_err" name="provenance_period_d_err">
+    <FIELDref ref="period_d_err"/>
+    <PARAM ID="provenance_period_d_err" arraysize="*" datatype="char" name="provenance" value="measured"/>
+   </GROUP>
+   <GROUP ID="prov_id_tic" name="provenance_id_tic">
+    <FIELDref ref="id_tic"/>
+    <PARAM ID="provenance_id_tic" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_id_tic" arraysize="*" datatype="char" name="method" value="identifier from the named catalogue, cross-matched by position (A22.5)"/>
+   </GROUP>
+   <GROUP ID="prov_match_toi" name="provenance_match_toi">
+    <FIELDref ref="match_toi"/>
+    <PARAM ID="provenance_match_toi" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_match_toi" arraysize="*" datatype="char" name="method" value="catalogue match within the search radius (A22.5)"/>
+   </GROUP>
+   <GROUP ID="prov_match_toi_id" name="provenance_match_toi_id">
+    <FIELDref ref="match_toi_id"/>
+    <PARAM ID="provenance_match_toi_id" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_match_toi_id" arraysize="*" datatype="char" name="method" value="catalogue match within the search radius (A22.5)"/>
+   </GROUP>
+   <GROUP ID="prov_match_toi_sep_arcsec" name="provenance_match_toi_sep_arcsec">
+    <FIELDref ref="match_toi_sep_arcsec"/>
+    <PARAM ID="provenance_match_toi_sep_arcsec" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_match_toi_sep_arcsec" arraysize="*" datatype="char" name="method" value="catalogue match within the search radius (A22.5)"/>
+   </GROUP>
+   <GROUP ID="prov_match_toi_radius_arcsec" name="provenance_match_toi_radius_arcsec">
+    <FIELDref ref="match_toi_radius_arcsec"/>
+    <PARAM ID="provenance_match_toi_radius_arcsec" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_match_toi_radius_arcsec" arraysize="*" datatype="char" name="method" value="catalogue match within the search radius (A22.5)"/>
+   </GROUP>
+   <GROUP ID="prov_match_toi_version" name="provenance_match_toi_version">
+    <FIELDref ref="match_toi_version"/>
+    <PARAM ID="provenance_match_toi_version" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_match_toi_version" arraysize="*" datatype="char" name="method" value="catalogue match within the search radius (A22.5)"/>
+   </GROUP>
+   <GROUP ID="prov_match_toi_fetched_at" name="provenance_match_toi_fetched_at">
+    <FIELDref ref="match_toi_fetched_at"/>
+    <PARAM ID="provenance_match_toi_fetched_at" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_match_toi_fetched_at" arraysize="*" datatype="char" name="method" value="catalogue match within the search radius (A22.5)"/>
+   </GROUP>
+   <GROUP ID="prov_failed_checks" name="provenance_failed_checks">
+    <FIELDref ref="failed_checks"/>
+    <PARAM ID="provenance_failed_checks" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_failed_checks" arraysize="*" datatype="char" name="method" value="the failed checks of the row, as labelled by the hunt (A22.5 step 5)"/>
+   </GROUP>
+   <GROUP ID="prov_ruled_out_reason" name="provenance_ruled_out_reason">
+    <FIELDref ref="ruled_out_reason"/>
+    <PARAM ID="provenance_ruled_out_reason" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_ruled_out_reason" arraysize="*" datatype="char" name="method" value="the failed checks of the row, as labelled by the hunt (A22.5 step 5)"/>
+   </GROUP>
+   <DATA>
+    <TABLEDATA>
+     <TR>
+      <TD>D1</TD>
+      <TD>dimmers</TD>
+      <TD>0.1.0</TD>
+      <TD>recovery</TD>
+      <TD>Known single dip</TD>
+      <TD>80.6603</TD>
+      <TD>-9.8802</TD>
+      <TD>2016.0</TD>
+      <TD>4</TD>
+      <TD>0.011</TD>
+      <TD>0.001</TD>
+      <TD/>
+      <TD/>
+      <TD>fixture:tic-p2</TD>
+      <TD>match</TD>
+      <TD>fixture:toi-d1</TD>
+      <TD>0.7</TD>
+      <TD>5</TD>
+      <TD>synthetic fixture 2026-11-15</TD>
+      <TD>2026-11-17T08:30:00Z</TD>
+      <TD/>
+      <TD/>
+     </TR>
+     <TR>
+      <TD>P1</TD>
+      <TD>dimmers</TD>
+      <TD>0.1.0</TD>
+      <TD>recovery</TD>
+      <TD>Known planet host (TOI)</TD>
+      <TD>80.1102</TD>
+      <TD>-10.2205</TD>
+      <TD>2016.0</TD>
+      <TD>4</TD>
+      <TD>0.008</TD>
+      <TD>0.0005</TD>
+      <TD>4.21</TD>
+      <TD>0.001</TD>
+      <TD>fixture:tic-p1</TD>
+      <TD>match</TD>
+      <TD>fixture:toi-p1</TD>
+      <TD>0.5</TD>
+      <TD>5</TD>
+      <TD>synthetic fixture 2026-11-15</TD>
+      <TD>2026-11-17T08:30:00Z</TD>
+      <TD/>
+      <TD/>
+     </TR>
+    </TABLEDATA>
+   </DATA>
+  </TABLE>
+ </RESOURCE>
+</VOTABLE>

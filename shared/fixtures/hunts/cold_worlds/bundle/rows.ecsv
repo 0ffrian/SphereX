@@ -1,0 +1,171 @@
+# %ECSV 1.0
+# ---
+# datatype:
+# - name: row_id
+#   datatype: string
+#   description: 'Row id. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: assigned by the hunt from the row's checks and matches (A22.7.3)}
+#   - {ucd: meta.id;meta.main}
+# - name: hunt
+#   datatype: string
+#   description: 'Hunt id. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: assigned by the hunt from the row's checks and matches (A22.7.3)}
+#   - {ucd: meta.id}
+# - name: hunt_version
+#   datatype: string
+#   description: 'Hunt version. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: assigned by the hunt from the row's checks and matches (A22.7.3)}
+#   - {ucd: meta.version}
+# - name: status
+#   datatype: string
+#   description: 'Row status. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: assigned by the hunt from the row's checks and matches (A22.7.3)}
+#   - {ucd: meta.code.status}
+# - name: title
+#   datatype: string
+#   description: 'Row title. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: assigned by the hunt from the row's checks and matches (A22.7.3)}
+#   - {ucd: meta.title}
+# - name: ra
+#   unit: deg
+#   datatype: float64
+#   description: 'Right ascension. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+#   - {ucd: pos.eq.ra;meta.main}
+# - name: dec
+#   unit: deg
+#   datatype: float64
+#   description: 'Declination. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+#   - {ucd: pos.eq.dec;meta.main}
+# - name: epoch
+#   datatype: string
+#   description: 'Epoch of the position. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+#   - {ucd: time.epoch}
+# - name: squares
+#   datatype: string
+#   description: 'Patch squares holding the row. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: assigned by the hunt from the row's checks and matches (A22.7.3)}
+#   - {ucd: meta.id}
+# - name: motion_mas_yr
+#   unit: mas / yr
+#   datatype: float64
+#   description: 'Motion. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+#   - {ucd: pos.pm}
+# - name: motion_mas_yr_err
+#   unit: mas / yr
+#   datatype: float64
+#   description: 'Motion: uncertainty. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+# - name: spectral_type
+#   datatype: string
+#   description: 'Spectral type. Provenance: model_dependent.'
+#   meta: !!omap
+#   - {provenance: model_dependent}
+#   - {assumption: 'single template, no extinction'}
+#   - {ucd: src.spType}
+# - name: w1_w2
+#   unit: mag
+#   datatype: float64
+#   description: 'W1 minus W2. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+#   - {ucd: phot.color}
+# - name: w1_w2_err
+#   unit: mag
+#   datatype: float64
+#   description: 'W1 minus W2: uncertainty. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+# - name: id_catwise
+#   datatype: string
+#   description: 'Identifier: catwise. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: 'identifier from the named catalogue, cross-matched by position (A22.5)'}
+# - name: id_gaia_dr3
+#   datatype: string
+#   description: 'Identifier: gaia_dr3. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: 'identifier from the named catalogue, cross-matched by position (A22.5)'}
+# - name: match_simbad
+#   datatype: string
+#   description: 'SIMBAD: none, match or error. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: catalogue match within the search radius (A22.5)}
+# - name: match_simbad_id
+#   datatype: string
+#   description: 'SIMBAD: identifier of the match. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: catalogue match within the search radius (A22.5)}
+# - name: match_simbad_sep_arcsec
+#   unit: arcsec
+#   datatype: float64
+#   description: 'SIMBAD: separation of the match. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: catalogue match within the search radius (A22.5)}
+# - name: match_simbad_radius_arcsec
+#   unit: arcsec
+#   datatype: float64
+#   description: 'SIMBAD: search radius. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: catalogue match within the search radius (A22.5)}
+# - name: match_simbad_version
+#   datatype: string
+#   description: 'SIMBAD: catalogue version. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: catalogue match within the search radius (A22.5)}
+# - name: match_simbad_fetched_at
+#   datatype: string
+#   description: 'SIMBAD: UTC time of the query. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: catalogue match within the search radius (A22.5)}
+# - name: failed_checks
+#   datatype: string
+#   description: 'Ids of the checks the row failed. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: 'the failed checks of the row, as labelled by the hunt (A22.5 step 5)'}
+# - name: ruled_out_reason
+#   datatype: string
+#   description: 'Why the row was ruled out. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: 'the failed checks of the row, as labelled by the hunt (A22.5 step 5)'}
+# meta: !!omap
+# - {table: rows}
+# - {hunts: cold_worlds}
+# schema: astropy-2.0
+row_id hunt hunt_version status title ra dec epoch squares motion_mas_yr motion_mas_yr_err spectral_type w1_w2 w1_w2_err id_catwise id_gaia_dr3 match_simbad match_simbad_id match_simbad_sep_arcsec match_simbad_radius_arcsec match_simbad_version match_simbad_fetched_at failed_checks ruled_out_reason
+W1 cold_worlds 1.0.0 candidate "Cold brown dwarf" 203.4118 -4.2203 2016.0 7 340.0 12.0 "T5 (suggested)" 2.1 0.1 fixture:catwise-w1 fixture:gaia-w1 none "" "" 5.0 "synthetic fixture 2026-11-15" 2026-11-17T08:30:00Z "" ""
+W2 cold_worlds 1.0.0 recovery "Known brown dwarf" 203.9921 -3.8837 2016.0 8 612.0 12.0 "T3 (suggested)" 2.1 0.1 fixture:catwise-w2 fixture:gaia-w2 match fixture:simbad-w2 1.1 5.0 "synthetic fixture 2026-11-15" 2026-11-17T08:30:00Z "" ""
+W3 cold_worlds 1.0.0 measurement "SPHEREx spectrum" 204.2207 -4.5519 2016.0 8 280.0 12.0 "T7 (suggested)" 2.1 0.1 fixture:catwise-w3 fixture:gaia-w3 "" "" "" "" "" "" "" ""
+W4 cold_worlds 1.0.0 ruled_out "Ruled out: a blend" 204.7733 -4.0021 2016.0 9 150.0 12.0 "" 2.1 0.1 fixture:catwise-w4 fixture:gaia-w4 none "" "" 5.0 "synthetic fixture 2026-11-15" 2026-11-17T08:30:00Z not_a_blend "Not a blend (a second source inside the beam)"
+W5 cold_worlds 1.0.0 unsure "Needs a look" 205.1109 -3.6642 2016.0 9 95.0 12.0 "L9 (suggested)" 2.1 0.1 fixture:catwise-w5 fixture:gaia-w5 none "" "" 5.0 "synthetic fixture 2026-11-15" 2026-11-17T08:30:00Z "" ""
+W6 cold_worlds 1.0.0 unchecked "Not checked against SIMBAD" 205.5502 -4.3348 2016.0 10 410.0 12.0 "" 2.1 0.1 fixture:catwise-w6 fixture:gaia-w6 error "" "" 5.0 "synthetic fixture 2026-11-15" "" "" ""

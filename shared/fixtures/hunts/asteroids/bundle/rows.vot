@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Produced with astropy.io.votable version 8.0.2
+     http://www.astropy.org/ -->
+<VOTABLE version="1.4" xmlns="http://www.ivoa.net/xml/VOTable/v1.3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.ivoa.net/xml/VOTable/v1.3 http://www.ivoa.net/xml/VOTable/VOTable-1.4.xsd">
+ <RESOURCE type="results">
+  <TABLE name="rows">
+   <DESCRIPTION>
+    Rows of a Shift &amp; Spectrum hunt export. Each column's provenance
+    tag is in its FIELD description and in the GROUP that names it.
+   </DESCRIPTION>
+   <FIELD ID="row_id" arraysize="2" datatype="unicodeChar" name="row_id" ucd="meta.id;meta.main">
+    <DESCRIPTION>
+     Row id. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="hunt" arraysize="9" datatype="unicodeChar" name="hunt" ucd="meta.id">
+    <DESCRIPTION>
+     Hunt id. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="hunt_version" arraysize="5" datatype="unicodeChar" name="hunt_version" ucd="meta.version">
+    <DESCRIPTION>
+     Hunt version. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="status" arraysize="11" datatype="unicodeChar" name="status" ucd="meta.code.status">
+    <DESCRIPTION>
+     Row status. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="title" arraysize="27" datatype="unicodeChar" name="title" ucd="meta.title">
+    <DESCRIPTION>
+     Row title. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="ra" datatype="double" name="ra" ucd="pos.eq.ra;meta.main" unit="deg">
+    <DESCRIPTION>
+     Right ascension. Provenance: measured.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="dec" datatype="double" name="dec" ucd="pos.eq.dec;meta.main" unit="deg">
+    <DESCRIPTION>
+     Declination. Provenance: measured.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="epoch" arraysize="6" datatype="unicodeChar" name="epoch" ucd="time.epoch">
+    <DESCRIPTION>
+     Epoch of the position. Provenance: measured.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="squares" arraysize="3" datatype="unicodeChar" name="squares" ucd="meta.id">
+    <DESCRIPTION>
+     Patch squares holding the row. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="class" arraysize="13" datatype="unicodeChar" name="class" ucd="src.class">
+    <DESCRIPTION>
+     Class. Provenance: model_dependent.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="motion_arcsec_h" datatype="double" name="motion_arcsec_h" ucd="pos.pm" unit="arcsec.h**-1">
+    <DESCRIPTION>
+     Motion. Provenance: measured.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="motion_arcsec_h_err" datatype="double" name="motion_arcsec_h_err" unit="arcsec.h**-1">
+    <DESCRIPTION>
+     Motion: uncertainty. Provenance: measured.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="visits" datatype="double" name="visits" ucd="meta.number">
+    <DESCRIPTION>
+     Visits. Provenance: measured.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="id_designation" arraysize="14" datatype="unicodeChar" name="id_designation">
+    <DESCRIPTION>
+     Identifier: designation. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="id_track" arraysize="15" datatype="unicodeChar" name="id_track">
+    <DESCRIPTION>
+     Identifier: track. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="match_skybot" arraysize="5" datatype="unicodeChar" name="match_skybot">
+    <DESCRIPTION>
+     SkyBoT: none, match or error. Provenance: model_dependent.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="match_skybot_id" arraysize="14" datatype="unicodeChar" name="match_skybot_id">
+    <DESCRIPTION>
+     SkyBoT: identifier of the match. Provenance: model_dependent.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="match_skybot_sep_arcsec" datatype="double" name="match_skybot_sep_arcsec" unit="arcsec">
+    <DESCRIPTION>
+     SkyBoT: separation of the match. Provenance: model_dependent.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="match_skybot_radius_arcsec" datatype="double" name="match_skybot_radius_arcsec" unit="arcsec">
+    <DESCRIPTION>
+     SkyBoT: search radius. Provenance: model_dependent.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="match_skybot_version" arraysize="28" datatype="unicodeChar" name="match_skybot_version">
+    <DESCRIPTION>
+     SkyBoT: catalogue version. Provenance: model_dependent.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="match_skybot_fetched_at" arraysize="20" datatype="unicodeChar" name="match_skybot_fetched_at">
+    <DESCRIPTION>
+     SkyBoT: UTC time of the query. Provenance: model_dependent.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="failed_checks" arraysize="10" datatype="unicodeChar" name="failed_checks">
+    <DESCRIPTION>
+     Ids of the checks the row failed. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="ruled_out_reason" arraysize="33" datatype="unicodeChar" name="ruled_out_reason">
+    <DESCRIPTION>
+     Why the row was ruled out. Provenance: derived.
+    </DESCRIPTION>
+   </FIELD>
+   <GROUP ID="prov_row_id" name="provenance_row_id">
+    <FIELDref ref="row_id"/>
+    <PARAM ID="provenance_row_id" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_row_id" arraysize="*" datatype="char" name="method" value="assigned by the hunt from the row&apos;s checks and matches (A22.7.3)"/>
+   </GROUP>
+   <GROUP ID="prov_hunt" name="provenance_hunt">
+    <FIELDref ref="hunt"/>
+    <PARAM ID="provenance_hunt" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_hunt" arraysize="*" datatype="char" name="method" value="assigned by the hunt from the row&apos;s checks and matches (A22.7.3)"/>
+   </GROUP>
+   <GROUP ID="prov_hunt_version" name="provenance_hunt_version">
+    <FIELDref ref="hunt_version"/>
+    <PARAM ID="provenance_hunt_version" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_hunt_version" arraysize="*" datatype="char" name="method" value="assigned by the hunt from the row&apos;s checks and matches (A22.7.3)"/>
+   </GROUP>
+   <GROUP ID="prov_status" name="provenance_status">
+    <FIELDref ref="status"/>
+    <PARAM ID="provenance_status" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_status" arraysize="*" datatype="char" name="method" value="assigned by the hunt from the row&apos;s checks and matches (A22.7.3)"/>
+   </GROUP>
+   <GROUP ID="prov_title" name="provenance_title">
+    <FIELDref ref="title"/>
+    <PARAM ID="provenance_title" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_title" arraysize="*" datatype="char" name="method" value="assigned by the hunt from the row&apos;s checks and matches (A22.7.3)"/>
+   </GROUP>
+   <GROUP ID="prov_ra" name="provenance_ra">
+    <FIELDref ref="ra"/>
+    <PARAM ID="provenance_ra" arraysize="*" datatype="char" name="provenance" value="measured"/>
+   </GROUP>
+   <GROUP ID="prov_dec" name="provenance_dec">
+    <FIELDref ref="dec"/>
+    <PARAM ID="provenance_dec" arraysize="*" datatype="char" name="provenance" value="measured"/>
+   </GROUP>
+   <GROUP ID="prov_epoch" name="provenance_epoch">
+    <FIELDref ref="epoch"/>
+    <PARAM ID="provenance_epoch" arraysize="*" datatype="char" name="provenance" value="measured"/>
+   </GROUP>
+   <GROUP ID="prov_squares" name="provenance_squares">
+    <FIELDref ref="squares"/>
+    <PARAM ID="provenance_squares" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_squares" arraysize="*" datatype="char" name="method" value="assigned by the hunt from the row&apos;s checks and matches (A22.7.3)"/>
+   </GROUP>
+   <GROUP ID="prov_class" name="provenance_class">
+    <FIELDref ref="class"/>
+    <PARAM ID="provenance_class" arraysize="*" datatype="char" name="provenance" value="model_dependent"/>
+    <PARAM ID="assumption_class" arraysize="*" datatype="char" name="assumption" value="reflectance corrected with a solar analog"/>
+   </GROUP>
+   <GROUP ID="prov_motion_arcsec_h" name="provenance_motion_arcsec_h">
+    <FIELDref ref="motion_arcsec_h"/>
+    <PARAM ID="provenance_motion_arcsec_h" arraysize="*" datatype="char" name="provenance" value="measured"/>
+   </GROUP>
+   <GROUP ID="prov_motion_arcsec_h_err" name="provenance_motion_arcsec_h_err">
+    <FIELDref ref="motion_arcsec_h_err"/>
+    <PARAM ID="provenance_motion_arcsec_h_err" arraysize="*" datatype="char" name="provenance" value="measured"/>
+   </GROUP>
+   <GROUP ID="prov_visits" name="provenance_visits">
+    <FIELDref ref="visits"/>
+    <PARAM ID="provenance_visits" arraysize="*" datatype="char" name="provenance" value="measured"/>
+   </GROUP>
+   <GROUP ID="prov_id_designation" name="provenance_id_designation">
+    <FIELDref ref="id_designation"/>
+    <PARAM ID="provenance_id_designation" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_id_designation" arraysize="*" datatype="char" name="method" value="identifier from the named catalogue, cross-matched by position (A22.5)"/>
+   </GROUP>
+   <GROUP ID="prov_id_track" name="provenance_id_track">
+    <FIELDref ref="id_track"/>
+    <PARAM ID="provenance_id_track" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_id_track" arraysize="*" datatype="char" name="method" value="identifier from the named catalogue, cross-matched by position (A22.5)"/>
+   </GROUP>
+   <GROUP ID="prov_match_skybot" name="provenance_match_skybot">
+    <FIELDref ref="match_skybot"/>
+    <PARAM ID="provenance_match_skybot" arraysize="*" datatype="char" name="provenance" value="model_dependent"/>
+    <PARAM ID="method_match_skybot" arraysize="*" datatype="char" name="method" value="catalogue match within the search radius (A22.5)"/>
+    <PARAM ID="assumption_match_skybot" arraysize="*" datatype="char" name="assumption" value="the known-object position is predicted from an orbit, not measured (R-20)"/>
+   </GROUP>
+   <GROUP ID="prov_match_skybot_id" name="provenance_match_skybot_id">
+    <FIELDref ref="match_skybot_id"/>
+    <PARAM ID="provenance_match_skybot_id" arraysize="*" datatype="char" name="provenance" value="model_dependent"/>
+    <PARAM ID="method_match_skybot_id" arraysize="*" datatype="char" name="method" value="catalogue match within the search radius (A22.5)"/>
+    <PARAM ID="assumption_match_skybot_id" arraysize="*" datatype="char" name="assumption" value="the known-object position is predicted from an orbit, not measured (R-20)"/>
+   </GROUP>
+   <GROUP ID="prov_match_skybot_sep_arcsec" name="provenance_match_skybot_sep_arcsec">
+    <FIELDref ref="match_skybot_sep_arcsec"/>
+    <PARAM ID="provenance_match_skybot_sep_arcsec" arraysize="*" datatype="char" name="provenance" value="model_dependent"/>
+    <PARAM ID="method_match_skybot_sep_arcsec" arraysize="*" datatype="char" name="method" value="catalogue match within the search radius (A22.5)"/>
+    <PARAM ID="assumption_match_skybot_sep_arcsec" arraysize="*" datatype="char" name="assumption" value="the known-object position is predicted from an orbit, not measured (R-20)"/>
+   </GROUP>
+   <GROUP ID="prov_match_skybot_radius_arcsec" name="provenance_match_skybot_radius_arcsec">
+    <FIELDref ref="match_skybot_radius_arcsec"/>
+    <PARAM ID="provenance_match_skybot_radius_arcsec" arraysize="*" datatype="char" name="provenance" value="model_dependent"/>
+    <PARAM ID="method_match_skybot_radius_arcsec" arraysize="*" datatype="char" name="method" value="catalogue match within the search radius (A22.5)"/>
+    <PARAM ID="assumption_match_skybot_radius_arcsec" arraysize="*" datatype="char" name="assumption" value="the known-object position is predicted from an orbit, not measured (R-20)"/>
+   </GROUP>
+   <GROUP ID="prov_match_skybot_version" name="provenance_match_skybot_version">
+    <FIELDref ref="match_skybot_version"/>
+    <PARAM ID="provenance_match_skybot_version" arraysize="*" datatype="char" name="provenance" value="model_dependent"/>
+    <PARAM ID="method_match_skybot_version" arraysize="*" datatype="char" name="method" value="catalogue match within the search radius (A22.5)"/>
+    <PARAM ID="assumption_match_skybot_version" arraysize="*" datatype="char" name="assumption" value="the known-object position is predicted from an orbit, not measured (R-20)"/>
+   </GROUP>
+   <GROUP ID="prov_match_skybot_fetched_at" name="provenance_match_skybot_fetched_at">
+    <FIELDref ref="match_skybot_fetched_at"/>
+    <PARAM ID="provenance_match_skybot_fetched_at" arraysize="*" datatype="char" name="provenance" value="model_dependent"/>
+    <PARAM ID="method_match_skybot_fetched_at" arraysize="*" datatype="char" name="method" value="catalogue match within the search radius (A22.5)"/>
+    <PARAM ID="assumption_match_skybot_fetched_at" arraysize="*" datatype="char" name="assumption" value="the known-object position is predicted from an orbit, not measured (R-20)"/>
+   </GROUP>
+   <GROUP ID="prov_failed_checks" name="provenance_failed_checks">
+    <FIELDref ref="failed_checks"/>
+    <PARAM ID="provenance_failed_checks" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_failed_checks" arraysize="*" datatype="char" name="method" value="the failed checks of the row, as labelled by the hunt (A22.5 step 5)"/>
+   </GROUP>
+   <GROUP ID="prov_ruled_out_reason" name="provenance_ruled_out_reason">
+    <FIELDref ref="ruled_out_reason"/>
+    <PARAM ID="provenance_ruled_out_reason" arraysize="*" datatype="char" name="provenance" value="derived"/>
+    <PARAM ID="method_ruled_out_reason" arraysize="*" datatype="char" name="method" value="the failed checks of the row, as labelled by the hunt (A22.5 step 5)"/>
+   </GROUP>
+   <DATA>
+    <TABLEDATA>
+     <TR>
+      <TD>K1</TD>
+      <TD>asteroids</TD>
+      <TD>1.0.0</TD>
+      <TD>recovery</TD>
+      <TD>Known rock</TD>
+      <TD>10.6615</TD>
+      <TD>20.4408</TD>
+      <TD>2016.0</TD>
+      <TD>3;4</TD>
+      <TD>S (suggested)</TD>
+      <TD>38.9</TD>
+      <TD>0.4</TD>
+      <TD>2</TD>
+      <TD>fixture:rock-1</TD>
+      <TD/>
+      <TD>match</TD>
+      <TD>fixture:rock-1</TD>
+      <TD>2.3</TD>
+      <TD>5</TD>
+      <TD>synthetic fixture 2026-11-15</TD>
+      <TD>2026-11-17T08:30:00Z</TD>
+      <TD/>
+      <TD/>
+     </TR>
+     <TR>
+      <TD>K2</TD>
+      <TD>asteroids</TD>
+      <TD>1.0.0</TD>
+      <TD>measurement</TD>
+      <TD>Spectrum of a named rock</TD>
+      <TD>11.2201</TD>
+      <TD>19.8809</TD>
+      <TD>2016.0</TD>
+      <TD>4</TD>
+      <TD>S (suggested)</TD>
+      <TD>35.1</TD>
+      <TD>0.4</TD>
+      <TD>2</TD>
+      <TD>fixture:rock-2</TD>
+      <TD/>
+      <TD>match</TD>
+      <TD>fixture:rock-2</TD>
+      <TD>1.7</TD>
+      <TD>5</TD>
+      <TD>synthetic fixture 2026-11-15</TD>
+      <TD>2026-11-17T08:30:00Z</TD>
+      <TD/>
+      <TD/>
+     </TR>
+     <TR>
+      <TD>T1</TD>
+      <TD>asteroids</TD>
+      <TD>1.0.0</TD>
+      <TD>candidate</TD>
+      <TD>Unexplained track</TD>
+      <TD>10.1002</TD>
+      <TD>20.0511</TD>
+      <TD>2016.0</TD>
+      <TD>3</TD>
+      <TD/>
+      <TD>41.2</TD>
+      <TD>0.4</TD>
+      <TD>2</TD>
+      <TD/>
+      <TD>fixture:track-1</TD>
+      <TD>none</TD>
+      <TD/>
+      <TD/>
+      <TD>5</TD>
+      <TD>synthetic fixture 2026-11-15</TD>
+      <TD>2026-11-17T08:30:00Z</TD>
+      <TD/>
+      <TD/>
+     </TR>
+     <TR>
+      <TD>T2</TD>
+      <TD>asteroids</TD>
+      <TD>1.0.0</TD>
+      <TD>ruled_out</TD>
+      <TD>Ruled out: a star</TD>
+      <TD>11.7714</TD>
+      <TD>20.2203</TD>
+      <TD>2016.0</TD>
+      <TD>5</TD>
+      <TD/>
+      <TD>0.2</TD>
+      <TD>0.4</TD>
+      <TD/>
+      <TD/>
+      <TD>fixture:track-2</TD>
+      <TD>none</TD>
+      <TD/>
+      <TD/>
+      <TD>5</TD>
+      <TD>synthetic fixture 2026-11-15</TD>
+      <TD>2026-11-17T08:30:00Z</TD>
+      <TD>not_a_star</TD>
+      <TD>Not a star (fixed in both visits)</TD>
+     </TR>
+     <TR>
+      <TD>T3</TD>
+      <TD>asteroids</TD>
+      <TD>1.0.0</TD>
+      <TD>unsure</TD>
+      <TD>Needs a look</TD>
+      <TD>12.0903</TD>
+      <TD>19.7704</TD>
+      <TD>2016.0</TD>
+      <TD>5</TD>
+      <TD/>
+      <TD>22.7</TD>
+      <TD>0.4</TD>
+      <TD/>
+      <TD/>
+      <TD>fixture:track-3</TD>
+      <TD>none</TD>
+      <TD/>
+      <TD/>
+      <TD>5</TD>
+      <TD>synthetic fixture 2026-11-15</TD>
+      <TD>2026-11-17T08:30:00Z</TD>
+      <TD/>
+      <TD/>
+     </TR>
+     <TR>
+      <TD>T4</TD>
+      <TD>asteroids</TD>
+      <TD>1.0.0</TD>
+      <TD>unchecked</TD>
+      <TD>Not checked against SkyBoT</TD>
+      <TD>12.5508</TD>
+      <TD>20.6602</TD>
+      <TD>2016.0</TD>
+      <TD>6</TD>
+      <TD/>
+      <TD>30.4</TD>
+      <TD>0.4</TD>
+      <TD>2</TD>
+      <TD/>
+      <TD>fixture:track-4</TD>
+      <TD>error</TD>
+      <TD/>
+      <TD/>
+      <TD>5</TD>
+      <TD>synthetic fixture 2026-11-15</TD>
+      <TD/>
+      <TD/>
+      <TD/>
+     </TR>
+     <TR>
+      <TD>T5</TD>
+      <TD>asteroids</TD>
+      <TD>1.0.0</TD>
+      <TD>possible</TD>
+      <TD>Unexplained pair · possible</TD>
+      <TD>13.0307</TD>
+      <TD>20.1105</TD>
+      <TD>2016.0</TD>
+      <TD>6</TD>
+      <TD/>
+      <TD>27.5</TD>
+      <TD>0.4</TD>
+      <TD>2</TD>
+      <TD/>
+      <TD>fixture:track-5</TD>
+      <TD>none</TD>
+      <TD/>
+      <TD/>
+      <TD>5</TD>
+      <TD>synthetic fixture 2026-11-15</TD>
+      <TD>2026-11-17T08:30:00Z</TD>
+      <TD/>
+      <TD/>
+     </TR>
+    </TABLEDATA>
+   </DATA>
+  </TABLE>
+ </RESOURCE>
+</VOTABLE>

@@ -214,6 +214,18 @@ wheels = [
 ]
 
 [[package]]
+name = "gaiadr3-zeropoint"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/f9/f7/29d108a7965154828211dd27b0bddd0ce8c5c596c89c0c023428bb7d1b89/gaiadr3_zeropoint-0.1.0.tar.gz", hash = "sha256:95687809acb82cf6ed20034c3d59aa10b39028069f37fcd1939877af7adb3f5d", size = 10499, upload-time = "2025-01-10T05:27:34.873Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/89/8b/08547b59619f29e63205686603c0275e37cc193725a2248164959a1e838b/gaiadr3_zeropoint-0.1.0-py3-none-any.whl", hash = "sha256:39b6ab4c58807a5313674767b494684bd8bea263b3c55a4ea489c8b13b1fe7fb", size = 11204, upload-time = "2025-01-10T05:27:32.727Z" },
+]
+
+[[package]]
 name = "genson"
 version = "1.4.0"
 source = { registry = "https://pypi.org/simple" }
@@ -752,6 +764,7 @@ dependencies = [
     { name = "anyio" },
     { name = "astropy" },
     { name = "fastapi" },
+    { name = "gaiadr3-zeropoint" },
     { name = "httpx" },
     { name = "jsonschema" },
     { name = "numpy" },
@@ -776,6 +789,7 @@ requires-dist = [
     { name = "anyio", specifier = "==4.15.1" },
     { name = "astropy", specifier = "==8.0.2" },
     { name = "fastapi", specifier = "==0.161.1" },
+    { name = "gaiadr3-zeropoint", specifier = "==0.1.0" },
     { name = "httpx", specifier = "==0.28.1" },
     { name = "jsonschema", specifier = "==4.26.0" },
     { name = "numpy", specifier = "==2.5.4" },

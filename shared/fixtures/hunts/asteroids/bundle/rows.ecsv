@@ -1,0 +1,171 @@
+# %ECSV 1.0
+# ---
+# datatype:
+# - name: row_id
+#   datatype: string
+#   description: 'Row id. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: assigned by the hunt from the row's checks and matches (A22.7.3)}
+#   - {ucd: meta.id;meta.main}
+# - name: hunt
+#   datatype: string
+#   description: 'Hunt id. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: assigned by the hunt from the row's checks and matches (A22.7.3)}
+#   - {ucd: meta.id}
+# - name: hunt_version
+#   datatype: string
+#   description: 'Hunt version. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: assigned by the hunt from the row's checks and matches (A22.7.3)}
+#   - {ucd: meta.version}
+# - name: status
+#   datatype: string
+#   description: 'Row status. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: assigned by the hunt from the row's checks and matches (A22.7.3)}
+#   - {ucd: meta.code.status}
+# - name: title
+#   datatype: string
+#   description: 'Row title. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: assigned by the hunt from the row's checks and matches (A22.7.3)}
+#   - {ucd: meta.title}
+# - name: ra
+#   unit: deg
+#   datatype: float64
+#   description: 'Right ascension. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+#   - {ucd: pos.eq.ra;meta.main}
+# - name: dec
+#   unit: deg
+#   datatype: float64
+#   description: 'Declination. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+#   - {ucd: pos.eq.dec;meta.main}
+# - name: epoch
+#   datatype: string
+#   description: 'Epoch of the position. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+#   - {ucd: time.epoch}
+# - name: squares
+#   datatype: string
+#   description: 'Patch squares holding the row. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: assigned by the hunt from the row's checks and matches (A22.7.3)}
+#   - {ucd: meta.id}
+# - name: class
+#   datatype: string
+#   description: 'Class. Provenance: model_dependent.'
+#   meta: !!omap
+#   - {provenance: model_dependent}
+#   - {assumption: reflectance corrected with a solar analog}
+#   - {ucd: src.class}
+# - name: motion_arcsec_h
+#   unit: arcsec / h
+#   datatype: float64
+#   description: 'Motion. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+#   - {ucd: pos.pm}
+# - name: motion_arcsec_h_err
+#   unit: arcsec / h
+#   datatype: float64
+#   description: 'Motion: uncertainty. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+# - name: visits
+#   datatype: float64
+#   description: 'Visits. Provenance: measured.'
+#   meta: !!omap
+#   - {provenance: measured}
+#   - {ucd: meta.number}
+# - name: id_designation
+#   datatype: string
+#   description: 'Identifier: designation. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: 'identifier from the named catalogue, cross-matched by position (A22.5)'}
+# - name: id_track
+#   datatype: string
+#   description: 'Identifier: track. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: 'identifier from the named catalogue, cross-matched by position (A22.5)'}
+# - name: match_skybot
+#   datatype: string
+#   description: 'SkyBoT: none, match or error. Provenance: model_dependent.'
+#   meta: !!omap
+#   - {provenance: model_dependent}
+#   - {method: catalogue match within the search radius (A22.5)}
+#   - {assumption: 'the known-object position is predicted from an orbit, not measured (R-20)'}
+# - name: match_skybot_id
+#   datatype: string
+#   description: 'SkyBoT: identifier of the match. Provenance: model_dependent.'
+#   meta: !!omap
+#   - {provenance: model_dependent}
+#   - {method: catalogue match within the search radius (A22.5)}
+#   - {assumption: 'the known-object position is predicted from an orbit, not measured (R-20)'}
+# - name: match_skybot_sep_arcsec
+#   unit: arcsec
+#   datatype: float64
+#   description: 'SkyBoT: separation of the match. Provenance: model_dependent.'
+#   meta: !!omap
+#   - {provenance: model_dependent}
+#   - {method: catalogue match within the search radius (A22.5)}
+#   - {assumption: 'the known-object position is predicted from an orbit, not measured (R-20)'}
+# - name: match_skybot_radius_arcsec
+#   unit: arcsec
+#   datatype: float64
+#   description: 'SkyBoT: search radius. Provenance: model_dependent.'
+#   meta: !!omap
+#   - {provenance: model_dependent}
+#   - {method: catalogue match within the search radius (A22.5)}
+#   - {assumption: 'the known-object position is predicted from an orbit, not measured (R-20)'}
+# - name: match_skybot_version
+#   datatype: string
+#   description: 'SkyBoT: catalogue version. Provenance: model_dependent.'
+#   meta: !!omap
+#   - {provenance: model_dependent}
+#   - {method: catalogue match within the search radius (A22.5)}
+#   - {assumption: 'the known-object position is predicted from an orbit, not measured (R-20)'}
+# - name: match_skybot_fetched_at
+#   datatype: string
+#   description: 'SkyBoT: UTC time of the query. Provenance: model_dependent.'
+#   meta: !!omap
+#   - {provenance: model_dependent}
+#   - {method: catalogue match within the search radius (A22.5)}
+#   - {assumption: 'the known-object position is predicted from an orbit, not measured (R-20)'}
+# - name: failed_checks
+#   datatype: string
+#   description: 'Ids of the checks the row failed. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: 'the failed checks of the row, as labelled by the hunt (A22.5 step 5)'}
+# - name: ruled_out_reason
+#   datatype: string
+#   description: 'Why the row was ruled out. Provenance: derived.'
+#   meta: !!omap
+#   - {provenance: derived}
+#   - {method: 'the failed checks of the row, as labelled by the hunt (A22.5 step 5)'}
+# meta: !!omap
+# - {table: rows}
+# - {hunts: asteroids}
+# schema: astropy-2.0
+row_id hunt hunt_version status title ra dec epoch squares class motion_arcsec_h motion_arcsec_h_err visits id_designation id_track match_skybot match_skybot_id match_skybot_sep_arcsec match_skybot_radius_arcsec match_skybot_version match_skybot_fetched_at failed_checks ruled_out_reason
+K1 asteroids 1.0.0 recovery "Known rock" 10.6615 20.4408 2016.0 3;4 "S (suggested)" 38.9 0.4 2.0 fixture:rock-1 "" match fixture:rock-1 2.3 5.0 "synthetic fixture 2026-11-15" 2026-11-17T08:30:00Z "" ""
+K2 asteroids 1.0.0 measurement "Spectrum of a named rock" 11.2201 19.8809 2016.0 4 "S (suggested)" 35.1 0.4 2.0 fixture:rock-2 "" match fixture:rock-2 1.7 5.0 "synthetic fixture 2026-11-15" 2026-11-17T08:30:00Z "" ""
+T1 asteroids 1.0.0 candidate "Unexplained track" 10.1002 20.0511 2016.0 3 "" 41.2 0.4 2.0 "" fixture:track-1 none "" "" 5.0 "synthetic fixture 2026-11-15" 2026-11-17T08:30:00Z "" ""
+T2 asteroids 1.0.0 ruled_out "Ruled out: a star" 11.7714 20.2203 2016.0 5 "" 0.2 0.4 "" "" fixture:track-2 none "" "" 5.0 "synthetic fixture 2026-11-15" 2026-11-17T08:30:00Z not_a_star "Not a star (fixed in both visits)"
+T3 asteroids 1.0.0 unsure "Needs a look" 12.0903 19.7704 2016.0 5 "" 22.7 0.4 "" "" fixture:track-3 none "" "" 5.0 "synthetic fixture 2026-11-15" 2026-11-17T08:30:00Z "" ""
+T4 asteroids 1.0.0 unchecked "Not checked against SkyBoT" 12.5508 20.6602 2016.0 6 "" 30.4 0.4 2.0 "" fixture:track-4 error "" "" 5.0 "synthetic fixture 2026-11-15" "" "" ""
+T5 asteroids 1.0.0 possible "Unexplained pair · possible" 13.0307 20.1105 2016.0 6 "" 27.5 0.4 2.0 "" fixture:track-5 none "" "" 5.0 "synthetic fixture 2026-11-15" 2026-11-17T08:30:00Z "" ""
