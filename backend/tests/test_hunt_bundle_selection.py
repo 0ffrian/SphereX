@@ -183,6 +183,7 @@ def test_every_known_cut_key_is_classified() -> None:
     for path in HUNTS_DIR.glob("*/rows.json"):
         keys |= {c["key"] for c in _load(path)["selection"]}
     keys |= {c.name for c in config.cuts()}
+    keys |= {c["name"] for c in config.selection_cuts()}
     assert keys <= set(CUT_KINDS)
     assert set(CUT_KINDS.values()) == {"magnitude", "snr", "quality", "other"}
 
@@ -407,8 +408,9 @@ def test_a_sample_gives_the_exact_adql_and_both_queries(tmp_path: Path) -> None:
     sample, run = _sampled(tmp_path, Archive(REAL))
     files = build_selection_files(run, REGISTER, "runaways", sample=sample)
     doc = _doc(files)
-    assert [c["name"] for c in doc["cuts"]] == [c.name for c in config.cuts()]
-    for cut in doc["cuts"]:
+    n = len(config.cuts())
+    assert [c["name"] for c in doc["cuts"][:n]] == [c.name for c in config.cuts()]
+    for cut in doc["cuts"][:n]:
         assert sample.sample_adql and cut["adql"] in sample.sample_adql
         assert cut["formula"] == cut["adql"] and cut["op"] is None
         assert cut["tap_url"] == sample.tap_url and cut["release"] == sample.release
@@ -418,10 +420,9 @@ def test_a_sample_gives_the_exact_adql_and_both_queries(tmp_path: Path) -> None:
         ("sample", sample.sample_adql),
     ]
     assert doc["expected_count"] == len(REAL)
-    assert doc["required_quality_flags"] == ["astrometric_excess_noise_sig_max", "ruwe_max"]
-    assert doc["snr_limits"] == ["parallax_over_error_min"]
+    assert doc["required_quality_flags"] == ["ruwe_max"]
+    assert doc["snr_limits"] == ["parallax_over_error_min", "significance_min"]
     assert doc["pending_decisions"] == config.pending()
-    assert any("steps 3 and 4" in m for m in doc["missing"])
     assert any("no TAP URL was given for the count query" in m for m in doc["missing"])
     assert doc["coverage"]["moc"] == MOC_FILE
     assert files[MOC_FILE] == write_moc_bytes([sample.corners])
@@ -434,7 +435,40 @@ def test_a_run_record_cut_the_sample_does_not_hold_is_kept(tmp_path: Path) -> No
         {"key": "n_epochs", "op": "gte", "value": 40},
     ]
     doc = _doc(build_selection_files(run, REGISTER, "runaways", sample=sample))
-    assert [c["name"] for c in doc["cuts"]] == [*(c.name for c in config.cuts()), "n_epochs"]
+    assert [c["name"] for c in doc["cuts"]] == [
+        *(c.name for c in config.cuts()),
+        *(c["name"] for c in config.selection_cuts()),
+        "n_epochs",
+    ]
+
+
+def test_a_sample_records_every_speed_and_selection_threshold(tmp_path: Path) -> None:
+    sample, run = _sampled(tmp_path, Archive(REAL))
+    doc = _doc(build_selection_files(run, REGISTER, "runaways", sample=sample))
+    by_name = {c["name"]: c for c in doc["cuts"]}
+    local = [c["name"] for c in config.selection_cuts()]
+    for threshold in config.selection_cuts():
+        cut = by_name[threshold["name"]]
+        assert cut["value"] == threshold["value"] and cut["op"] is not None
+        assert cut["adql"] is None and cut["tap_url"] is None and cut["release"] is None
+        assert cut["source"] == (
+            f"synthetic fixture: H8 selection thresholds (runaways {config.VERSION})"
+        )
+    assert (by_name["runaway_2d_km_s_above"]["op"], by_name["upper_ms_bp_rp_below"]["op"]) == (
+        "gt",
+        "lt",
+    )
+    (line,) = [m for m in doc["missing"] if "applied after the query" in m]
+    assert all(name in line for name in local)
+    assert "astrometric_excess_noise_sig_max" not in by_name
+
+
+def test_a_sample_of_an_old_hunt_version_is_refused(tmp_path: Path) -> None:
+    sample, run = _sampled(tmp_path, Archive(REAL))
+    old = dataclasses.replace(sample, hunt_version="0.0.1")
+    _entry(run, "runaways")["version"] = "0.0.1"
+    with pytest.raises(BundleSelectionError, match="no longer holds"):
+        build_selection_files(run, REGISTER, "runaways", sample=old)
 
 
 def test_a_different_value_for_the_same_cut_is_refused(tmp_path: Path) -> None:
@@ -478,7 +512,7 @@ def test_a_failed_archive_lists_no_query(tmp_path: Path) -> None:
     sample = build_sample(ctx, 83.8, -5.4, 0.1, 0.1)
     doc = _no_moc(_sample_inputs(sample), "runaways", "a service failed", sample=sample)
     assert doc["queries"] == [] and doc["expected_count"] is None
-    for cut in doc["cuts"]:
+    for cut in doc["cuts"][: len(config.cuts())]:
         assert (
             cut["source"] == f"synthetic fixture: H8 sample definition (runaways {config.VERSION})"
         )

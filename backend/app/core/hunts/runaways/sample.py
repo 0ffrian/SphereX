@@ -2,9 +2,9 @@
 with its parallax zero-point correction and its flags.
 
 Step 1 is done by the archive: the cuts are in the ADQL (R-6), after a count query. Step 2 is done
-here: the Lindegren et al. 2021 zero-point (``gaiadr3-zeropoint``) per star, and a flag and a
-widened error for bright blue stars, where the correction leaves residuals. Distances and speeds
-are not here (#229, HN-6).
+here: the Lindegren et al. 2021 zero-point (``gaiadr3-zeropoint``) per star, and a flag (no
+widened error yet, ``config.pending()``) for bright blue stars, where it leaves residuals.
+Distances and speeds are not here (#229, HN-6).
 
 Refuse rather than invent (A22.4.1): a failed archive call or a patch above the row limit gives a
 ``Sample`` with no stars and a ``missing`` code, never an empty sample that reads as "no stars".
@@ -44,6 +44,8 @@ FIELD_TAGS: dict[str, str] = {
     "pmdec_mas_yr": "measured",
     "pmdec_error_mas_yr": "measured",
     "ruwe": "measured",
+    "excess_noise_mas": "measured",
+    "excess_noise_sig": "measured",
     "g_mag": "measured",
     "bp_rp": "measured",
     "rv_km_s": "measured",
@@ -51,7 +53,7 @@ FIELD_TAGS: dict[str, str] = {
     "zero_point_mas": "model_dependent",
     "parallax_corrected_mas": "model_dependent",
     # The published error, until a sourced factor widens it for bright blue stars
-    # (config.pending()); it is ``derived`` again when one does.
+    # (config.pending()); it is ``model_dependent`` when one does (Q-521).
     "parallax_error_used_mas": "measured",
     "flags": "derived",
 }
@@ -77,6 +79,8 @@ class SampleStar:
     pmdec_mas_yr: float | None
     pmdec_error_mas_yr: float | None
     ruwe: float | None
+    excess_noise_mas: float | None  # Gaia's astrometric_excess_noise; not a cut (Q-537 (2))
+    excess_noise_sig: float | None
     g_mag: float | None
     bp_rp: float | None
     rv_km_s: float | None
@@ -258,6 +262,8 @@ def _correct(star: gaia.GaiaSampleStar, zero_point: float | None) -> SampleStar:
         pmdec_mas_yr=star.pmdec_mas_yr,
         pmdec_error_mas_yr=star.pmdec_error_mas_yr,
         ruwe=star.ruwe,
+        excess_noise_mas=star.excess_noise_mas,
+        excess_noise_sig=star.excess_noise_sig,
         g_mag=star.g_mag,
         bp_rp=star.bp_rp,
         rv_km_s=star.rv_km_s,

@@ -53,13 +53,42 @@ CUT_KINDS: Mapping[str, str] = {
     "parallax_over_error": "snr",
     "parallax_over_error_min": "snr",
     "ruwe_max": "quality",
-    "astrometric_excess_noise_sig_max": "quality",
     "n_epochs": "other",
     "abs_b_deg": "other",
     "w1_w2": "other",
     "motion_mas_yr": "other",
     "visits": "other",
     "excess": "other",
+    "significance_min": "snr",
+    "runaway_2d_km_s_above": "other",
+    "runaway_3d_km_s_above": "other",
+    "upper_ms_abs_g_below": "other",
+    "upper_ms_bp_rp_below": "other",
+    "fast_robust_sigmas_above": "other",
+    "fast_min_stars": "other",
+    "monte_carlo_draws": "other",
+    "r0_kpc": "other",
+    "theta0_km_s": "other",
+    "sun_u_km_s": "other",
+    "sun_v_km_s": "other",
+    "sun_w_km_s": "other",
+}
+# The operator of each H8 speed and selection threshold (``config.selection_cuts()``, which holds
+# names and values only). ``eq`` is a fixed value of the method, not a limit.
+_SELECTION_OPS: Mapping[str, str] = {
+    "runaway_2d_km_s_above": "gt",
+    "runaway_3d_km_s_above": "gt",
+    "significance_min": "gte",
+    "upper_ms_abs_g_below": "lt",
+    "upper_ms_bp_rp_below": "lt",
+    "fast_robust_sigmas_above": "gt",
+    "fast_min_stars": "gte",
+    "monte_carlo_draws": "eq",
+    "r0_kpc": "eq",
+    "theta0_km_s": "eq",
+    "sun_u_km_s": "eq",
+    "sun_v_km_s": "eq",
+    "sun_w_km_s": "eq",
 }
 # A run record's cut and a sample's cut are the same cut when the names match with these endings.
 _SAMPLE_ENDINGS = ("", "_min", "_max")
@@ -111,6 +140,9 @@ def _hunt(run: Mapping[str, Any], hunt_id: str, sample: Sample | None) -> Mappin
             raise BundleSelectionError("the Sample is for another region than the run")
         if sample.hunt_version != entry["version"]:
             raise BundleSelectionError("the Sample is for another hunt version than the run")
+        # The selection thresholds are read from the current config, so they must be its version.
+        if sample.hunt_version != config.VERSION:
+            raise BundleSelectionError("the Sample is for a hunt version this code no longer holds")
     return entry  # type: ignore[no-any-return]
 
 
@@ -263,8 +295,9 @@ def _same_bound(op: str, adql: str) -> bool:
 def _cuts(
     entry: Mapping[str, Any], sample: Sample | None, synthetic: bool, sent: bool
 ) -> list[dict[str, Any]]:
-    """The sample's cuts, then the run record's cuts the sample does not hold. ``sent`` is whether
-    a query of the sample is known to have been sent."""
+    """The sample's cuts and, with them, the speed and selection thresholds, then the run record's
+    cuts the sample does not hold. ``sent`` is whether a query of the sample is known to have been
+    sent."""
     prefix = "synthetic fixture: " if synthetic else ""
     from_sample: dict[str, dict[str, Any]] = {}
     if sample is not None:
@@ -283,6 +316,12 @@ def _cuts(
             for c in sample.cuts
         }
     out = list(from_sample.values())
+    if sample is not None:
+        source = f"{prefix}H8 selection thresholds ({config.HUNT_ID} {sample.hunt_version})"
+        out += [
+            _cut(c["name"], _SELECTION_OPS[c["name"]], c["value"], source)
+            for c in config.selection_cuts()
+        ]
     source = f"{prefix}run record selection (hunt {entry['id']} {entry['version']})"
     for cut in entry["selection"]:
         key = cut["key"]
@@ -366,17 +405,26 @@ def build_selection(
         gaps.append("no input release is recorded")
     if not cuts:
         gaps.append("no cut is recorded")
+    # The selection thresholds are applied after the query, so they have no ADQL, URL or release.
+    local = {c["name"] for c in config.selection_cuts()} if sample is not None else set()
+    if local:
+        gaps.append(
+            "no ADQL, TAP URL or release for the H8 selection thresholds, which are applied after"
+            f" the query and not sent to the archive: {', '.join(sorted(local))}"
+        )
     for cut in cuts:
         name = cut["name"]
+        if kinds[name] is None:
+            gaps.append(
+                f"cut {name} is not classified, so it is in no limit or quality-flag list here"
+            )
+        if name in local:
+            continue
         if cut["op"] is None and cut["adql"] is None:
             gaps.append(f"no operator and no ADQL was given for cut {name}")
         for field, label in (("adql", "ADQL"), ("tap_url", "TAP URL"), ("release", "release")):
             if cut[field] is None:
                 gaps.append(f"no {label} was given for cut {name}")
-        if kinds[name] is None:
-            gaps.append(
-                f"cut {name} is not classified, so it is in no limit or quality-flag list here"
-            )
     if not queries:
         gaps.append("no query was given")
     for query in queries:
@@ -395,10 +443,6 @@ def build_selection(
         gaps.append("no calibration id was given")
     if sample is None:
         gaps.append("no record of pending decisions was given")
-    # ASSUMPTION (Q-539): no cut key for the speeds exists yet (#229), so a sample's cuts never
-    # hold the H8 speed selection.
-    if sample is not None:
-        gaps.append(f"the cuts of {config.HUNT_ID} steps 3 and 4 (A22.9.8) are not in this file")
 
     missing = [f"{SELECTION_FILE}: {g}" for g in gaps]
     if moc_gap:
