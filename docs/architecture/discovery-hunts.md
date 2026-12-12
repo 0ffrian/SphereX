@@ -130,6 +130,8 @@ Replaces the single-purpose offer card of state 3 for a Discovery scan. Known ob
 - **Minimised:** the island pill reads "Discovery · 3 of 6 hunts done" (**Proposed**; today "Discovery · Square 7 of 15").
 - **Closing the card does not stop the scan** (as built).
 
+**Status (issue #246):** the hunt rows are built in `frontend/src/app/area/hunts/HuntRows.tsx` (words in `huntRowWords.ts`) against the run fixture `shared/fixtures/hunts/run.json` only; no route fills `hunts[]` yet. `ScanCard` takes an optional `onOpenHuntResults(huntId)`; nothing passes it yet, so until the results card is wired (HN-3) a done row is plain text. A hunt counts as a pixel hunt when its progress unit is squares or its coverage counts squares. The pill is `HUNTS_PILL` (still Proposed). The Totals and the known-object unchecked note are H4's (they count H4's tracks), so they show only while `asteroids` is ticked; an older run without `hunts[]` keeps them. The row names ("Variable stars", "Known rocks", `huntRowWords.ts`) and the results switch's names ("Variables", `huntWords.ts`) differ on purpose: a row has room for the full name, a segment does not. Both count a done hunt with the same tally (`doneTally`); a context hunt (H7, H10) shows no count in its row.
+
 #### A22.3.4 Step 4: results by hunt
 
 - **Header:** "Discovery", subtitle "Scan · 12.0° × 7.2° · 6 hunts".

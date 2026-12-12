@@ -19,7 +19,10 @@ import { useShellStore } from '@/app/shell/shellStore';
 import { ProvenanceBadge } from '@/app/Badge';
 import { Alert, BoxIcon, RouteIcon } from './areaBits';
 import { splitDesignation, type KnownObject } from './areaService';
+import type { HuntId } from '@/contract';
 import { buildKnown, buildPlaceholder } from './buildFrom';
+import { HuntRows } from './hunts/HuntRows';
+import { huntsCountWords, huntsOf, isPixelHunt } from './hunts/huntRowWords';
 import { NO_ID_NOTE } from './KnownList';
 import { releaseName, stepCount } from './liveJobStore';
 import { NO_ORBIT_NOTE } from './RealTrackCard';
@@ -60,7 +63,12 @@ export function dayOf(iso: string, year = false): string {
   return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${year ? ` ${d.getUTCFullYear()}` : ''}`;
 }
 
-export function ScanCard() {
+export function ScanCard({
+  onOpenHuntResults,
+}: {
+  /** A finished hunt's row opens its results (issue #246); without it those rows are plain text. */
+  onOpenHuntResults?: (hunt: HuntId) => void;
+} = {}) {
   const view = useScanStore((s) => s.view);
   const closePanel = useShellStore((s) => s.closePanel);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -96,6 +104,7 @@ export function ScanCard() {
       ? releaseName(view.plan.release)
       : '';
   const region = view.kind === 'run' ? (record?.region ?? view.region) : view.region;
+  const nHunts = record ? huntsOf(record).length : 0;
   const subtitle =
     view.kind === 'run' && !done
       ? [
@@ -104,7 +113,8 @@ export function ScanCard() {
             : record?.state === 'queued'
               ? 'Waiting'
               : 'Scanning',
-          release,
+          // A run with hunts says how many (A22.3.3); an older run names its release.
+          nHunts > 0 ? huntsCountWords(nHunts) : release,
         ]
           .filter(Boolean)
           .join(' · ')
@@ -137,7 +147,9 @@ export function ScanCard() {
         </p>
         {view.kind === 'offer' && <Offer view={view} />}
         {view.kind === 'failed' && <Failed view={view} />}
-        {view.kind === 'run' && !done && <Scanning view={view} record={record} />}
+        {view.kind === 'run' && !done && (
+          <Scanning view={view} record={record} onOpenHuntResults={onOpenHuntResults} />
+        )}
         {view.kind === 'run' && done && record && (
           <Done record={record} results={view.results} stale={view.stale} />
         )}
@@ -391,9 +403,11 @@ function Skipped({ record }: { record: RunRecord }) {
 function Scanning({
   view,
   record,
+  onOpenHuntResults,
 }: {
   view: Extract<ScanView, { kind: 'run' }>;
   record: RunRecord | null;
+  onOpenHuntResults?: (hunt: HuntId) => void;
 }) {
   const busy = useScanStore((s) => s.busy);
   if (!record)
@@ -444,16 +458,28 @@ function Scanning({
           : `Square ${Math.min(n, lastDone + 1)} of ${n}`;
   // The run's squares in the backend's split (the record carries no cols).
   const cols = gridShape(record.region)?.cols ?? splitCount(record.region.width_deg);
+  // A run with hunts (issue #246): the squares are the pixel hunts' (R-10). With none ticked the mini
+  // grid, the square line and the time left are not shown; the tiles are H4's, so they need H4.
+  const hunts = huntsOf(record);
+  const pixel = hunts.length === 0 || hunts.some(isPixelHunt);
+  const h4 = hunts.length === 0 || hunts.some((h) => h.id === 'asteroids');
   return (
     <>
-      <MiniGrid record={record} flowCols={cols} />
-      <div className="sx-live-time" data-testid="scan-time">
-        <span>{where}</span>
-        <span>{aboutTime(left)} left</span>
-      </div>
-      <Totals record={record} />
-      <UncheckedNote record={record} />
-      <Skipped record={record} />
+      {pixel && (
+        <>
+          <MiniGrid record={record} flowCols={cols} />
+          <div className="sx-live-time" data-testid="scan-time">
+            <span>{where}</span>
+            <span>{aboutTime(left)} left</span>
+          </div>
+        </>
+      )}
+      {hunts.length > 0 && (
+        <HuntRows hunts={hunts} events={record.events} onOpenResults={onOpenHuntResults} />
+      )}
+      {h4 && <Totals record={record} />}
+      {h4 && <UncheckedNote record={record} />}
+      {pixel && <Skipped record={record} />}
       {view.stale && (
         <Alert
           tone="warn"
