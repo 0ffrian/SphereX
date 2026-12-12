@@ -11,6 +11,7 @@ import {
   huntName,
   missingLines,
   missingWords,
+  notCoveredPhrase,
   stateWords,
 } from './huntWords';
 
@@ -156,12 +157,31 @@ export interface HuntMessage {
   code?: string;
 }
 
+/**
+ * Only the reason of a whole-patch gap ("Outside the survey's footprint."), for a line under a title
+ * that already says "part of the patch not covered", so the two never repeat each other. Null when
+ * a code is not a whole-patch gap or its reason has no words, and the full words are used instead.
+ */
+function patchReasons(codes: string[]): string | null {
+  const reasons = [...new Set(codes)].map((c) => {
+    const p = c.split(':');
+    const words =
+      p[2] === 'not_covered' && p[3] === 'patch' ? notCoveredPhrase(p[4] ?? '') : undefined;
+    return words ? `${words.charAt(0).toUpperCase()}${words.slice(1)}.` : null;
+  });
+  return reasons.length && reasons.every((r) => r !== null)
+    ? [...new Set(reasons)].join(' ')
+    : null;
+}
+
 /** The first coverage code (kept as `data-code`, never as text, Q-477). */
-function gapLine(h: RunHunt): string {
+function gapLine(h: RunHunt, titled: boolean): string {
   const codes = h.coverage.not_covered.map((n) => n.code);
   const fromMissing = h.missing.filter((c) => c.split(':')[2] === 'not_covered');
   const all = codes.length ? codes : fromMissing;
   if (all.length === 0) return 'Part of the patch has no input for this hunt.';
+  const reasonOnly = titled ? patchReasons(all) : null;
+  if (reasonOnly) return reasonOnly;
   const first = missingWords(all[0]!);
   const more = new Set(all).size - 1;
   const squares = all.every((c) => /^square_\d+$/.test(c.split(':')[3] ?? ''));
@@ -196,15 +216,15 @@ export function huntMessages(hunts: RunHunt[]): HuntMessage[] {
       h.missing.some((c) => c.split(':')[2] === 'not_covered');
     if (!gap) continue;
     const { squares_covered: c, squares_total: t } = h.coverage;
-    const title =
-      c !== undefined && t !== undefined && c < t
-        ? `${name}: ${num(c)} of ${num(t)} squares covered`
-        : `${name}: part of the patch not covered`;
+    const counted = c !== undefined && t !== undefined && c < t;
+    const title = counted
+      ? `${name}: ${num(c)} of ${num(t)} squares covered`
+      : `${name}: part of the patch not covered`;
     out.push({
       key: `${h.id}:gap`,
       tone: 'warn',
       title,
-      line: gapLine(h),
+      line: gapLine(h, !counted),
       code:
         h.coverage.not_covered[0]?.code ?? h.missing.find((m) => m.split(':')[2] === 'not_covered'),
     });

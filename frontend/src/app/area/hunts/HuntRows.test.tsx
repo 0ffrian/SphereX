@@ -143,6 +143,17 @@ describe('hunt rows on the scan card', () => {
       expect(h.text()).not.toMatch(/nothing found/i);
     });
 
+    it('gives only the reason under a whole-patch gap, so the title is not said twice', () => {
+      renderScan();
+      const cold = h
+        .qa('[data-testid="hunt-message"]')
+        .find((m) => m.textContent?.includes('Cold nearby worlds'))!;
+      expect(cold.textContent).toContain('Cold nearby worlds: part of the patch not covered');
+      expect(cold.textContent).toContain("Outside the survey's footprint.");
+      expect(cold.textContent?.match(/part of the patch not covered/gi)).toHaveLength(1);
+      expect(cold.dataset.code).toBe('hunt:cold_worlds:not_covered:patch:outside_footprint');
+    });
+
     it('says a failed hunt failed in its row and in one line with the reason, and the scan goes on', () => {
       renderScan();
       const fail = h

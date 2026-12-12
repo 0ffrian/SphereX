@@ -260,6 +260,11 @@ const PHRASE: Record<string, string> = {
   no_visit_pair: 'no visit pair',
 };
 
+/** The words for a not-covered reason code ("outside the survey's footprint"), or undefined. */
+export function notCoveredPhrase(reason: string): string | undefined {
+  return Object.prototype.hasOwnProperty.call(PHRASE, reason) ? PHRASE[reason] : undefined;
+}
+
 /** Extra numbers a code does not carry, for the proposed words with a placeholder. */
 export interface MissingContext {
   percent?: number;
