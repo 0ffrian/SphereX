@@ -2,9 +2,9 @@
 with its parallax zero-point correction and its flags.
 
 Step 1 is done by the archive: the cuts are in the ADQL (R-6), after a count query. Step 2 is done
-here: the Lindegren et al. 2021 zero-point (``gaiadr3-zeropoint``) per star, and a flag and a
-widened error for bright blue stars, where the correction leaves residuals. Distances and speeds
-are not here (#229, HN-6).
+here: the Lindegren et al. 2021 zero-point (``gaiadr3-zeropoint``) per star, and a flag (no
+widened error yet, ``config.pending()``) for bright blue stars, where it leaves residuals.
+Distances and speeds are not here (#229, HN-6).
 
 Refuse rather than invent (A22.4.1): a failed archive call or a patch above the row limit gives a
 ``Sample`` with no stars and a ``missing`` code, never an empty sample that reads as "no stars".

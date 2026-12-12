@@ -104,7 +104,8 @@ FIELD_NOTES: dict[str, str] = {
     "peculiar_3d_error_km_s": _SPEED,
     "significance_3d": _SPEED,
     "passed_2d_failed_3d": (
-        f"passes the 2D speed and significance cuts, fails the 3D ones; {_SPEED}"
+        f"passes the 2D speed and significance cuts, fails the 3D ones; the run's count "
+        f"covers candidates only; {_SPEED}"
     ),
     "fast_threshold_km_s": (
         f"median + {config.FAST_ROBUST_SIGMAS} * {config.MAD_TO_SIGMA} * median absolute "

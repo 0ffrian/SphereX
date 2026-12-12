@@ -190,6 +190,14 @@ def test_a_star_that_passes_2d_and_fails_3d_is_a_candidate_with_the_flag() -> No
     assert row.to_dict()["passed_2d_failed_3d"] == {"value": True, "tag": "model_dependent"}
 
 
+def test_a_precise_radial_velocity_below_the_3d_limit_keeps_a_2d_candidate() -> None:
+    # 2D 27 km/s passes 25; 3D is also 27, below 30 on speed, not on noise
+    out = select_runaways(sample_of(young("1", 27.0, rv_excess=0.0)), 1)
+    (row,) = out.candidates
+    assert row.significance_3d is not None and row.significance_3d >= config.SIGNIFICANCE_MIN
+    assert row.passed_2d_failed_3d and out.n_passed_2d_failed_3d == 1
+
+
 def test_a_star_that_fails_2d_and_3d_is_not_a_candidate() -> None:
     star = young("1", 20.0, rv_excess=20.0, rv_error_km_s=200.0)
     out = select_runaways(sample_of(star), 1)
