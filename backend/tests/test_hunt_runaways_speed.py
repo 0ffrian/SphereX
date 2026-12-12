@@ -197,6 +197,48 @@ def test_the_same_seed_repeats_and_a_new_seed_keeps_the_point_speeds() -> None:
     assert other.tangential_error_km_s != a.tangential_error_km_s  # its own stream
 
 
+# The errors against first-order propagation, one input error at a time.
+NO_ERRORS: dict[str, float] = {
+    "parallax_error_used_mas": 0.0,
+    "pmra_error_mas_yr": 0.0,
+    "pmdec_error_mas_yr": 0.0,
+}
+
+
+@pytest.mark.parametrize("axis", ["pmra", "pmdec"])
+def test_the_error_from_each_proper_motion_axis(axis: str) -> None:
+    errors = {"pmra": 0.2, "pmdec": 0.05}
+    kw: dict[str, Any] = {**NO_ERRORS, f"{axis}_mas_yr": 10.0}
+    kw.update({f"{a}_error_mas_yr": e for a, e in errors.items()})
+    s = speeds(make_star(parallax=2.0, **kw))
+    assert s.tangential_error_km_s == pytest.approx(K * errors[axis] / 2.0, rel=0.1)
+
+
+def test_the_peculiar_error_from_a_proper_motion_error() -> None:
+    # the peculiar velocity points east, so only the pmra error counts at first order
+    star = star_with_peculiar(
+        0.0, 90.0, 50.0, **{**NO_ERRORS, "pmra_error_mas_yr": 0.2, "pmdec_error_mas_yr": 0.05}
+    )
+    assert speeds(star).peculiar_2d_error_km_s == pytest.approx(K * 0.2, rel=0.1)
+
+
+def test_the_error_and_the_distance_range_from_the_parallax_error() -> None:
+    kw = {**NO_ERRORS, "parallax_error_used_mas": 0.05}
+    s = speeds(make_star(pmra_mas_yr=10.0, **kw))
+    assert s.tangential_error_km_s == pytest.approx(K * 10.0 * 0.05, rel=0.1)
+    # 16th and 84th percentiles of a normal are 0.9945 sigma from the middle
+    assert s.distance_lo_kpc == pytest.approx(1.0 / (1.0 + 0.9945 * 0.05), abs=0.006)
+    assert s.distance_hi_kpc == pytest.approx(1.0 / (1.0 - 0.9945 * 0.05), abs=0.006)
+
+
+def test_the_error_from_the_radial_velocity_error() -> None:
+    # a tiny proper-motion error only so that the 2D speed has a spread
+    kw = {**NO_ERRORS, "pmra_error_mas_yr": 1e-6, "rv_error_km_s": 2.0}
+    s = speeds(star_with_peculiar(0.0, 90.0, 10.0, rv_excess=100.0, **kw))
+    want = 2.0 * 100.0 / math.hypot(10.0, 100.0)
+    assert s.peculiar_3d_error_km_s == pytest.approx(want, rel=0.1)
+
+
 def test_a_negative_seed_is_rejected() -> None:
     with pytest.raises(ValueError, match="seed"):
         star_speed(make_star(), -1)

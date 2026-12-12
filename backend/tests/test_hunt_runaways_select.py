@@ -7,6 +7,7 @@ Every star here is made up; no network. The refused and mismatched samples go th
 from __future__ import annotations
 
 import json
+import math
 import re
 from dataclasses import replace
 from pathlib import Path
@@ -29,6 +30,48 @@ from tests.test_hunt_runaways_speed import star_with_peculiar
 
 TAGS = {"measured", "derived", "model_dependent", "inferred_from_analog", "artistic"}
 RED_FAINT: dict[str, Any] = {"g_mag": 17.0, "bp_rp": 1.3}
+EXPECTED_TAGS = {
+    "ra": "measured",
+    "dec": "measured",
+    "ref_epoch": "measured",
+    "parallax_mas": "measured",
+    "parallax_error_used_mas": "measured",
+    "pmra_mas_yr": "measured",
+    "pmra_error_mas_yr": "measured",
+    "pmdec_mas_yr": "measured",
+    "pmdec_error_mas_yr": "measured",
+    "ruwe": "measured",
+    "g_mag": "measured",
+    "bp_rp": "measured",
+    "rv_km_s": "measured",
+    "rv_error_km_s": "measured",
+    "flags": "derived",
+    "basis": "derived",
+    "parallax_corrected_mas": "model_dependent",
+    "kind": "model_dependent",
+    "abs_g_mag": "model_dependent",
+    "distance_kpc": "model_dependent",
+    "distance_lo_kpc": "model_dependent",
+    "distance_hi_kpc": "model_dependent",
+    "tangential_km_s": "model_dependent",
+    "tangential_error_km_s": "model_dependent",
+    "peculiar_2d_km_s": "model_dependent",
+    "peculiar_2d_error_km_s": "model_dependent",
+    "significance_2d": "model_dependent",
+    "peculiar_3d_km_s": "model_dependent",
+    "peculiar_3d_error_km_s": "model_dependent",
+    "significance_3d": "model_dependent",
+}
+EXPECTED_WARNINGS = [
+    "The excess-noise cut removes most bright stars.",
+    "The parallax cut removes distant OB stars.",
+    "Blue horizontal-branch halo stars can pass as runaway candidates.",
+    "No extinction correction: a reddened young star can be left out.",
+    "Radial velocities of hot stars are not vetted.",
+    "The flat rotation curve is unreliable near the Galactic centre.",
+    "Speeds are biased upward when their significance is low.",
+    "A noisy radial velocity can drop a star that passes the 2D cuts: with one, only 3D is cut.",
+]
 
 
 def sample_of(*stars: SampleStar, missing: tuple[str, ...] = ()) -> Sample:
@@ -136,6 +179,85 @@ def test_2d_and_3d_candidates_and_the_spectroscopy_note() -> None:
 def test_a_large_radial_velocity_error_fails_the_3d_significance() -> None:
     star = young("1", 60.0, rv_excess=20.0, rv_error_km_s=200.0)
     assert select_runaways(sample_of(star), 1).candidates == ()
+
+
+def test_stars_that_pass_in_2d_and_fail_in_3d_are_counted() -> None:
+    noisy: dict[str, Any] = {"rv_excess": 0.0, "rv_error_km_s": 200.0}
+    out = select_runaways(
+        sample_of(
+            young("1", 60.0, **noisy),  # counted
+            young("2", 60.0),  # 2D candidate
+            young("3", 60.0, rv_excess=80.0),  # 3D candidate
+            young("4", 20.0, **noisy),  # fails in 2D too
+            young("5", 60.0, g_mag=15.0, **noisy),  # not upper main sequence
+        ),
+        seed=1,
+    )
+    assert sorted(ids(out.candidates)) == ["2", "3"]
+    assert out.n_passed_2d_failed_3d == 1
+    assert json.loads(out.to_json())["n_passed_2d_failed_3d"] == 1
+    assert any("noisy radial velocity" in w for w in out.warnings)
+
+
+@pytest.mark.parametrize("speed_3d,passes", [(29.0, False), (31.0, True)])
+def test_a_star_with_a_radial_velocity_is_judged_with_the_3d_limit(
+    speed_3d: float, passes: bool
+) -> None:
+    star = young("1", 20.0, rv_excess=(speed_3d**2 - 20.0**2) ** 0.5)
+    out = select_runaways(sample_of(star), 1)
+    assert ids(out.candidates) == (["1"] if passes else [])
+    if passes:
+        assert out.candidates[0].basis == "3d"
+        assert out.candidates[0].peculiar_3d_km_s == pytest.approx(speed_3d)
+
+
+def red(source_id: str, speed: float, **kw: Any) -> SampleStar:
+    return star_with_peculiar(75.0, 2.0, speed, source_id=source_id, **RED_FAINT, **kw)
+
+
+def test_the_fast_threshold_of_a_known_list() -> None:
+    # 1..21: median 11, median absolute deviation 5
+    threshold, reason = select.fast_threshold(float(v) for v in range(1, 22))
+    assert reason is None and threshold == pytest.approx(11.0 + 5.0 * 1.4826 * 5.0)
+    assert select.fast_threshold(float(v) for v in range(20))[0] is not None
+    assert select.fast_threshold(float(v) for v in range(19)) == (None, "too_few_stars")
+
+
+def test_the_fast_list_uses_the_2d_speed_of_every_star() -> None:
+    # 2D speeds 1..25: median 13, median absolute deviation 6; some have a radial velocity
+    stars = [
+        red(str(100 + v), float(v), **({"rv_excess": 500.0} if v % 3 == 0 else {}))
+        for v in range(1, 26)
+    ]
+    plain = select_runaways(sample_of(*stars), 1)
+    assert plain.fast_threshold_km_s == pytest.approx(13.0 + 5.0 * 1.4826 * 6.0, abs=1e-6)
+    assert plain.fast_stars == ()  # a large 3D speed does not make a fast star
+    out = select_runaways(sample_of(*stars, red("1", 300.0, rv_excess=1.0)), 1)
+    assert ids(out.fast_stars) == ["1"] and out.fast_stars[0].basis == "3d"
+
+
+@pytest.mark.parametrize("below,listed", [(False, False), (True, True)])
+def test_a_fast_star_is_strictly_above_the_threshold(
+    monkeypatch: pytest.MonkeyPatch, below: bool, listed: bool
+) -> None:
+    star = red("1", 100.0)
+    speed = select.star_speed(star, 1)
+    assert isinstance(speed, select.StarSpeed)
+    at = speed.peculiar_2d_km_s
+    threshold = math.nextafter(at, 0.0) if below else at
+    monkeypatch.setattr(select, "fast_threshold", lambda _: (threshold, None))
+    assert bool(select_runaways(sample_of(star), 1).fast_stars) is listed
+
+
+def test_absolute_magnitude_and_the_3d_significance_values() -> None:
+    assert select.absolute_g(12.0, 2.0) == pytest.approx(3.505149978)
+    star = young("1", 60.0, rv_excess=80.0, ruwe=1.23)
+    (row,) = select_runaways(sample_of(star), 1).candidates
+    assert row.abs_g_mag == pytest.approx(0.0)
+    assert row.ruwe == 1.23 and row.to_dict()["ruwe"] == {"value": 1.23, "tag": "measured"}
+    assert row.peculiar_3d_km_s is not None and row.peculiar_3d_error_km_s is not None
+    assert row.significance_3d == row.peculiar_3d_km_s / row.peculiar_3d_error_km_s
+    assert row.significance_2d == row.peculiar_2d_km_s / row.peculiar_2d_error_km_s
 
 
 def test_a_halo_star_is_a_fast_star_and_not_a_candidate() -> None:
@@ -271,10 +393,12 @@ def test_every_value_is_tagged_and_the_run_is_described() -> None:
     for name, tag in select.FIELD_TAGS.items():
         if tag in ("derived", "model_dependent"):
             assert select.FIELD_NOTES[name]
-    for name in ("peculiar_2d_km_s", "distance_kpc", "kind", "significance_2d", "abs_g_mag"):
-        assert select.FIELD_TAGS[name] == "model_dependent"
-    assert select.FIELD_TAGS["rv_km_s"] == "measured" == select.FIELD_TAGS["pmra_mas_yr"]
-    assert select.FIELD_TAGS["flags"] == "derived"
+    assert doc["field_tags"] == EXPECTED_TAGS
+    note = doc["field_notes"]["fast_threshold_km_s"]
+    assert note.startswith("median + 5.0 * 1.4826 * median absolute deviation of the patch's 2D")
+    assert "flat Galactic rotation curve" in note and "Reid et al. 2019" in note
+    assert doc["fast_threshold_km_s"]["tag"] == "model_dependent"
+    assert doc["field_notes"]["tangential_km_s"].endswith("distance = 1/parallax")
     assert doc["seed"] == 5 and doc["hunt_version"] == config.VERSION == "0.2.0"
     assert doc["sample_cuts"] and doc["pending_decisions"] == config.pending()
     assert {c["name"] for c in doc["selection_cuts"]} >= {
@@ -282,7 +406,7 @@ def test_every_value_is_tagged_and_the_run_is_described() -> None:
         "significance_min",
         "r0_kpc",
     }
-    assert doc["warnings"] == list(out.warnings) and len(out.warnings) == 7
+    assert doc["warnings"] == list(out.warnings) == EXPECTED_WARNINGS
 
 
 def test_no_row_is_called_a_finding() -> None:

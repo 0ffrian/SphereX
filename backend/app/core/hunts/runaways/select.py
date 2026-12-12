@@ -47,6 +47,7 @@ FIELD_TAGS: dict[str, str] = {
     "pmra_error_mas_yr": "measured",
     "pmdec_mas_yr": "measured",
     "pmdec_error_mas_yr": "measured",
+    "ruwe": "measured",
     "g_mag": "measured",
     "bp_rp": "measured",
     "rv_km_s": "measured",
@@ -83,7 +84,9 @@ FIELD_NOTES: dict[str, str] = {
     "distance_kpc": "1/parallax",
     "distance_lo_kpc": "16th percentile of 1/drawn parallax",
     "distance_hi_kpc": "84th percentile of 1/drawn parallax",
-    "tangential_km_s": f"{config.KM_S_PER_AU_YR} * proper motion / parallax",
+    "tangential_km_s": (
+        f"{config.KM_S_PER_AU_YR} * proper motion / parallax; distance = 1/parallax"
+    ),
     "tangential_error_km_s": _SPEED,
     "peculiar_2d_km_s": _GALAXY,
     "peculiar_2d_error_km_s": _SPEED,
@@ -91,6 +94,10 @@ FIELD_NOTES: dict[str, str] = {
     "peculiar_3d_km_s": _GALAXY,
     "peculiar_3d_error_km_s": _SPEED,
     "significance_3d": _SPEED,
+    "fast_threshold_km_s": (
+        f"median + {config.FAST_ROBUST_SIGMAS} * {config.MAD_TO_SIGMA} * median absolute "
+        f"deviation of the patch's 2D peculiar speeds; {_GALAXY}"
+    ),
 }
 
 WARNINGS: tuple[str, ...] = (
@@ -101,6 +108,7 @@ WARNINGS: tuple[str, ...] = (
     "Radial velocities of hot stars are not vetted.",
     "The flat rotation curve is unreliable near the Galactic centre.",
     "Speeds are biased upward when their significance is low.",
+    "A noisy radial velocity can drop a star that passes the 2D cuts: with one, only 3D is cut.",
 )
 
 
@@ -118,6 +126,7 @@ class Row:
     pmra_error_mas_yr: float | None
     pmdec_mas_yr: float | None
     pmdec_error_mas_yr: float | None
+    ruwe: float | None
     g_mag: float | None
     bp_rp: float | None
     rv_km_s: float | None
@@ -163,6 +172,7 @@ class Selection:
     n_with_speed: int
     no_speed: dict[str, int]  # reason -> stars without a speed
     n_without_colour: int  # with a speed but no G or BP-RP: cannot be a candidate
+    n_passed_2d_failed_3d: int  # upper main sequence, passes the 2D cuts, fails the 3D ones
     fast_threshold_km_s: float | None  # ``model_dependent``, as the speeds it comes from
     fast_unavailable: str | None  # why there is no fast list
     candidates: tuple[Row, ...]
@@ -240,6 +250,7 @@ def _row(kind: str, star: SampleStar, speed: StarSpeed) -> Row:
         "pmra_error_mas_yr",
         "pmdec_mas_yr",
         "pmdec_error_mas_yr",
+        "ruwe",
         "g_mag",
         "bp_rp",
         "rv_km_s",
@@ -279,6 +290,7 @@ def select_runaways(sample: Sample, seed: int) -> Selection:
     candidates: list[Row] = []
     fast: list[Row] = []
     without_colour = 0
+    passed_2d_failed_3d = 0
     for star, speed in moving:
         row = _row(KIND_CANDIDATE, star, speed)
         if row.abs_g_mag is None or row.bp_rp is None:
@@ -288,9 +300,16 @@ def select_runaways(sample: Sample, seed: int) -> Selection:
             value, error = speed.peculiar_3d_km_s, speed.peculiar_3d_error_km_s
         else:
             value, error = speed.peculiar_2d_km_s, speed.peculiar_2d_error_km_s
-        if is_upper_main_sequence(row.abs_g_mag, row.bp_rp) and passes_runaway_cuts(
-            value, error, row.basis
+        upper = is_upper_main_sequence(row.abs_g_mag, row.bp_rp)
+        passes = passes_runaway_cuts(value, error, row.basis)
+        if (
+            upper
+            and not passes
+            and row.basis == "3d"
+            and passes_runaway_cuts(speed.peculiar_2d_km_s, speed.peculiar_2d_error_km_s, "2d")
         ):
+            passed_2d_failed_3d += 1
+        if upper and passes:
             candidates.append(row)
         elif threshold is not None and speed.peculiar_2d_km_s > threshold:
             fast.append(replace(row, kind=KIND_FAST))
@@ -310,6 +329,7 @@ def select_runaways(sample: Sample, seed: int) -> Selection:
         n_with_speed=len(moving),
         no_speed=no_speed,
         n_without_colour=without_colour,
+        n_passed_2d_failed_3d=passed_2d_failed_3d,
         fast_threshold_km_s=threshold,
         fast_unavailable=unavailable,
         candidates=tuple(candidates),

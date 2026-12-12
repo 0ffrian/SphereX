@@ -273,7 +273,7 @@ Each entry except Q-529 to Q-538 is the A22.15 row **verbatim**, so where wordin
 
 | ID | Decision | Owner | Status |
 |---|---|---|---|
-| Q-538 | **H8 speed and selection choices the spec does not state** ([A22.9.8](../architecture/discovery-hunts.md#a2298-h8-runaway-stars) steps 3 and 4, R-43; issue #229, `core/hunts/runaways/`): the five points below. Atish to confirm before the trace-back (HN-6) reads the candidates. | Atish | Open (built) |
+| Q-538 | **H8 speed and selection choices the spec does not state** ([A22.9.8](../architecture/discovery-hunts.md#a2298-h8-runaway-stars) steps 3 and 4, R-43; issue #229, `core/hunts/runaways/`): the six points below. Atish to confirm before the trace-back (HN-6) reads the candidates. | Atish | Open (built) |
 
 ### Q-538 points
 
@@ -287,3 +287,4 @@ Each entry except Q-529 to Q-538 is the A22.15 row **verbatim**, so where wordin
 3. **Speeds are tagged `model_dependent`**, following Q-521 and A22.8.1 ("a speed from motion and parallax"). Issue #229, the Output line of A22.9.8 and the rows in `shared/fixtures/hunts/runaways/` say `derived`. None of those is changed here.
 4. **Fast stars need no significance and use the 2D speed only**, even when a radial velocity exists. A star moving mostly along the line of sight is therefore missed from the fast list.
 5. **Blue horizontal-branch halo stars can pass as candidates**, since they fall inside the colour and magnitude box. The selection says so in its warnings; no cut removes them.
+6. **With a radial velocity, only the 3D speed and its significance are cut.** A noisy radial velocity can therefore drop an upper-main-sequence star that passes the 2D speed and significance cuts. The rule is unchanged; the selection counts such stars (`n_passed_2d_failed_3d`) and says so in its warnings.
