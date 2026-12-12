@@ -1,0 +1,60 @@
+{
+  "calibration_id": "runaways-1.0.0-fixture",
+  "coverage": {
+    "max_depth": 14,
+    "moc": "coverage.moc.fits",
+    "not_covered": [],
+    "squares_covered": null,
+    "squares_total": null
+  },
+  "cuts": [
+    {
+      "adql": null,
+      "formula": "parallax_over_error gte 5",
+      "name": "parallax_over_error",
+      "op": "gte",
+      "release": null,
+      "source": "synthetic fixture: run record selection (hunt runaways 1.0.0)",
+      "tag": "derived",
+      "tap_url": null,
+      "value": 5
+    }
+  ],
+  "expected_count": null,
+  "hunt": "runaways",
+  "hunt_version": "1.0.0",
+  "input_releases": [
+    "Gaia DR3"
+  ],
+  "magnitude_limits": [],
+  "missing": [
+    "selection.json: no ADQL was given for cut parallax_over_error",
+    "selection.json: no TAP URL was given for cut parallax_over_error",
+    "selection.json: no expected count was given",
+    "selection.json: no magnitude limit is among the cuts",
+    "selection.json: no query was given",
+    "selection.json: no record of pending decisions was given",
+    "selection.json: no release was given for cut parallax_over_error",
+    "selection.json: the required quality flags were not given"
+  ],
+  "pending_decisions": {},
+  "published_selection_function": {
+    "applied": false,
+    "name": null
+  },
+  "queries": [],
+  "region": {
+    "dec": 2.0,
+    "height_deg": 3.0,
+    "ra": 150.0,
+    "width_deg": 3.0
+  },
+  "required_quality_flags": null,
+  "run_id": "run-20261117T080000-f1f1f1",
+  "schema": "hunt-selection/1",
+  "snr_limits": [
+    "parallax_over_error"
+  ],
+  "state": "done",
+  "synthetic": true
+}

@@ -1,0 +1,69 @@
+{
+  "calibration_id": null,
+  "coverage": {
+    "max_depth": 14,
+    "moc": null,
+    "not_covered": [
+      {
+        "code": "hunt:active_asteroids:not_covered:square_1:outside_footprint",
+        "square": 1
+      },
+      {
+        "code": "hunt:active_asteroids:not_covered:square_2:outside_footprint",
+        "square": 2
+      },
+      {
+        "code": "hunt:active_asteroids:not_covered:square_3:outside_footprint",
+        "square": 3
+      },
+      {
+        "code": "hunt:active_asteroids:not_covered:square_4:outside_footprint",
+        "square": 4
+      }
+    ],
+    "squares_covered": 0,
+    "squares_total": 4
+  },
+  "cuts": [],
+  "expected_count": null,
+  "hunt": "active_asteroids",
+  "hunt_version": "0.1.0",
+  "input_releases": [
+    "DECam",
+    "ZTF"
+  ],
+  "magnitude_limits": [],
+  "missing": [
+    "hunt:active_asteroids:not_covered:square_1:outside_footprint",
+    "hunt:active_asteroids:not_covered:square_2:outside_footprint",
+    "hunt:active_asteroids:not_covered:square_3:outside_footprint",
+    "hunt:active_asteroids:not_covered:square_4:outside_footprint",
+    "coverage.moc.fits: the hunt's state is not_covered, not done",
+    "selection.json: no calibration id was given",
+    "selection.json: no cut is recorded",
+    "selection.json: no expected count was given",
+    "selection.json: no magnitude limit is among the cuts",
+    "selection.json: no query was given",
+    "selection.json: no record of pending decisions was given",
+    "selection.json: no signal-to-noise limit is among the cuts",
+    "selection.json: the required quality flags were not given"
+  ],
+  "pending_decisions": {},
+  "published_selection_function": {
+    "applied": false,
+    "name": null
+  },
+  "queries": [],
+  "region": {
+    "dec": 2.0,
+    "height_deg": 3.0,
+    "ra": 150.0,
+    "width_deg": 3.0
+  },
+  "required_quality_flags": null,
+  "run_id": "run-20261117T080000-f1f1f1",
+  "schema": "hunt-selection/1",
+  "snr_limits": [],
+  "state": "not_covered",
+  "synthetic": true
+}

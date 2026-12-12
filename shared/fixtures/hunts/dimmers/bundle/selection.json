@@ -1,0 +1,62 @@
+{
+  "calibration_id": null,
+  "coverage": {
+    "max_depth": 14,
+    "moc": "coverage.moc.fits",
+    "not_covered": [],
+    "squares_covered": null,
+    "squares_total": null
+  },
+  "cuts": [
+    {
+      "adql": null,
+      "formula": "tmag lte 13",
+      "name": "tmag",
+      "op": "lte",
+      "release": null,
+      "source": "synthetic fixture: run record selection (hunt dimmers 0.1.0)",
+      "tag": "derived",
+      "tap_url": null,
+      "value": 13
+    }
+  ],
+  "expected_count": null,
+  "hunt": "dimmers",
+  "hunt_version": "0.1.0",
+  "input_releases": [
+    "TESS"
+  ],
+  "magnitude_limits": [
+    "tmag"
+  ],
+  "missing": [
+    "hunt:dimmers:gate_not_passed",
+    "selection.json: no ADQL was given for cut tmag",
+    "selection.json: no TAP URL was given for cut tmag",
+    "selection.json: no calibration id was given",
+    "selection.json: no expected count was given",
+    "selection.json: no query was given",
+    "selection.json: no record of pending decisions was given",
+    "selection.json: no release was given for cut tmag",
+    "selection.json: no signal-to-noise limit is among the cuts",
+    "selection.json: the required quality flags were not given"
+  ],
+  "pending_decisions": {},
+  "published_selection_function": {
+    "applied": false,
+    "name": null
+  },
+  "queries": [],
+  "region": {
+    "dec": 2.0,
+    "height_deg": 3.0,
+    "ra": 150.0,
+    "width_deg": 3.0
+  },
+  "required_quality_flags": null,
+  "run_id": "run-20261117T080000-f1f1f1",
+  "schema": "hunt-selection/1",
+  "snr_limits": [],
+  "state": "done",
+  "synthetic": true
+}

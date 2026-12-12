@@ -25,6 +25,8 @@ blob-report/
 # Generated data (baked textures, cached cutouts)
 /data/
 *.fits
+# The hunt bundle's sample coverage MOCs are committed fixtures (issue #247).
+!shared/fixtures/hunts/**/*.fits
 
 # OS / editor
 .DS_Store

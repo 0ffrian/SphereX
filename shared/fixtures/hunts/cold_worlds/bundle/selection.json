@@ -1,0 +1,80 @@
+{
+  "calibration_id": "cold-worlds-1.0.0-fixture",
+  "coverage": {
+    "max_depth": 14,
+    "moc": null,
+    "not_covered": [
+      {
+        "code": "hunt:cold_worlds:not_covered:patch:outside_footprint"
+      }
+    ],
+    "squares_covered": null,
+    "squares_total": null
+  },
+  "cuts": [
+    {
+      "adql": null,
+      "formula": "w1_w2 gte 1.5",
+      "name": "w1_w2",
+      "op": "gte",
+      "release": null,
+      "source": "synthetic fixture: run record selection (hunt cold_worlds 1.0.0)",
+      "tag": "derived",
+      "tap_url": null,
+      "value": 1.5
+    },
+    {
+      "adql": null,
+      "formula": "motion_mas_yr gte 50",
+      "name": "motion_mas_yr",
+      "op": "gte",
+      "release": null,
+      "source": "synthetic fixture: run record selection (hunt cold_worlds 1.0.0)",
+      "tag": "derived",
+      "tap_url": null,
+      "value": 50
+    }
+  ],
+  "expected_count": null,
+  "hunt": "cold_worlds",
+  "hunt_version": "1.0.0",
+  "input_releases": [
+    "CatWISE2020",
+    "SPHEREx QR3"
+  ],
+  "magnitude_limits": [],
+  "missing": [
+    "hunt:cold_worlds:not_covered:patch:outside_footprint",
+    "coverage.moc.fits: part of the patch was not covered and its shape is not known (hunt:cold_worlds:not_covered:patch:outside_footprint)",
+    "selection.json: no ADQL was given for cut motion_mas_yr",
+    "selection.json: no ADQL was given for cut w1_w2",
+    "selection.json: no TAP URL was given for cut motion_mas_yr",
+    "selection.json: no TAP URL was given for cut w1_w2",
+    "selection.json: no expected count was given",
+    "selection.json: no magnitude limit is among the cuts",
+    "selection.json: no query was given",
+    "selection.json: no record of pending decisions was given",
+    "selection.json: no release was given for cut motion_mas_yr",
+    "selection.json: no release was given for cut w1_w2",
+    "selection.json: no signal-to-noise limit is among the cuts",
+    "selection.json: the required quality flags were not given"
+  ],
+  "pending_decisions": {},
+  "published_selection_function": {
+    "applied": false,
+    "name": null
+  },
+  "queries": [],
+  "region": {
+    "dec": 2.0,
+    "height_deg": 3.0,
+    "ra": 150.0,
+    "width_deg": 3.0
+  },
+  "required_quality_flags": null,
+  "run_id": "run-20261117T080000-f1f1f1",
+  "schema": "hunt-selection/1",
+  "snr_limits": [],
+  "state": "done",
+  "synthetic": true
+}

@@ -1,0 +1,92 @@
+{
+  "calibration_id": "variables-1.0.0-fixture",
+  "coverage": {
+    "max_depth": 14,
+    "moc": "coverage.moc.fits",
+    "not_covered": [],
+    "squares_covered": null,
+    "squares_total": null
+  },
+  "cuts": [
+    {
+      "adql": null,
+      "formula": "r_mag between [13, 19.5]",
+      "name": "r_mag",
+      "op": "between",
+      "release": null,
+      "source": "synthetic fixture: run record selection (hunt variables 1.0.0)",
+      "tag": "derived",
+      "tap_url": null,
+      "value": [
+        13,
+        19.5
+      ]
+    },
+    {
+      "adql": null,
+      "formula": "n_epochs gte 40",
+      "name": "n_epochs",
+      "op": "gte",
+      "release": null,
+      "source": "synthetic fixture: run record selection (hunt variables 1.0.0)",
+      "tag": "derived",
+      "tap_url": null,
+      "value": 40
+    },
+    {
+      "adql": null,
+      "formula": "abs_b_deg gt 20",
+      "name": "abs_b_deg",
+      "op": "gt",
+      "release": null,
+      "source": "synthetic fixture: run record selection (hunt variables 1.0.0)",
+      "tag": "derived",
+      "tap_url": null,
+      "value": 20
+    }
+  ],
+  "expected_count": null,
+  "hunt": "variables",
+  "hunt_version": "1.0.0",
+  "input_releases": [
+    "TESS",
+    "ZTF DR24"
+  ],
+  "magnitude_limits": [
+    "r_mag"
+  ],
+  "missing": [
+    "selection.json: no ADQL was given for cut abs_b_deg",
+    "selection.json: no ADQL was given for cut n_epochs",
+    "selection.json: no ADQL was given for cut r_mag",
+    "selection.json: no TAP URL was given for cut abs_b_deg",
+    "selection.json: no TAP URL was given for cut n_epochs",
+    "selection.json: no TAP URL was given for cut r_mag",
+    "selection.json: no expected count was given",
+    "selection.json: no query was given",
+    "selection.json: no record of pending decisions was given",
+    "selection.json: no release was given for cut abs_b_deg",
+    "selection.json: no release was given for cut n_epochs",
+    "selection.json: no release was given for cut r_mag",
+    "selection.json: no signal-to-noise limit is among the cuts",
+    "selection.json: the required quality flags were not given"
+  ],
+  "pending_decisions": {},
+  "published_selection_function": {
+    "applied": false,
+    "name": null
+  },
+  "queries": [],
+  "region": {
+    "dec": 2.0,
+    "height_deg": 3.0,
+    "ra": 150.0,
+    "width_deg": 3.0
+  },
+  "required_quality_flags": null,
+  "run_id": "run-20261117T080000-f1f1f1",
+  "schema": "hunt-selection/1",
+  "snr_limits": [],
+  "state": "done",
+  "synthetic": true
+}

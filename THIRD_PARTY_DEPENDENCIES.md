@@ -1,6 +1,6 @@
 # Third-party dependencies and their licences
 
-Generated on 24 Nov 2026 from the lockfiles for issue #200; the Python section was regenerated on 10 Dec 2026 for issue #228, which added `gaiadr3-zeropoint` (nothing else changed). It lists every npm and Python package the project installs, with the licence its metadata declares. [NOTICE.md](NOTICE.md) summarises it and explains the flags. Do not edit it by hand: regenerate it when a lockfile changes.
+Generated on 24 Nov 2026 from the lockfiles for issue #200; the Python section was regenerated on 10 Dec 2026 for issue #228, which added `gaiadr3-zeropoint` (nothing else changed), and again on 12 Dec 2026 for issue #247, which added `mocpy` (nothing else changed; `colorama`, a dev package that installs only on Windows, stays unlisted). It lists every npm and Python package the project installs, with the licence its metadata declares. [NOTICE.md](NOTICE.md) summarises it and explains the flags. Do not edit it by hand: regenerate it when a lockfile changes.
 
 **How it was made**
 
@@ -276,7 +276,7 @@ Generated on 24 Nov 2026 from the lockfiles for issue #200; the Python section w
 | `zod@4.6.7` | MIT | dev | OSI-approved |
 | `zustand@5.0.16` | MIT | app | OSI-approved |
 
-## Python (`backend/`): 55 packages, 32 runtime
+## Python (`backend/`): 56 packages, 33 runtime
 
 | Package | Version | Licence | Scope | OSI |
 |---|---|---|---|---|
@@ -308,6 +308,7 @@ Generated on 24 Nov 2026 from the lockfiles for issue #200; the Python section w
 | `jsonschema-specifications` | 2025.9.1 | MIT | runtime | OSI-approved |
 | `librt` | 0.16.0 | MIT | dev | OSI-approved |
 | `MarkupSafe` | 3.0.4 | BSD-3-Clause | dev | OSI-approved |
+| `mocpy` | 0.21.0 | BSD License | runtime | OSI-approved |
 | `more-itertools` | 11.2.1 | MIT | dev | OSI-approved |
 | `mypy` | 2.4.0 | MIT | dev | OSI-approved |
 | `mypy_extensions` | 1.2.0 | MIT | dev | OSI-approved |
