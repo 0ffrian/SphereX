@@ -48,6 +48,10 @@ The 2026 NASA Space Apps terms (D-41) ask that every licence that applies to the
 
 These files hold reviewed values, each with its source named inside the file: `backend/assets/literature.toml` (a citation per value), `backend/assets/pm13_dwarf_teff.toml` (mean dwarf temperatures) and `backend/assets/reference_objects.toml` (the NASA Goddard Planetary Fact Sheets). Cite those sources when you use the values.
 
+These hold values or a method taken from a paper, in code (the two DOIs were checked against Crossref on 12 Dec 2026):
+
+- `backend/app/core/hunts/runaways/config.py` (H8): the Galaxy and solar-motion constants are fit A5 of Reid et al. 2019, ApJ 885, 131, DOI [10.3847/1538-4357/ab4a11](https://doi.org/10.3847/1538-4357/ab4a11) (Table 3 of [arXiv:1910.03357](https://arxiv.org/abs/1910.03357)). Selecting runaways on significance as well as speed follows Carretero-Castrillo, Ribó & Paredes 2023, A&A 679, A109, DOI [10.1051/0004-6361/202346613](https://doi.org/10.1051/0004-6361/202346613); the threshold of 3 on it is the project's own.
+
 ### Fonts
 
 | Font | Where | Licence |

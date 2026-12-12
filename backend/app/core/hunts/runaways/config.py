@@ -1,16 +1,18 @@
-"""H8 thresholds (A22.9.8 steps 1 and 2; issue #228). Every number the sample uses is named here, so
-the ADQL, the recorded cuts and the tests read one source. Changing any of them is a hunt version
-bump (A22.5 step 4): ``VERSION`` keys the cache and the calibration table.
+"""H8 thresholds (A22.9.8 steps 1 to 4; issues #228 and #229). Every number the sample, the speeds
+and the selection use is named here, so the ADQL, the recorded cuts and the tests read one source.
+Changing any of them is a hunt version bump (A22.5 step 4): ``VERSION`` keys the cache and the
+calibration table.
 
-Values marked ASSUMPTION are not fixed by the spec; the PR for issue #228 lists them for Atish.
+Values marked ASSUMPTION are not fixed by the spec; the PRs for issues #228 and #229 list them.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 HUNT_ID = "runaways"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 # A22.9.8 step 1, starting values.
 RUWE_MAX = 1.4
@@ -38,6 +40,42 @@ ROW_LIMIT_CRITERION = "row_limit"
 COUNT_MISMATCH_CRITERION = "count_mismatch"
 # A circle that holds the box, sent with it so the archive can use its sky index (Q-537 point 7).
 CIRCLE_MARGIN_DEG = 1e-4
+
+
+# --- speeds (A22.9.8 step 3; issue #229) ---------------------------------------------------------
+
+# km/s for 1 AU per Julian year (149 597 870.7 km / 31 557 600 s): 4.74 x mu (mas/yr) / parallax
+# (mas) is the speed across the sky.
+KM_S_PER_AU_YR = 4.740470463
+
+# Galactic rotation and the Sun's motion: Reid et al. 2019, ApJ 885, 131 (arXiv:1910.03357), fit
+# A5, the paper's adopted model (Table 3).
+R0_KPC = 8.15  # Sun to Galactic centre
+THETA0_KM_S = 236.0  # circular speed at the Sun
+SUN_U_KM_S = 10.6  # towards the Galactic centre
+SUN_V_KM_S = 10.7  # in the direction of rotation
+SUN_W_KM_S = 7.6  # towards the north Galactic pole
+# ASSUMPTION: the rotation curve is flat (THETA0_KM_S at every radius) and the Sun's height above
+# the plane is 0. The errors of the Galaxy constants and the correlations between Gaia's
+# astrometric quantities are not propagated.
+
+MC_DRAWS = 1000  # A22.9.8 step 3
+STREAM_TAG = 8  # keeps H8's random stream apart from other seeded code
+
+# --- selection (A22.9.8 step 4, "Two classes, kept apart", R-43) ---------------------------------
+
+RUNAWAY_2D_KM_S = 25.0  # peculiar speed across the sky, no radial velocity; strictly above
+RUNAWAY_3D_KM_S = 30.0  # full peculiar speed; strictly above
+# ASSUMPTION: R-43 asks for significance (speed / its error) but gives no number.
+SIGNIFICANCE_MIN = 3.0
+# ASSUMPTION: the spec says "upper main sequence" without limits. Absolute G (no extinction
+# correction) brighter than 1.0 and BP-RP bluer than 0.5.
+UPPER_MS_ABS_G_MAX = 1.0
+UPPER_MS_BP_RP_MAX = 0.5
+FAST_ROBUST_SIGMAS = 5.0  # A22.9.8 step 4
+MAD_TO_SIGMA = 1.4826  # median absolute deviation to standard deviation, for a normal spread
+# ASSUMPTION: below this many stars the patch's spread is not worth a threshold.
+FAST_MIN_STARS = 20
 
 
 @dataclass(frozen=True)
@@ -68,3 +106,23 @@ def cuts() -> tuple[Cut, ...]:
 def pending() -> dict[str, str]:
     """Choices the hunt has not made, for the selection function (A22.5) to state as such."""
     return {"bright_blue_error_factor": "not decided"}
+
+
+def selection_cuts() -> tuple[dict[str, Any], ...]:
+    """The speed and selection thresholds, for the selection function (A22.5)."""
+    named = {
+        "runaway_2d_km_s_above": RUNAWAY_2D_KM_S,
+        "runaway_3d_km_s_above": RUNAWAY_3D_KM_S,
+        "significance_min": SIGNIFICANCE_MIN,
+        "upper_ms_abs_g_below": UPPER_MS_ABS_G_MAX,
+        "upper_ms_bp_rp_below": UPPER_MS_BP_RP_MAX,
+        "fast_robust_sigmas_above": FAST_ROBUST_SIGMAS,
+        "fast_min_stars": float(FAST_MIN_STARS),
+        "monte_carlo_draws": float(MC_DRAWS),
+        "r0_kpc": R0_KPC,
+        "theta0_km_s": THETA0_KM_S,
+        "sun_u_km_s": SUN_U_KM_S,
+        "sun_v_km_s": SUN_V_KM_S,
+        "sun_w_km_s": SUN_W_KM_S,
+    }
+    return tuple({"name": k, "value": v} for k, v in named.items())

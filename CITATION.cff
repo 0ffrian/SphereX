@@ -83,6 +83,36 @@ references:
     year: 2021
     doi: "10.1051/0004-6361/202039653"
   - type: article
+    title: "Trigonometric Parallaxes of High-mass Star-forming Regions: Our View of the Milky Way"
+    authors:
+      - family-names: "Reid"
+        given-names: "M. J."
+      - family-names: "Menten"
+        given-names: "K. M."
+      - family-names: "Brunthaler"
+        given-names: "A."
+      - name: "et al."
+    journal: "The Astrophysical Journal"
+    volume: 885
+    issue: "2"
+    start: "131"
+    year: 2019
+    doi: "10.3847/1538-4357/ab4a11"
+  - type: article
+    title: "Galactic runaway O and Be stars found using Gaia DR3"
+    authors:
+      - family-names: "Carretero-Castrillo"
+        given-names: "M."
+      - family-names: "Ribó"
+        given-names: "M."
+      - family-names: "Paredes"
+        given-names: "J. M."
+    journal: "Astronomy & Astrophysics"
+    volume: 679
+    start: "A109"
+    year: 2023
+    doi: "10.1051/0004-6361/202346613"
+  - type: article
     title: "The Two Micron All Sky Survey (2MASS)"
     authors:
       - family-names: "Skrutskie"
