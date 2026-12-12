@@ -77,6 +77,7 @@
   - **Data, fixtures, images derived from archive data and third-party parts keep the terms of their source.** The project licence does not relicense them. The agent definitions imported from VoltAgent stay MIT.
   - **The third-party licence table** (data, fixtures, fonts and dependencies) comes with issue #200 (`CITATION.cff`, PR #211). #200 must land before the solution is resubmitted anywhere.
   - **GPL code is only ever an optional plugin the user installs**, never part of the code licensed here (the orbit fitter, R-37 in A22).
+  - **Amended by Q-537 (1) (Atish, 12 Dec 2026):** an **LGPL** package may be in the default install as an unmodified, pinned dependency (first case: `gaiadr3-zeropoint`).
   - Each contributor keeps the copyright in their own commits.
   - [NOTICE.md](../../NOTICE.md) lists which part falls under which terms.
 - **Why:** the repository had no licence. The version submitted to Space Apps (14–15 Nov 2026) is distributed by NASA under Apache 2.0, the terms' default when no OSI licence is named. From this PR on, the repository is under the terms above. Contributors keep their copyright, so both can stand. BSD-3-Clause is permissive and matches heliolinx (BSD-3), the linking route chosen in R-37. R-40's `CITATION.cff` needs the licence first.
