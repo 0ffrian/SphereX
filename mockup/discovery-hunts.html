@@ -110,6 +110,9 @@ section.block { display: grid; gap: 16px; scroll-margin-top: 16px; }
 .sx-live-steps li[data-state="done"] { color: var(--muted); }
 .sx-live-steps li[data-state="done"] b { color: var(--fg); }
 .sx-live-steps li[data-state="todo"] { color: var(--muted); opacity: .75; }
+.sx-live-steps li[data-state="failed"] { color: var(--muted); }
+.sx-live-steps li[data-state="failed"] .sx-live-n { color: #fca5a5; }
+li[data-state="failed"] > .sx-live-mk { border-color: #f87171; background: rgba(248, 113, 113, .12); }
 .sx-live-steps b { font-weight: 500; }
 .sx-live-n { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .sx-live-mk { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--line); position: relative; }
@@ -136,7 +139,7 @@ li[data-state="running"] > .sx-live-mk { border-color: var(--line); border-top-c
 .sx-scan-provtags > span { display: inline-flex; align-items: center; gap: 6px; }
 .sx-tagbadge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); background: var(--s3); border-radius: 4px; padding: 2px 6px; }
 .sx-tagbadge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--dot, var(--p-phys)); }
-.sx-seg { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(6.4rem, 1fr)); gap: 3px; padding: 3px; border-radius: 8px; background: var(--glass-inner); border: 1px solid var(--glass-inner-edge); }
+.sx-seg { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; border-radius: 8px; background: var(--glass-inner); border: 1px solid var(--glass-inner-edge); }
 .sx-seg button { min-height: 36px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 13.5px; font-weight: 500; padding: 4px 8px; line-height: 1.2; }
 .sx-seg button:hover { color: var(--fg); }
 .sx-seg button[aria-pressed="true"] { background: var(--ac); color: var(--on-ac); }
@@ -264,6 +267,34 @@ ul.plain b { color: var(--fg); font-weight: 500; }
 .arch table.cat tr.g td { color: var(--fg); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; padding-top: 16px; }
 .v { color: var(--warn); font-size: 12.5px; white-space: nowrap; }
 .fine { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+
+#export-dialog {
+  width: min(520px, calc(100% - 32px));
+  max-height: 80vh;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+  background: var(--s2);
+  color: var(--fg);
+}
+#export-dialog::backdrop { background: rgba(0,0,0,.65); }
+#export-dialog li { margin: 7px 0; }
+#close-export { margin-top: 12px; }
+
+#selection-dialog {
+  width: min(560px, calc(100% - 32px));
+  max-height: 80vh;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+  background: var(--s2);
+  color: var(--fg);
+}
+#selection-dialog::backdrop { background: rgba(0,0,0,.65); }
+#selection-dialog li { margin: 7px 0; }
+#close-selection { margin-top: 12px; }
 </style>
 </head>
 <body>
@@ -473,7 +504,9 @@ ul.plain b { color: var(--fg); font-weight: 500; }
             <li data-state="done"><span class="sx-live-mk"></span><span><b>Alerts in this patch</b> · 4 alerts (context)</span><span class="sx-live-n">done</span></li>
             <li data-state="done"><span class="sx-live-mk"></span><span><b>Runaway stars</b> · 4 known recovered (experimental)</span><span class="sx-live-n">done</span></li>
             <li data-state="done"><span class="sx-live-mk"></span><span><b>Infrared excess</b> · 3 measured</span><span class="sx-live-n">done</span></li>
+            <li data-state="failed"><span class="sx-live-mk"></span><span><b>Archive precovery check</b> · response incomplete</span><span class="sx-live-n">failed</span></li>
           </ul>
+          <div class="sx-live-alert" data-tone="warn"><b>Archive precovery check was not searched</b><span>The archive response ended before the query completed. Coverage is unknown; this is not a zero-result hunt. Other hunts remain available.</span></div>
           <div class="sx-live-alert"><b>Square 4 skipped</b><span>No two visits close in time there.</span></div>
           <div class="sx-live-alert" data-tone="warn"><b>ZTF light curves: 71% of the patch covered</b><span>The south is outside ZTF's reach; TESS and Rubin alerts cover it.</span></div>
           <div class="sx-live-btns">
@@ -606,6 +639,8 @@ ul.plain b { color: var(--fg); font-weight: 500; }
         <div class="sx-panel-body"><div class="sx-live">
           <div class="sx-seg" role="group" aria-label="Hunt" id="seg">
             <button type="button" data-hunt="var" aria-pressed="true">Variables<em>24</em></button>
+            <button type="button" data-hunt="zero" aria-pressed="false">Zero candidates<em>0</em></button>
+            <button type="button" data-hunt="failed" aria-pressed="false">Failed hunt<em>1</em></button>
             <button type="button" data-hunt="cold" aria-pressed="false">Cold<em>2</em></button>
             <button type="button" data-hunt="rocks" aria-pressed="false">Known rocks<em>12</em></button>
             <button type="button" data-hunt="change" aria-pressed="false">Alerts<em>4</em></button>
@@ -631,7 +666,24 @@ ul.plain b { color: var(--fg); font-weight: 500; }
               <div class="sx-kr"><b class="sx-kr-num">V12</b><span class="sx-kr-nm"><span>Pulsating star</span><small>2.6 hours · δ Scuti likely</small></span><span class="sx-scan-where">square 16</span></div>
               <div class="sx-kr"><b class="sx-kr-num">V15</b><span class="sx-kr-nm"><span>Unsure</span><small>irregular · needs your eye</small></span><span class="sx-scan-where">square 20</span></div>
             </div>
+            <button type="button" class="sx-btn-outline" id="view-selection">View selection function</button>
             <div class="rate"><span><b>Completeness at this S/N:</b> 0.90 (0.86 to 0.93)</span><span><b>False candidates:</b> about 2 to 3 per 1,000 stars (range of 2 controls)</span><span><b>Bundle:</b> table, selection function, calibration, methods text, citations</span></div>
+          </div>
+
+          <div class="sx-live" data-pane="zero" hidden>
+            <div class="sx-area-prov"><span><b>Done</b> · all configured checks completed</span><span>Coverage recorded for this sample</span></div>
+            <div class="sx-scan-totals"><div><b>0</b><span>candidates</span></div><div><b>Separate</b><span>known-object recoveries</span></div><div><b>Recorded</b><span>coverage</span></div></div>
+            <div class="sx-scan-provtags"><span><span class="sx-tagbadge" style="--dot:var(--p-meas)">Measured</span>Search results</span><span><span class="sx-tagbadge" style="--dot:var(--p-phys)">Recorded</span>Coverage and provenance</span></div>
+            <p class="sx-sub">No candidates in this sample.</p>
+            <div class="rate"><span><b>Result:</b> The configured search completed with zero candidates.</span><span><b>Known objects:</b> Recoveries are reported separately.</span><span><b>Coverage:</b> Retained in the result bundle; this is not a failed or uncovered hunt.</span></div>
+          </div>
+
+          <div class="sx-live" data-pane="failed" hidden>
+            <div class="sx-area-prov"><span><b>Incomplete</b> · archive precovery check</span><span>Coverage unknown</span></div>
+            <div class="sx-scan-totals"><div><b>1</b><span>failed check</span></div><div><b>Unknown</b><span>coverage</span></div><div><b>Not zero</b><span>candidate result</span></div></div>
+            <p class="sx-sub">Archive precovery check</p>
+            <div class="sx-live-alert" data-tone="warn"><b>Search did not complete</b><span>The archive response ended before the query finished. No conclusion can be drawn about whether candidates exist.</span></div>
+            <div class="rate"><span><b>Next step:</b> Retry the archive query when the service is available.</span><span><b>Other hunts:</b> Completed results remain available.</span><span><b>Coverage:</b> Marked unknown, not as zero.</span></div>
           </div>
 
           <div class="sx-live" data-pane="cold" hidden>
@@ -675,7 +727,7 @@ ul.plain b { color: var(--fg); font-weight: 500; }
 
           <div class="sx-live" data-pane="run" hidden>
             <div class="sx-area-prov"><span><b>Done</b> · Gaia DR3 · 31,000 stars with good distances · v0.3</span><span>Whole patch (MOC)</span></div>
-            <div class="sx-scan-totals"><div><b>–</b><span>candidates (experimental)</span></div><div><b>4</b><span>known runaways recovered</span></div><div><b>1</b><span>unsure</span></div></div>
+            <div class="sx-scan-totals"><div><b>4</b><span>known runaways recovered</span></div></div>
             <div class="sx-scan-provtags"><span><span class="sx-tagbadge" style="--dot:var(--p-meas)">Measured</span>Motion, parallax</span><span><span class="sx-tagbadge" style="--dot:var(--p-phys)">Estimated</span>Speed, origin</span></div>
             <p class="sx-sub">Recovery R1 · experimental: known objects only</p>
             <dl class="ev">
@@ -787,6 +839,54 @@ ul.plain b { color: var(--fg); font-weight: 500; }
 
 </div>
 
+
+<dialog id="export-dialog" aria-labelledby="export-title">
+  <h2 id="export-title">Export research bundle</h2>
+  <p>The export holds Measured and Estimated values, each tagged.</p>
+  <p><b>Included in this bundle:</b></p>
+  <ul>
+    <li>rows.vot</li>
+    <li>rows.ecsv</li>
+    <li>selection.json</li>
+    <li>coverage.moc.fits</li>
+    <li>calibration.json</li>
+    <li>method.md</li>
+    <li>provenance.json</li>
+    <li>cite.md</li>
+    <li>series/</li>
+    <li>images/</li>
+  </ul>
+  <button type="button" id="close-export">Close</button>
+
+</dialog>
+
+<dialog id="selection-dialog" aria-labelledby="selection-title">
+  <h2 id="selection-title">H1 · Selection function</h2>
+  <p><b>Sample definition</b></p>
+  <ul>
+    <li>High Galactic latitude: |b| &gt; 20° by default</li>
+    <li>Magnitude: r = 13–19.5 mag</li>
+    <li>At least 40 good epochs in g or r</li>
+  </ul>
+  <p><b>Input data</b></p>
+  <ul>
+    <li>ZTF DR24 light curves: g, r and i</li>
+    <li>TESS light curves where available</li>
+    <li>Gaia DR3 astrometry and variability tables</li>
+    <li>VSX, Chen et al. 2020 and ASAS-SN known lists</li>
+  </ul>
+  <p><b>Search and quality cuts</b></p>
+  <ul>
+    <li>Clean quality flags; reject unsuitable measurements</li>
+    <li>Variability: 5 robust standard deviations above the field median in either index</li>
+    <li>Period search: 0.04–500 days, or one third of the time span</li>
+    <li>Check daily, sidereal, lunar and yearly aliases</li>
+    <li>Confirm period using a second data set where available</li>
+  </ul>
+  <p>Completeness and purity must come from the hunt version's calibration controls; they are not inferred from these cuts.</p>
+  <button type="button" class="sx-btn-outline" id="close-selection">Close</button>
+</dialog>
+
 <script>
 (function () {
   const fit = (f) => { const s = f && f.querySelector('.stage'); if (s) s.style.setProperty('--k', f.clientWidth / 1440); };
@@ -839,6 +939,21 @@ ul.plain b { color: var(--fg); font-weight: 500; }
   }
   res.querySelectorAll('[data-hunt]').forEach((b) => b.addEventListener('click', () => show(b.dataset.hunt)));
   show('var');
+
+  // R-19: open the complete research export bundle.
+  const exportDialog = document.getElementById('export-dialog');
+  const exportButton = document.querySelector('.sx-live-btns button[title*="full research bundle"]');
+  exportButton.addEventListener('click', () => exportDialog.showModal());
+  document.getElementById('close-export').addEventListener('click', () => exportDialog.close());
+  document.querySelectorAll('.sx-kr-acts button').forEach((button) => {
+    if (button.textContent.trim() === 'Export') {
+      button.addEventListener('click', () => exportDialog.showModal());
+    }
+  });
+
+  const selectionDialog = document.getElementById('selection-dialog');
+  document.getElementById('view-selection').addEventListener('click', () => selectionDialog.showModal());
+  document.getElementById('close-selection').addEventListener('click', () => selectionDialog.close());
 
   // Charts (examples), drawn to scale with the app's colours.
   const NS = 'http://www.w3.org/2000/svg';
