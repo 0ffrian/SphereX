@@ -71,6 +71,7 @@ EXPECTED_WARNINGS = [
     "The flat rotation curve is unreliable near the Galactic centre.",
     "Speeds are biased upward when their significance is low.",
     "A noisy radial velocity can drop a star that passes the 2D cuts: with one, only 3D is cut.",
+    "Bright blue stars have no widened parallax error, so their significance may be too high.",
 ]
 
 

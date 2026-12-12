@@ -70,7 +70,8 @@ FIELD_TAGS: dict[str, str] = {
 }
 
 _GALAXY = (
-    "distance = 1/parallax; flat Galactic rotation curve and solar motion of Reid et al. 2019 "
+    "distance = 1/parallax (zero-point corrected, or published when the star is flagged "
+    "zero_point_not_applied); flat Galactic rotation curve and solar motion of Reid et al. 2019 "
     "fit A5; Sun in the plane"
 )
 _SPEED = f"{_GALAXY}; error = standard deviation of {config.MC_DRAWS} draws, no correlations"
@@ -78,7 +79,8 @@ _SPEED = f"{_GALAXY}; error = standard deviation of {config.MC_DRAWS} draws, no 
 FIELD_NOTES: dict[str, str] = {
     "parallax_corrected_mas": "parallax zero-point model of Lindegren et al. 2021",
     "flags": "rules applied to the measured values",
-    "basis": "3d when a radial velocity and its error exist, else 2d",
+    "basis": "3d when a radial velocity and its error exist, else 2d; the speed the candidate "
+    "test uses (fast stars are always picked on 2d)",
     "kind": f"upper main sequence without an extinction correction; {_SPEED}",
     "abs_g_mag": "G + 5 log10(parallax in mas) - 10; no extinction correction",
     "distance_kpc": "1/parallax",
@@ -109,6 +111,7 @@ WARNINGS: tuple[str, ...] = (
     "The flat rotation curve is unreliable near the Galactic centre.",
     "Speeds are biased upward when their significance is low.",
     "A noisy radial velocity can drop a star that passes the 2D cuts: with one, only 3D is cut.",
+    "Bright blue stars have no widened parallax error, so their significance may be too high.",
 )
 
 
