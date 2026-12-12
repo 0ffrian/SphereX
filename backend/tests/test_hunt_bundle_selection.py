@@ -319,6 +319,26 @@ def test_an_incomplete_sample_code_means_no_moc(criterion: str) -> None:
     _no_moc(run, "runaways", "incomplete")
 
 
+@pytest.mark.parametrize("criterion", ["row_limit", "count_mismatch"])
+def test_an_incomplete_code_in_the_run_blocks_the_moc_with_a_whole_sample(
+    criterion: str, tmp_path: Path
+) -> None:
+    sample, run = _sampled(tmp_path, Archive(REAL))
+    assert sample.missing == ()
+    code = codes.sample_limited("runaways", criterion)
+    _entry(run, "runaways")["missing"] = [code]
+    _no_moc(run, "runaways", code, sample=sample)
+
+
+def test_a_pixel_hunt_without_square_counts_never_gets_the_region() -> None:
+    run = _run_copy()
+    run["squares"][0]["state"] = "failed"
+    coverage = _entry(run, "asteroids")["coverage"]
+    del coverage["squares_total"]
+    del coverage["squares_covered"]
+    _no_moc(run, "asteroids", "does not count its squares")
+
+
 def test_a_stated_sample_limit_keeps_the_moc() -> None:
     run = _run_copy()
     _entry(run, "runaways")["missing"] = [codes.sample_limited("runaways", "r_below_18")]
@@ -412,6 +432,23 @@ def test_a_different_value_for_the_same_cut_is_refused(tmp_path: Path) -> None:
         build_selection_files(run, REGISTER, "runaways", sample=sample)
 
 
+@pytest.mark.parametrize(
+    "key,op,value",
+    [
+        ("ruwe", "gt", config.RUWE_MAX),
+        ("ruwe", "between", config.RUWE_MAX),
+        ("parallax_over_error", "lte", config.PARALLAX_OVER_ERROR_MIN),
+    ],
+)
+def test_a_cut_that_bounds_the_other_side_is_refused(
+    key: str, op: str, value: float, tmp_path: Path
+) -> None:
+    sample, run = _sampled(tmp_path, Archive(REAL))
+    _entry(run, "runaways")["selection"] = [{"key": key, "op": op, "value": value}]
+    with pytest.raises(BundleSelectionError, match="different sides"):
+        build_selection_files(run, REGISTER, "runaways", sample=sample)
+
+
 def test_a_row_limit_sample_lists_the_count_query_only(tmp_path: Path) -> None:
     sample, run = _sampled(tmp_path, Archive(REAL, count=config.ROW_LIMIT + 1))
     doc = _no_moc(run, "runaways", "incomplete", sample=sample)
@@ -429,6 +466,11 @@ def test_a_failed_archive_lists_no_query(tmp_path: Path) -> None:
     sample = build_sample(ctx, 83.8, -5.4, 0.1, 0.1)
     doc = _no_moc(_sample_inputs(sample), "runaways", "a service failed", sample=sample)
     assert doc["queries"] == [] and doc["expected_count"] is None
+    for cut in doc["cuts"]:
+        assert (
+            cut["source"] == f"synthetic fixture: H8 sample definition (runaways {config.VERSION})"
+        )
+        assert cut["adql"] and cut["tap_url"] is None
     assert "selection.json: no query was given" in doc["missing"]
 
 

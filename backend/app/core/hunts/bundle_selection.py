@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -39,8 +40,8 @@ SELECTION_FILE = "selection.json"
 MOC_FILE = "coverage.moc.fits"
 
 # ASSUMPTION (Q-539): the spec gives no depth. A depth-14 cell is about 13 arcsec across, small
-# against a square (1.6 deg); cells on an edge are kept or dropped whole, so the MOC can differ
-# from the box by about one cell along its edges.
+# against a square (1.6 deg). Every cell an edge touches is included, so the MOC can reach past the
+# box by up to one cell.
 MOC_MAX_DEPTH = 14
 
 # Which cut limits a magnitude, a signal-to-noise or a quality flag. An explicit table, never a
@@ -62,6 +63,19 @@ CUT_KINDS: Mapping[str, str] = {
 }
 # A run record's cut and a sample's cut are the same cut when the names match with these endings.
 _SAMPLE_ENDINGS = ("", "_min", "_max")
+# Which side of the value an operator bounds: a run record's words and the signs in an ADQL clause.
+_BOUNDS: Mapping[str, str] = {
+    "gt": "lower",
+    "gte": "lower",
+    ">": "lower",
+    ">=": "lower",
+    "lt": "upper",
+    "lte": "upper",
+    "<": "upper",
+    "<=": "upper",
+}
+# The hunts that work square by square (A22.9); their coverage must count the squares.
+_PIXEL_HUNTS = ("asteroids", "ir_excess", "active_asteroids", "slow_movers")
 # The sample_limited criteria that leave a sample incomplete; any other one is a stated limit on an
 # area that was searched.
 _INCOMPLETE_SAMPLE = (config.ROW_LIMIT_CRITERION, config.COUNT_MISMATCH_CRITERION)
@@ -125,11 +139,7 @@ def _gap(run: Mapping[str, Any], entry: Mapping[str, Any], sample: Sample | None
             return f"part of the patch was not covered and its shape is not known ({code})"
         if parsed.namespace == "archive":
             return f"a service failed, so what was searched is not known ({code})"
-        if (
-            sample is None
-            and parsed.namespace == "sample_limited"
-            and parsed.parts[0] in _INCOMPLETE_SAMPLE
-        ):
+        if parsed.namespace == "sample_limited" and parsed.parts[0] in _INCOMPLETE_SAMPLE:
             return f"the sample is incomplete ({code})"
     if sample is not None and sample.missing:
         return f"the sample is incomplete ({', '.join(sorted(sample.missing))})"
@@ -181,6 +191,8 @@ def searched_polygons(
         return [], reason
     if "squares_total" in entry["coverage"]:
         return _pixel_polygons(run, entry)
+    if hunt_id in _PIXEL_HUNTS:
+        return [], "the coverage of this pixel hunt does not count its squares"
     if entry["coverage"]["not_covered"]:
         return [], "part of the patch was not covered and the hunt counts no squares"
     region = _box(run["region"])
@@ -240,12 +252,24 @@ def _cut(
     }
 
 
-def _cuts(entry: Mapping[str, Any], sample: Sample | None, synthetic: bool) -> list[dict[str, Any]]:
-    """The sample's cuts, then the run record's cuts the sample does not hold."""
+def _same_bound(op: str, adql: str) -> bool:
+    """Whether a run record's operator bounds the same side as the sample's ADQL clause. An
+    operator that bounds no side (``eq``, ``between``) cannot be shown to be the same cut."""
+    sign = re.search(r"<>|<=|>=|<|>|=", adql)
+    bound = _BOUNDS.get(op)
+    return bound is not None and sign is not None and _BOUNDS.get(sign.group()) == bound
+
+
+def _cuts(
+    entry: Mapping[str, Any], sample: Sample | None, synthetic: bool, sent: bool
+) -> list[dict[str, Any]]:
+    """The sample's cuts, then the run record's cuts the sample does not hold. ``sent`` is whether
+    a query of the sample is known to have been sent."""
     prefix = "synthetic fixture: " if synthetic else ""
     from_sample: dict[str, dict[str, Any]] = {}
     if sample is not None:
-        source = f"{prefix}H8 sample query ({config.HUNT_ID} {sample.hunt_version})"
+        kind = "query" if sent else "definition"
+        source = f"{prefix}H8 sample {kind} ({config.HUNT_ID} {sample.hunt_version})"
         from_sample = {
             c["name"]: _cut(
                 c["name"],
@@ -268,6 +292,10 @@ def _cuts(entry: Mapping[str, Any], sample: Sample | None, synthetic: bool) -> l
         elif any(m["value"] != cut["value"] for m in matches):
             raise BundleSelectionError(
                 f"cut {key!r}: the run record and the sample have different values"
+            )
+        elif not all(_same_bound(cut["op"], m["adql"] or "") for m in matches):
+            raise BundleSelectionError(
+                f"cut {key!r}: the run record and the sample bound different sides"
             )
     return out
 
@@ -322,8 +350,8 @@ def build_selection(
         raise BundleSelectionError(f"hunt {hunt_id!r} is not in the register")
     synthetic = _is_synthetic(run, registered)
     releases = sorted({str(r) for r in registered["releases"]})
-    cuts = _cuts(entry, sample, synthetic)
     queries = _queries(sample)
+    cuts = _cuts(entry, sample, synthetic, bool(queries))
     kinds = {c["name"]: CUT_KINDS.get(c["name"]) for c in cuts}
     magnitude = sorted(n for n, k in kinds.items() if k == "magnitude")
     snr = sorted(n for n, k in kinds.items() if k == "snr")

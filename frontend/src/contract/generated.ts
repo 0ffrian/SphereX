@@ -2364,7 +2364,7 @@ export interface HuntSelectionFile {
   missing: string[];
 }
 /**
- * One cut. `adql` is the exact clause sent to the archive when there is one; a rule applied to measured values is tagged derived, with its `formula`.
+ * One cut. `adql` is its ADQL clause, or null when none was given: the exact clause sent when `queries` lists a query, otherwise the clause the hunt defines, not known to have been sent. A rule applied to measured values is tagged derived, with its `formula`.
  */
 export interface HuntSelectionFileCut {
   name: string;
