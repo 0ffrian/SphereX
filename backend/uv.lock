@@ -410,6 +410,49 @@ wheels = [
 ]
 
 [[package]]
+name = "mocpy"
+version = "0.21.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "astropy" },
+    { name = "numpy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/fe/23/4523d90476357ed289e6e64428b8610f09d1c3863533214c98224b4abb22/mocpy-0.21.0.tar.gz", hash = "sha256:4e89785c36aedd075fed2f5b909a26e0b72505603809eb56e654cbf1951191ed", size = 113537, upload-time = "2026-10-27T09:07:15.419Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a1/d8/fbeb87c065b1a29bad92bb6d72c371d632e0b42306b88b93381a6c413ba6/mocpy-0.21.0-cp310-abi3-macosx_10_12_x86_64.whl", hash = "sha256:9106b98ee193d4bda158677d84f2a6735acb5bd05789e754639d78ec87f652ad", size = 1185764, upload-time = "2026-10-27T09:06:38.351Z" },
+    { url = "https://files.pythonhosted.org/packages/c7/71/50167578552b3f9ab1cefb0ef141db2b629ceeb3fda2724eaf4010fcdd91/mocpy-0.21.0-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:7261e9d521fa621bc0342b33c83336eb8a38d1a2a6ee8d1d39533a9ac41869d7", size = 1157019, upload-time = "2026-10-27T09:06:39.83Z" },
+    { url = "https://files.pythonhosted.org/packages/85/4a/b96e6d0a9b4fbf6816636bea7a30e89367c323c0a93f4cc2dba7d79b41e6/mocpy-0.21.0-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:48d5290daa926dde2dfa0364a3750a86131a496f2a7dd88cc46245eded41463f", size = 1187570, upload-time = "2026-10-27T09:06:40.895Z" },
+    { url = "https://files.pythonhosted.org/packages/29/ae/5dd6f11d457826b60a88ff5252d25000ac7843dc64ef529117eef0d8ead7/mocpy-0.21.0-cp310-abi3-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:7f6904a0fa063853c894474a8bb9058b7475e1dc8a1e8b35d08a49ea8bde0bac", size = 1278936, upload-time = "2026-10-27T09:06:42.021Z" },
+    { url = "https://files.pythonhosted.org/packages/af/87/31fcb32ab1b43e1045cbd46aa9e7026e8750af78a7260c6364b4741a9c7d/mocpy-0.21.0-cp310-abi3-manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:24b1765f2fa3d6142e22be57e1482dd1cced1f015520cc6c34b60d1fd9998c35", size = 1464441, upload-time = "2026-10-27T09:06:43.481Z" },
+    { url = "https://files.pythonhosted.org/packages/40/c7/411944bde45bd29ef00d6941f7a07896e23de31aa8e6045bda2baa3085fd/mocpy-0.21.0-cp310-abi3-manylinux_2_17_ppc64le.manylinux2014_ppc64le.whl", hash = "sha256:371ebc6d58fca2420455a25031d974002bd391e6385ab106f59a3f447924a29b", size = 1469411, upload-time = "2026-10-27T09:06:44.702Z" },
+    { url = "https://files.pythonhosted.org/packages/c4/37/7686ffd7a79c431bfe9423c0cf87b6daaaff6c3026c2f4260b4a19710c1c/mocpy-0.21.0-cp310-abi3-manylinux_2_17_s390x.manylinux2014_s390x.whl", hash = "sha256:9d1050cf1e54f89395d609e336012539d1f0a52731243641a8a9283ed64289f8", size = 1313182, upload-time = "2026-10-27T09:06:45.9Z" },
+    { url = "https://files.pythonhosted.org/packages/a5/fa/fd42d6041d74817771f5928e9d141c462980c360131c58522041196e6984/mocpy-0.21.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:28430b6f1dff09be00b3c15e95ab46e4a00547b3834cdc789caf9218eba9fb30", size = 1289138, upload-time = "2026-10-27T09:06:47.184Z" },
+    { url = "https://files.pythonhosted.org/packages/10/60/3ffa2241e257e705d7b7d9b9b6325dff4201591827abb90767372c9085ce/mocpy-0.21.0-cp310-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:a42b56330f7f5b9c3288f3d3aa7b33fb99acf240d721b1443e54b48cdc9d6a1f", size = 1363646, upload-time = "2026-10-27T09:06:48.303Z" },
+    { url = "https://files.pythonhosted.org/packages/0f/bb/2b61009e9359c755ecc660f6b17f99c62a535c65cd7da848937498f03212/mocpy-0.21.0-cp310-abi3-musllinux_1_2_armv7l.whl", hash = "sha256:b8dd75ff8403db70c190e4453d18dede208a26fdccfb246683d6a8a396e9c519", size = 1553915, upload-time = "2026-10-27T09:06:49.411Z" },
+    { url = "https://files.pythonhosted.org/packages/ab/7e/5de9f4a7250d5ee217ec4f7b5f8835e25c1810051275186bd254dd4dfbeb/mocpy-0.21.0-cp310-abi3-musllinux_1_2_i686.whl", hash = "sha256:091bf0ff1e70447f252d6bb8d3982b9dbb485d173bd69b3727597ea3dac20bdd", size = 1611504, upload-time = "2026-10-27T09:06:50.827Z" },
+    { url = "https://files.pythonhosted.org/packages/e6/42/c47ee087f44b43edb3e9577eb4d460b744bcc1ab98dd7591003d814d94a1/mocpy-0.21.0-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:f7041f0e6954962d650816012531c6aff0ed8c25611d9fab95f0eb74354871e8", size = 1472081, upload-time = "2026-10-27T09:06:51.86Z" },
+    { url = "https://files.pythonhosted.org/packages/57/48/f853bb99d72e49e02770caee414c8226d5611de27baa3d6b241e04768cac/mocpy-0.21.0-cp310-abi3-pyemscripten_2026_0_wasm32.whl", hash = "sha256:843e24ec84dfc6b083c8ce4df78df1919ab421ab7780188ed4d6f0ea0f459505", size = 670529, upload-time = "2026-10-27T09:06:53.073Z" },
+    { url = "https://files.pythonhosted.org/packages/bd/0a/90f288546b2edb8c7c99e5c36ed4459e25016434ba588fe5fcf5d58fba4d/mocpy-0.21.0-cp310-abi3-win32.whl", hash = "sha256:11472fcf948653ce119032a5f357d31460789a2be1da9a1e6fca84f09c4393da", size = 1181018, upload-time = "2026-10-27T09:06:54.086Z" },
+    { url = "https://files.pythonhosted.org/packages/2c/76/a33ecf6c9b5ac43013fcad584fc3a27508e3f9bf8ecec78ad4791543bf47/mocpy-0.21.0-cp310-abi3-win_amd64.whl", hash = "sha256:655b4b43660de59e1671226c74df7bf35c7902e05b8980591e0af1620357056e", size = 1209827, upload-time = "2026-10-27T09:06:55.363Z" },
+    { url = "https://files.pythonhosted.org/packages/95/70/1be69ba99bf0951f461a7de7f648fd14f80860865c34f8eaa2fb47b7a24a/mocpy-0.21.0-cp310-abi3-win_arm64.whl", hash = "sha256:7a0ebec1694c286c35a6f82074b9cb97f076995fc3cdcfba59e07200b98103be", size = 1128943, upload-time = "2026-10-27T09:06:56.682Z" },
+    { url = "https://files.pythonhosted.org/packages/9f/b7/6d25af1dfe27ad73d37a4668c0d86d4a60f1938f282eea706fe913ced480/mocpy-0.21.0-cp315-abi3.abi3t-macosx_10_12_x86_64.whl", hash = "sha256:d1d83219145bb5016dc8f1d8d8a2fb6f6ed4e5e519851466a7e7ab06da300c26", size = 1199917, upload-time = "2026-10-27T09:06:57.65Z" },
+    { url = "https://files.pythonhosted.org/packages/3e/4f/8b2e9e541ab45c1e1af57343f26406b2cedf87c6a158b71f94f66602523e/mocpy-0.21.0-cp315-abi3.abi3t-macosx_11_0_arm64.whl", hash = "sha256:127ead26d5425d47a572032059098dd32db6a9f0e1ddc097dc0e84713d9a833d", size = 1153161, upload-time = "2026-10-27T09:06:58.766Z" },
+    { url = "https://files.pythonhosted.org/packages/91/83/5cccd52ae07341fd6fada5202951c06e0ff6a2ba85d9fb73ca26bafabbf3/mocpy-0.21.0-cp315-abi3.abi3t-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:cf11d89832f0e2529ff8fe8796ab8dcb328e077401f2a1be1bc2116592ea4fd5", size = 1182877, upload-time = "2026-10-27T09:06:59.877Z" },
+    { url = "https://files.pythonhosted.org/packages/c7/50/909377e800c247dc4afbe5621cff706529dbd911d772981248b5b7422d57/mocpy-0.21.0-cp315-abi3.abi3t-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:1dcad60871b9cc3df9685c208ac8dbbf558863ae4c61a3d483a70f74660b6025", size = 1281681, upload-time = "2026-10-27T09:07:00.966Z" },
+    { url = "https://files.pythonhosted.org/packages/2f/70/9cc8264f0dbc9086eeb7fe2e4325f51630700a6709ed1d52532aba77731f/mocpy-0.21.0-cp315-abi3.abi3t-manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:88ab69e871ce083dae2004eafa0ebcbd5766e092bab3811e5ed30a9346eab9b3", size = 1456232, upload-time = "2026-10-27T09:07:02.138Z" },
+    { url = "https://files.pythonhosted.org/packages/83/a5/c16a21cc3867a4ceb2684fc1ac090749415c56f6cdb0831462d9e597f7b0/mocpy-0.21.0-cp315-abi3.abi3t-manylinux_2_17_ppc64le.manylinux2014_ppc64le.whl", hash = "sha256:afca3bb19836b1b783872c322c742f6d5e58b05193a803763f1447b71bb64e7b", size = 1455138, upload-time = "2026-10-27T09:07:03.272Z" },
+    { url = "https://files.pythonhosted.org/packages/70/59/0338cb507c0f8e994fd1ac2de5e32d09fadd1e5701505dd5fd568ebabd59/mocpy-0.21.0-cp315-abi3.abi3t-manylinux_2_17_s390x.manylinux2014_s390x.whl", hash = "sha256:da2adf36b9817ad1b05fdf2122636ef5a65a361f4af090a07f6a381b7c2a6a56", size = 1306943, upload-time = "2026-10-27T09:07:04.288Z" },
+    { url = "https://files.pythonhosted.org/packages/75/84/904d0086ceb73eb626bac09347221ceec0fb2958fd9e5dce02b54d7fc3f2/mocpy-0.21.0-cp315-abi3.abi3t-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:64e0889357d110e699f914e6767695dd419e2818fdfba44adee3307a415bd0a4", size = 1285572, upload-time = "2026-10-27T09:07:05.777Z" },
+    { url = "https://files.pythonhosted.org/packages/c6/17/69d1ea135959c8e0a6ecfd8a3bba4782a67f1b1669cfc14c6b8d10920770/mocpy-0.21.0-cp315-abi3.abi3t-musllinux_1_2_aarch64.whl", hash = "sha256:32b5141bf0eaa6f101dec29dea2b579c1ec75cf7b984441dc23312435bcad43e", size = 1358954, upload-time = "2026-10-27T09:07:06.879Z" },
+    { url = "https://files.pythonhosted.org/packages/e9/22/6b415f2e425217e0e1c4ead32ffef3a13d7e996387e6f616026a0d8c3382/mocpy-0.21.0-cp315-abi3.abi3t-musllinux_1_2_armv7l.whl", hash = "sha256:c565b2f4051518dff58ad2027e9eda5ed8c2a8a182b5db6aee362e1b73052b6c", size = 1557295, upload-time = "2026-10-27T09:07:07.86Z" },
+    { url = "https://files.pythonhosted.org/packages/26/82/92f3b51e31d0b3c8ae7ea79c4f3e46e6f6563228f6469fb655de406a1b0d/mocpy-0.21.0-cp315-abi3.abi3t-musllinux_1_2_i686.whl", hash = "sha256:e549887d00434336e370a46076815cb9de0ef82199ebd55bd3b56da9074110fa", size = 1603053, upload-time = "2026-10-27T09:07:09.14Z" },
+    { url = "https://files.pythonhosted.org/packages/62/a9/0d6b938f19b9b98b1f9dd2c3240b052b4068339ea3c0d6dd9be086e7b84b/mocpy-0.21.0-cp315-abi3.abi3t-musllinux_1_2_x86_64.whl", hash = "sha256:f1116195d0f509e40f8c039b1fc20ac9b3d6a621869b7c7ed3085fd375d2ed55", size = 1467861, upload-time = "2026-10-27T09:07:10.352Z" },
+    { url = "https://files.pythonhosted.org/packages/bc/68/12c8ce81e220e7dc872b0ae28342f71cca84fdd672dd9348a83680f52204/mocpy-0.21.0-cp315-abi3.abi3t-win32.whl", hash = "sha256:e36738961d108e360d38e3c8e1d1225ba4dc8883d23b4123320d793b0be84736", size = 1176803, upload-time = "2026-10-27T09:07:11.697Z" },
+    { url = "https://files.pythonhosted.org/packages/7a/02/f13ce3c0b07e9ab619bac283132a488f09033074ecd73a02c3933e6f9af9/mocpy-0.21.0-cp315-abi3.abi3t-win_amd64.whl", hash = "sha256:503a669bd71aa001b7679d829dd8cda4b44884c92ed51aed80a83738b591e5a1", size = 1205457, upload-time = "2026-10-27T09:07:12.706Z" },
+    { url = "https://files.pythonhosted.org/packages/2c/e8/4121169ecfa83c13cd309ea62aca5125d4a69359fc18a7616e55fc75f5ef/mocpy-0.21.0-cp315-abi3.abi3t-win_arm64.whl", hash = "sha256:d1ecf42465b5cb5ac8f3957303d12e1e210f0abe0c62d3d7116805f7a43f4f54", size = 1127030, upload-time = "2026-10-27T09:07:14.41Z" },
+]
+
+[[package]]
 name = "more-itertools"
 version = "11.2.1"
 source = { registry = "https://pypi.org/simple" }
@@ -767,6 +810,7 @@ dependencies = [
     { name = "gaiadr3-zeropoint" },
     { name = "httpx" },
     { name = "jsonschema" },
+    { name = "mocpy" },
     { name = "numpy" },
     { name = "pillow" },
     { name = "pydantic" },
@@ -792,6 +836,7 @@ requires-dist = [
     { name = "gaiadr3-zeropoint", specifier = "==0.1.0" },
     { name = "httpx", specifier = "==0.28.1" },
     { name = "jsonschema", specifier = "==4.26.0" },
+    { name = "mocpy", specifier = "==0.21.0" },
     { name = "numpy", specifier = "==2.5.4" },
     { name = "pillow", specifier = "==13.0.0" },
     { name = "pydantic", specifier = "==2.14.1" },
