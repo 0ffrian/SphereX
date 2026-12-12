@@ -229,6 +229,18 @@ def test_moc_leaves_out_the_square_that_was_not_covered(tmp_path: Path) -> None:
     assert _doc(files)["coverage"]["squares_covered"] == 3
 
 
+@pytest.mark.parametrize("only", ["not_covered", "missing"])
+def test_either_source_alone_leaves_the_square_out(only: str, tmp_path: Path) -> None:
+    run = _uncover(_run_copy(), "asteroids", 1)
+    entry = _entry(run, "asteroids")
+    if only == "not_covered":
+        entry["missing"] = []
+    else:
+        entry["coverage"]["not_covered"] = []
+    moc = _moc(build_selection_files(run, REGISTER, "asteroids"), tmp_path)
+    assert not _inside(moc, 150.75, 2.75)
+
+
 def test_a_catalogue_moc_is_the_region_not_the_padded_squares(tmp_path: Path) -> None:
     files = build_selection_files(RUN, REGISTER, "runaways")
     assert files[MOC_FILE] == write_moc_bytes([box_corners(**RUN["region"])])
