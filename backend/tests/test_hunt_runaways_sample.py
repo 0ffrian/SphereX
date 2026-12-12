@@ -2,7 +2,8 @@
 
 No network: a mock transport answers the count and the sample queries. The three rows in ``REAL``
 are real IRSA rows from a live sample of a 0.5 deg box at 83.8, -5.4 in Orion (10 Dec 2026), each
-one passing all three cuts. Every other row is made up to reach an edge case and is marked as such.
+one passing the cuts of the query it came from. Every other row is made up to reach an edge case and
+is marked as such.
 """
 
 from __future__ import annotations
@@ -38,6 +39,7 @@ DEFAULTS: dict[str, str] = {
     "pmdec": "-1.0",
     "pmdec_error": "0.1",
     "ruwe": "1.0",
+    "astrometric_excess_noise": "0.1",
     "astrometric_excess_noise_sig": "0.5",
     "phot_g_mean_mag": "15.0",
     "bp_rp": "1.0",
@@ -49,7 +51,8 @@ DEFAULTS: dict[str, str] = {
     "astrometric_params_solved": "31",
 }
 
-# Real IRSA rows, as the live query answered them (all three cuts applied in the query).
+# Real IRSA rows, as the live query answered them. ``astrometric_excess_noise`` was fetched by
+# source_id on 12 Dec 2026 (ESA's gaiadr3.gaia_source gives the same values to IRSA's rounding).
 REAL = [
     {  # 5-parameter solution, nu_eff in range: the zero-point is computed
         "source_id": "3017251054139986560",
@@ -63,6 +66,7 @@ REAL = [
         "pmdec": "0.962",
         "pmdec_error": "0.030",
         "ruwe": "1.074",
+        "astrometric_excess_noise": "0.090",
         "astrometric_excess_noise_sig": "1.1222",
         "phot_g_mean_mag": "15.723380",
         "bp_rp": "2.690523",
@@ -85,6 +89,7 @@ REAL = [
         "pmdec": "-1.147",
         "pmdec_error": "0.107",
         "ruwe": "0.963",
+        "astrometric_excess_noise": "0.321",
         "astrometric_excess_noise_sig": "1.3890",
         "phot_g_mean_mag": "17.844366",
         "bp_rp": "2.973742",
@@ -107,6 +112,7 @@ REAL = [
         "pmdec": "11.598",
         "pmdec_error": "0.123",
         "ruwe": "0.986",
+        "astrometric_excess_noise": "0.053",
         "astrometric_excess_noise_sig": "0.0276",
         "phot_g_mean_mag": "18.226740",
         "bp_rp": "2.261244",
@@ -223,8 +229,19 @@ def test_the_adql_holds_every_cut_and_a_count_comes_first(tmp_path: Path) -> Non
     assert {c["name"]: c["value"] for c in s.cuts} == {
         "ruwe_max": 1.4,
         "parallax_over_error_min": 10.0,
-        "astrometric_excess_noise_sig_max": 2.0,
     }
+    for q in archive.queries:
+        assert "excess_noise" not in q.split(" WHERE ")[1]
+
+
+def test_excess_noise_is_carried_on_the_row_and_is_not_a_cut(tmp_path: Path) -> None:
+    row = {"astrometric_excess_noise": "0.8", "astrometric_excess_noise_sig": "250.0"}
+    archive = Archive([row])
+    (star,) = run(tmp_path, archive).stars
+    assert "astrometric_excess_noise, astrometric_excess_noise_sig" in archive.queries[1]
+    assert (star.excess_noise_mas, star.excess_noise_sig) == (0.8, 250.0)
+    assert star.to_dict()["excess_noise_mas"] == {"value": 0.8, "tag": "measured"}
+    assert star.to_dict()["excess_noise_sig"] == {"value": 250.0, "tag": "measured"}
 
 
 def test_the_circle_goes_to_the_esa_table_only() -> None:
@@ -326,6 +343,7 @@ def test_zero_point_is_applied_per_row_in_order(tmp_path: Path) -> None:
 def test_real_rows_are_corrected_where_the_library_covers_them(tmp_path: Path) -> None:
     five, six_out, six_in = run(tmp_path, Archive(REAL)).stars
     assert [s.source_id for s in (five, six_out, six_in)] == [r["source_id"] for r in REAL]
+    assert [s.excess_noise_mas for s in (five, six_out, six_in)] == [0.090, 0.321, 0.053]
     for covered in (five, six_in):
         assert covered.zero_point_mas is not None and math.isfinite(covered.zero_point_mas)
         assert covered.flags == ()

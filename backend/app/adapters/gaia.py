@@ -325,6 +325,7 @@ SAMPLE_COLUMNS = (
     "pmdec",
     "pmdec_error",
     "ruwe",
+    "astrometric_excess_noise",
     "astrometric_excess_noise_sig",
     "phot_g_mean_mag",
     "bp_rp",
@@ -338,7 +339,7 @@ SAMPLE_COLUMNS = (
     "astrometric_params_solved",
 )
 # Bump when SAMPLE_COLUMNS or the query shape changes, so an older cached body is never read.
-SAMPLE_COLS_TAG = "h8-2"
+SAMPLE_COLS_TAG = "h8-3"
 COUNT_COLUMNS = ("n",)
 # A circle as (ra, dec, radius_deg), holding the polygon.
 Circle = tuple[float, float, float]
@@ -359,6 +360,7 @@ class GaiaSampleStar:
     pmdec_mas_yr: float | None
     pmdec_error_mas_yr: float | None
     ruwe: float | None
+    excess_noise_mas: float | None
     excess_noise_sig: float | None
     g_mag: float | None
     bp_rp: float | None
@@ -388,6 +390,7 @@ def parse_sample(body: bytes) -> list[GaiaSampleStar]:
                 pmdec_mas_yr=tap.opt_float(r["pmdec"]),
                 pmdec_error_mas_yr=tap.opt_float(r["pmdec_error"]),
                 ruwe=tap.opt_float(r["ruwe"]),
+                excess_noise_mas=tap.opt_float(r["astrometric_excess_noise"]),
                 excess_noise_sig=tap.opt_float(r["astrometric_excess_noise_sig"]),
                 g_mag=tap.opt_float(r["phot_g_mean_mag"]),
                 bp_rp=tap.opt_float(r["bp_rp"]),

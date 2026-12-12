@@ -874,7 +874,7 @@ Removed by R-7. Euclid DR1 (12 Nov 2026) shipped 15,072 high-confidence candidat
 
 | # | Step | Method | Starting values |
 |---|---|---|---|
-| 1 | Quality | Good astrometry only | RUWE below 1.4; parallax better than 10% (this removes most OB stars beyond about 1 kpc, stated in the selection function); no excess astrometric noise; cuts in the query (R-6) |
+| 1 | Quality | Good astrometry only | RUWE below 1.4; parallax better than 10% (this removes most OB stars beyond about 1 kpc, stated in the selection function); no excess astrometric noise, for which RUWE below 1.4 stands (the noise and its significance stay on each row, [Q-537](../decisions/discovery-hunts.md#q-537-points) (2)); cuts in the query (R-6) |
 | 2 | Correct | Gaia's parallax zero-point correction (Lindegren et al. 2021), valid for G 6 to 21 within its colour range; it leaves residuals for bright blue stars (G < 11 to 13), exactly the OB targets, which get a flag and a widened error; Bayesian distances rather than 1/parallax | n/a |
 | 3 | Speed | Peculiar speed across the sky after removing Galactic rotation and the Sun's motion, with errors by Monte Carlo | 1,000 draws |
 | 4 | Select | Young, massive stars above the classical runaway limit; any star far outside the local spread | 25 km/s in 2D (no radial velocity) or 30 km/s in 3D, stored with the hunt version; above 5 robust standard deviations of the patch for fast stars |
@@ -882,7 +882,7 @@ Removed by R-7. Euclid DR1 (12 Nov 2026) shipped 15,072 high-confidence candidat
 | 6 | Origin | Closest approach to each cluster of Hunt & Reffert 2023 (about 7,200; moved back along its own orbit), to the Galactic plane, the Galactic centre and the Large Magellanic Cloud | a cluster is a candidate origin when the star passes within its radius in a stated share of draws |
 | 7 | No radial velocity? | Trace back over a grid of assumed speeds along the line of sight and report the range for which an origin holds: a prediction a spectrum can test | −500 to +500 km/s |
 
-**Status (issue #229):** steps 3 and 4 are built (`backend/app/core/hunts/runaways/speed.py` and `select.py`; not yet called by a run), with distance still 1/parallax; choices in [Q-538](../decisions/discovery-hunts.md). Steps 5 to 7 are not built.
+**Status (issue #229):** steps 3 and 4 are built (`backend/app/core/hunts/runaways/speed.py` and `select.py`; not yet called by a run). Step 2 is only partly built: the zero-point correction and the bright-blue flag, with no widened error and with distance still 1/parallax; choices in [Q-538](../decisions/discovery-hunts.md). Steps 5 to 7 are not built.
 
 **Vetting.** Bad astrometry from an unseen companion (RUWE); crowded fields; spurious radial velocities; a "young" star that is a reddened old one (extinction).
 

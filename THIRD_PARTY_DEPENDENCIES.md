@@ -293,7 +293,7 @@ Generated on 24 Nov 2026 from the lockfiles for issue #200; the Python section w
 | `click` | 8.5.0 | BSD-3-Clause | runtime | OSI-approved |
 | `datamodel-code-generator` | 0.89.0 | MIT | dev | OSI-approved |
 | `fastapi` | 0.161.1 | MIT | runtime | OSI-approved |
-| `gaiadr3-zeropoint` | 0.1.0 | GNU Lesser General Public License v3 or later (LGPLv3+) | runtime | OSI-approved; **weak copyleft (LGPL)**: D-41 covers GPL only, so whether it may stay in the default install is pending Q-537 (1) |
+| `gaiadr3-zeropoint` | 0.1.0 | GNU Lesser General Public License v3 or later (LGPLv3+) | runtime | OSI-approved; **weak copyleft (LGPL)**: allowed in the default install as an unmodified, pinned dependency (Q-537 (1), amending D-41) |
 | `genson` | 1.4.0 | MIT License | dev | OSI-approved |
 | `h11` | 0.16.0 | MIT License | runtime | OSI-approved |
 | `httpcore` | 1.0.9 | BSD-3-Clause | runtime | OSI-approved |

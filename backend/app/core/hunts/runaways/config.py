@@ -17,10 +17,8 @@ VERSION = "0.2.0"
 # A22.9.8 step 1, starting values.
 RUWE_MAX = 1.4
 PARALLAX_OVER_ERROR_MIN = 10.0  # parallax better than 10 %; removes most OB stars beyond ~1 kpc
-# ASSUMPTION: the spec says "no excess astrometric noise" without a number. Gaia's own
-# significance of the excess noise (``astrometric_excess_noise_sig``) is 2 or less when the
-# excess is not significant (Gaia DR3 datamodel).
-EXCESS_NOISE_SIG_MAX = 2.0
+# The spec's "no excess astrometric noise" is RUWE_MAX (Q-537 (2)): a cut on Gaia's excess-noise
+# significance removed bright stars as a class. The noise and its significance stay on each row.
 
 # A22.9.8 step 2. The correction leaves residuals for bright blue stars (G < 11 to 13).
 BRIGHT_G_MAX = 13.0
@@ -94,11 +92,6 @@ def cuts() -> tuple[Cut, ...]:
             "parallax_over_error_min",
             PARALLAX_OVER_ERROR_MIN,
             f"parallax_over_error > {PARALLAX_OVER_ERROR_MIN}",
-        ),
-        Cut(
-            "astrometric_excess_noise_sig_max",
-            EXCESS_NOISE_SIG_MAX,
-            f"astrometric_excess_noise_sig <= {EXCESS_NOISE_SIG_MAX}",
         ),
     )
 

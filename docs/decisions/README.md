@@ -557,6 +557,6 @@ Every entry, in ID order. Status is shortened; the row in the topic file is auth
 | Q-534 | Calibration table and route shapes the spec does not state | Open (built) | [discovery-hunts](discovery-hunts.md) |
 | Q-535 | Hunt picker choices the spec does not state (issue #225) | Open (built) | [discovery-hunts](discovery-hunts.md) |
 | Q-536 | Bundle files provenance.json, method.md and cite.md: shapes the spec does not state | Open (built) | [discovery-hunts](discovery-hunts.md) |
-| Q-537 | H8 sample choices the spec does not state (issue #228) | Decided (Atish, 12 Dec 2026); point 2 not built | [discovery-hunts](discovery-hunts.md) |
-| Q-538 | H8 speed and selection choices the spec does not state (issue #229) | Decided (Atish, 12 Dec 2026); point 6 not built | [discovery-hunts](discovery-hunts.md) |
+| Q-537 | H8 sample choices the spec does not state (issue #228) | Decided (Atish, 12 Dec 2026; built) | [discovery-hunts](discovery-hunts.md) |
+| Q-538 | H8 speed and selection choices the spec does not state (issue #229) | Decided (Atish, 12 Dec 2026; built) | [discovery-hunts](discovery-hunts.md) |
 | B-01 to B-04 | Post-event backlog | Backlog | [scope-process](scope-process.md#post-event-backlog) |

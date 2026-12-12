@@ -1,8 +1,10 @@
 """H8 step 4 (A22.9.8, "Two classes, kept apart"; R-43; issue #229): runaway candidates and fast
 stars.
 
-A runaway **candidate** is an upper-main-sequence star whose peculiar speed is above the limit (2D
-without a radial velocity, 3D with one) **and** is significant (speed / error). A **fast star** is
+A runaway **candidate** is an upper-main-sequence star whose peculiar speed is above the limit
+**and** is significant (speed / error), by the 2D cuts or, with a radial velocity, by the 3D cuts.
+The 2D speed is a lower bound on the 3D one, so a noisy radial velocity does not remove a star
+(Q-538 (6)); such a row is flagged ``passed_2d_failed_3d``. A **fast star** is
 any other star whose 2D peculiar speed stands far above the patch's own spread; most are ordinary
 halo stars. Neither is a finding: the trace-back and the controls come later (HN-6).
 
@@ -48,6 +50,8 @@ FIELD_TAGS: dict[str, str] = {
     "pmdec_mas_yr": "measured",
     "pmdec_error_mas_yr": "measured",
     "ruwe": "measured",
+    "excess_noise_mas": "measured",
+    "excess_noise_sig": "measured",
     "g_mag": "measured",
     "bp_rp": "measured",
     "rv_km_s": "measured",
@@ -67,6 +71,7 @@ FIELD_TAGS: dict[str, str] = {
     "peculiar_3d_km_s": _MODEL,
     "peculiar_3d_error_km_s": _MODEL,
     "significance_3d": _MODEL,
+    "passed_2d_failed_3d": _MODEL,
 }
 
 _GALAXY = (
@@ -79,9 +84,11 @@ _SPEED = f"{_GALAXY}; error = standard deviation of {config.MC_DRAWS} draws, no 
 FIELD_NOTES: dict[str, str] = {
     "parallax_corrected_mas": "parallax zero-point model of Lindegren et al. 2021",
     "flags": "rules applied to the measured values",
-    "basis": "3d when a radial velocity and its error exist, else 2d; the speed the candidate "
-    "test uses (fast stars are always picked on 2d)",
-    "kind": f"upper main sequence without an extinction correction; {_SPEED}",
+    "basis": "3d when a radial velocity and its error exist, else 2d; a 3d star is a candidate "
+    "by the 2D cuts or the 3D cuts (fast stars are always picked on 2d)",
+    "kind": "runaway_candidate: upper main sequence (no extinction correction) above the speed "
+    "and significance cuts; fast_star: any other star whose 2D peculiar speed is above the "
+    f"patch's own threshold; {_SPEED}",
     "abs_g_mag": "G + 5 log10(parallax in mas) - 10; no extinction correction",
     "distance_kpc": "1/parallax",
     "distance_lo_kpc": "16th percentile of 1/drawn parallax",
@@ -96,6 +103,9 @@ FIELD_NOTES: dict[str, str] = {
     "peculiar_3d_km_s": _GALAXY,
     "peculiar_3d_error_km_s": _SPEED,
     "significance_3d": _SPEED,
+    "passed_2d_failed_3d": (
+        f"passes the 2D speed and significance cuts, fails the 3D ones; {_SPEED}"
+    ),
     "fast_threshold_km_s": (
         f"median + {config.FAST_ROBUST_SIGMAS} * {config.MAD_TO_SIGMA} * median absolute "
         f"deviation of the patch's 2D peculiar speeds; {_GALAXY}"
@@ -103,14 +113,15 @@ FIELD_NOTES: dict[str, str] = {
 }
 
 WARNINGS: tuple[str, ...] = (
-    "The excess-noise cut removes most bright stars.",
     "The parallax cut removes distant OB stars.",
     "Blue horizontal-branch halo stars can pass as runaway candidates.",
-    "No extinction correction: a reddened young star can be left out.",
+    "No extinction correction: the magnitude and colour box also excludes reddened OB stars "
+    "near the plane, where most runaways are.",
     "Radial velocities of hot stars are not vetted.",
     "The flat rotation curve is unreliable near the Galactic centre.",
     "Speeds are biased upward when their significance is low.",
-    "A noisy radial velocity can drop a star that passes the 2D cuts: with one, only 3D is cut.",
+    "A star marked passed_2d_failed_3d passes the 2D cuts only: with its radial velocity, the "
+    "3D speed fails them.",
     "Bright blue stars have no widened parallax error, so their significance may be too high.",
 )
 
@@ -130,12 +141,14 @@ class Row:
     pmdec_mas_yr: float | None
     pmdec_error_mas_yr: float | None
     ruwe: float | None
+    excess_noise_mas: float | None
+    excess_noise_sig: float | None
     g_mag: float | None
     bp_rp: float | None
     rv_km_s: float | None
     rv_error_km_s: float | None
     flags: tuple[str, ...]
-    basis: str  # "2d" or "3d": the speed the candidate test uses
+    basis: str  # "2d" or "3d" (a radial velocity exists, so the 3D speed does too)
     needs: str | None  # ``NEEDS_SPECTROSCOPY`` on every 2D row
     abs_g_mag: float | None
     distance_kpc: float
@@ -149,6 +162,7 @@ class Row:
     peculiar_3d_km_s: float | None
     peculiar_3d_error_km_s: float | None
     significance_3d: float | None
+    passed_2d_failed_3d: bool
 
     def to_dict(self) -> dict[str, Any]:
         """Every value with its tag (A22.8.1)."""
@@ -175,7 +189,7 @@ class Selection:
     n_with_speed: int
     no_speed: dict[str, int]  # reason -> stars without a speed
     n_without_colour: int  # with a speed but no G or BP-RP: cannot be a candidate
-    n_passed_2d_failed_3d: int  # upper main sequence, passes the 2D cuts, fails the 3D ones
+    n_passed_2d_failed_3d: int  # candidates that pass the 2D cuts and fail the 3D ones
     fast_threshold_km_s: float | None  # ``model_dependent``, as the speeds it comes from
     fast_unavailable: str | None  # why there is no fast list
     candidates: tuple[Row, ...]
@@ -241,6 +255,12 @@ def _row(kind: str, star: SampleStar, speed: StarSpeed) -> Row:
     sig_3d = None
     if speed.peculiar_3d_km_s is not None and speed.peculiar_3d_error_km_s is not None:
         sig_3d = speed.peculiar_3d_km_s / speed.peculiar_3d_error_km_s
+    failed_3d_only = (
+        speed.peculiar_3d_km_s is not None
+        and speed.peculiar_3d_error_km_s is not None
+        and not passes_runaway_cuts(speed.peculiar_3d_km_s, speed.peculiar_3d_error_km_s, "3d")
+        and passes_runaway_cuts(speed.peculiar_2d_km_s, speed.peculiar_2d_error_km_s, "2d")
+    )
     copied = (
         "source_id",
         "ra",
@@ -254,6 +274,8 @@ def _row(kind: str, star: SampleStar, speed: StarSpeed) -> Row:
         "pmdec_mas_yr",
         "pmdec_error_mas_yr",
         "ruwe",
+        "excess_noise_mas",
+        "excess_noise_sig",
         "g_mag",
         "bp_rp",
         "rv_km_s",
@@ -267,6 +289,7 @@ def _row(kind: str, star: SampleStar, speed: StarSpeed) -> Row:
         abs_g_mag=absolute_g(star.g_mag, parallax),
         significance_2d=speed.peculiar_2d_km_s / speed.peculiar_2d_error_km_s,
         significance_3d=sig_3d,
+        passed_2d_failed_3d=failed_3d_only,
         **{name: getattr(star, name) for name in copied},
         **asdict(speed),
     )
@@ -298,21 +321,15 @@ def select_runaways(sample: Sample, seed: int) -> Selection:
         row = _row(KIND_CANDIDATE, star, speed)
         if row.abs_g_mag is None or row.bp_rp is None:
             without_colour += 1
-        if row.basis == "3d":
-            assert speed.peculiar_3d_km_s is not None and speed.peculiar_3d_error_km_s is not None
-            value, error = speed.peculiar_3d_km_s, speed.peculiar_3d_error_km_s
-        else:
-            value, error = speed.peculiar_2d_km_s, speed.peculiar_2d_error_km_s
-        upper = is_upper_main_sequence(row.abs_g_mag, row.bp_rp)
-        passes = passes_runaway_cuts(value, error, row.basis)
-        if (
-            upper
-            and not passes
-            and row.basis == "3d"
-            and passes_runaway_cuts(speed.peculiar_2d_km_s, speed.peculiar_2d_error_km_s, "2d")
-        ):
-            passed_2d_failed_3d += 1
-        if upper and passes:
+        passes = passes_runaway_cuts(
+            speed.peculiar_2d_km_s, speed.peculiar_2d_error_km_s, "2d"
+        ) or (
+            speed.peculiar_3d_km_s is not None
+            and speed.peculiar_3d_error_km_s is not None
+            and passes_runaway_cuts(speed.peculiar_3d_km_s, speed.peculiar_3d_error_km_s, "3d")
+        )
+        if is_upper_main_sequence(row.abs_g_mag, row.bp_rp) and passes:
+            passed_2d_failed_3d += row.passed_2d_failed_3d
             candidates.append(row)
         elif threshold is not None and speed.peculiar_2d_km_s > threshold:
             fast.append(replace(row, kind=KIND_FAST))

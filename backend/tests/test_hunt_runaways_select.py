@@ -41,6 +41,8 @@ EXPECTED_TAGS = {
     "pmdec_mas_yr": "measured",
     "pmdec_error_mas_yr": "measured",
     "ruwe": "measured",
+    "excess_noise_mas": "measured",
+    "excess_noise_sig": "measured",
     "g_mag": "measured",
     "bp_rp": "measured",
     "rv_km_s": "measured",
@@ -61,16 +63,18 @@ EXPECTED_TAGS = {
     "peculiar_3d_km_s": "model_dependent",
     "peculiar_3d_error_km_s": "model_dependent",
     "significance_3d": "model_dependent",
+    "passed_2d_failed_3d": "model_dependent",
 }
 EXPECTED_WARNINGS = [
-    "The excess-noise cut removes most bright stars.",
     "The parallax cut removes distant OB stars.",
     "Blue horizontal-branch halo stars can pass as runaway candidates.",
-    "No extinction correction: a reddened young star can be left out.",
+    "No extinction correction: the magnitude and colour box also excludes reddened OB stars "
+    "near the plane, where most runaways are.",
     "Radial velocities of hot stars are not vetted.",
     "The flat rotation curve is unreliable near the Galactic centre.",
     "Speeds are biased upward when their significance is low.",
-    "A noisy radial velocity can drop a star that passes the 2D cuts: with one, only 3D is cut.",
+    "A star marked passed_2d_failed_3d passes the 2D cuts only: with its radial velocity, the "
+    "3D speed fails them.",
     "Bright blue stars have no widened parallax error, so their significance may be too high.",
 ]
 
@@ -177,31 +181,46 @@ def test_2d_and_3d_candidates_and_the_spectroscopy_note() -> None:
         assert sig is not None and sig >= config.SIGNIFICANCE_MIN
 
 
-def test_a_large_radial_velocity_error_fails_the_3d_significance() -> None:
+def test_a_star_that_passes_2d_and_fails_3d_is_a_candidate_with_the_flag() -> None:
     star = young("1", 60.0, rv_excess=20.0, rv_error_km_s=200.0)
-    assert select_runaways(sample_of(star), 1).candidates == ()
+    (row,) = select_runaways(sample_of(star), 1).candidates
+    assert row.basis == "3d" and row.needs is None and row.passed_2d_failed_3d
+    assert row.significance_3d is not None and row.significance_3d < config.SIGNIFICANCE_MIN
+    assert row.significance_2d >= config.SIGNIFICANCE_MIN
+    assert row.to_dict()["passed_2d_failed_3d"] == {"value": True, "tag": "model_dependent"}
 
 
-def test_stars_that_pass_in_2d_and_fail_in_3d_are_counted() -> None:
+def test_a_star_that_fails_2d_and_3d_is_not_a_candidate() -> None:
+    star = young("1", 20.0, rv_excess=20.0, rv_error_km_s=200.0)
+    out = select_runaways(sample_of(star), 1)
+    assert out.candidates == () and out.n_passed_2d_failed_3d == 0 and out.n_with_speed == 1
+
+
+def test_candidates_that_pass_only_in_2d_are_flagged_and_counted() -> None:
     noisy: dict[str, Any] = {"rv_excess": 0.0, "rv_error_km_s": 200.0}
     out = select_runaways(
         sample_of(
-            young("1", 60.0, **noisy),  # counted
-            young("2", 60.0),  # 2D candidate
-            young("3", 60.0, rv_excess=80.0),  # 3D candidate
-            young("4", 20.0, **noisy),  # fails in 2D too
+            young("1", 60.0, **noisy),  # 2D only: flagged and counted
+            young("2", 60.0),  # 2D candidate, no radial velocity
+            young("3", 60.0, rv_excess=80.0),  # passes both
+            young("4", 20.0, **noisy),  # fails both
             young("5", 60.0, g_mag=15.0, **noisy),  # not upper main sequence
         ),
         seed=1,
     )
-    assert sorted(ids(out.candidates)) == ["2", "3"]
+    assert sorted(ids(out.candidates)) == ["1", "2", "3"]
+    assert {r.source_id: r.passed_2d_failed_3d for r in out.candidates} == {
+        "1": True,
+        "2": False,
+        "3": False,
+    }
     assert out.n_passed_2d_failed_3d == 1
     assert json.loads(out.to_json())["n_passed_2d_failed_3d"] == 1
-    assert any("noisy radial velocity" in w for w in out.warnings)
+    assert any("passed_2d_failed_3d" in w for w in out.warnings)
 
 
 @pytest.mark.parametrize("speed_3d,passes", [(29.0, False), (31.0, True)])
-def test_a_star_with_a_radial_velocity_is_judged_with_the_3d_limit(
+def test_a_star_below_the_2d_limit_is_judged_with_the_3d_limit(
     speed_3d: float, passes: bool
 ) -> None:
     star = young("1", 20.0, rv_excess=(speed_3d**2 - 20.0**2) ** 0.5)

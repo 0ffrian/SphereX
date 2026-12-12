@@ -43,6 +43,8 @@ def make_star(**kw: Any) -> SampleStar:
         "pmdec_mas_yr": 0.0,
         "pmdec_error_mas_yr": 0.02,
         "ruwe": 1.0,
+        "excess_noise_mas": 0.1,
+        "excess_noise_sig": 0.5,
         "g_mag": 10.0,
         "bp_rp": 0.0,
         "rv_km_s": None,
