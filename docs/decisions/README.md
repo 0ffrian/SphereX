@@ -100,7 +100,7 @@ Every entry, in ID order. Status is shortened; the row in the topic file is auth
 | D-38 | Design language: Graphite, Inter, tight radii, Animate UI | Accepted (Moon); amended by Q-418 (matte glass on floating surfaces) | [shell-surfaces](shell-surfaces.md#d-38-design-language-graphite-inter-tight-radii-animate-ui) |
 | D-39 | Haptics cut; the audio moves to frontend/src/sound | Accepted (Atish, 12 Nov 2026) | [sound-ambience](sound-ambience.md#d-39-haptics-cut-the-audio-moves-to-frontendsrcsound) |
 | D-40 | Issue #93: engine speed, seeded patterns, physics corrections and new card fields | Decided (Atish, 11 Nov 2026); built except Q-361; Q-346 built by Q-385; performance waves Q-381 to Q-387 | [rendering-engines-tuning](rendering-engines-tuning.md#d-40-issue-93-engine-speed-seeded-patterns-physics-corrections-and-new-card-fields-decided-by-atish-11-nov-2026) |
-| D-41 | Project licence: BSD-3-Clause for code and mock-ups, CC-BY-4.0 for docs; data and third-party parts keep their terms (their licence table comes with #200); GPL only as an optional plugin the user installs | Decided (Atish, 24 Nov 2026, PR #212); Space Apps terms checked 24 Nov 2026 | [scope-process](scope-process.md#d-41-project-licence) |
+| D-41 | Project licence: BSD-3-Clause for code and mock-ups, CC-BY-4.0 for docs; data and third-party parts keep their terms (their licence table comes with #200); GPL only as an optional plugin the user installs; LGPL allowed as an unmodified dependency (Q-537 (1), 12 Dec 2026) | Decided (Atish, 24 Nov 2026, PR #212); Space Apps terms checked 24 Nov 2026 | [scope-process](scope-process.md#d-41-project-licence) |
 | D-42 | `dev` is the development branch: all work branches off `dev` and merges back into it by PR; `main` is frozen at `b7b4a1d6` and `dev` is the default branch | Decided (Atish, 20 Nov 2026); GitHub settings to apply | [scope-process](scope-process.md#d-42-dev-is-the-development-branch-main-is-frozen) |
 | D-43 | Release milestones R0, R1a, R1b, R2, DR4 and Maintenance (R1a is three GitHub milestones; Later is unscheduled) replace M1 to M5; difficulty by label; Atish assigns tickets | Decided (Atish, 20 Nov 2026) | [scope-process](scope-process.md#d-43-release-milestones-replace-m1-to-m5) |
 | Q-01 | Backend framework | Answered: D-15 | [data-sources](data-sources.md) |
@@ -557,6 +557,6 @@ Every entry, in ID order. Status is shortened; the row in the topic file is auth
 | Q-534 | Calibration table and route shapes the spec does not state | Open (built) | [discovery-hunts](discovery-hunts.md) |
 | Q-535 | Hunt picker choices the spec does not state (issue #225) | Open (built) | [discovery-hunts](discovery-hunts.md) |
 | Q-536 | Bundle files provenance.json, method.md and cite.md: shapes the spec does not state | Open (built) | [discovery-hunts](discovery-hunts.md) |
-| Q-537 | H8 sample choices the spec does not state (issue #228) | Open (built) | [discovery-hunts](discovery-hunts.md) |
-| Q-538 | H8 speed and selection choices the spec does not state (issue #229) | Open (built) | [discovery-hunts](discovery-hunts.md) |
+| Q-537 | H8 sample choices the spec does not state (issue #228) | Decided (Atish, 12 Dec 2026); point 2 not built | [discovery-hunts](discovery-hunts.md) |
+| Q-538 | H8 speed and selection choices the spec does not state (issue #229) | Decided (Atish, 12 Dec 2026); point 6 not built | [discovery-hunts](discovery-hunts.md) |
 | B-01 to B-04 | Post-event backlog | Backlog | [scope-process](scope-process.md#post-event-backlog) |

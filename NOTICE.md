@@ -64,7 +64,7 @@ These hold values or a method taken from a paper, in code (the two DOIs were che
 
 [THIRD_PARTY_DEPENDENCIES.md](THIRD_PARTY_DEPENDENCIES.md) lists every npm package (263, of which 17 ship in the app) and every Python package (55, of which 32 are runtime) with its declared licence, and says how it was generated. Almost all are MIT, Apache-2.0, BSD, ISC or MPL-2.0.
 
-One runtime dependency is under the **LGPL**: `gaiadr3-zeropoint` 0.1.0 (LGPL-3.0-or-later, `backend/pyproject.toml`), the Gaia DR3 parallax zero-point of the H8 hunt. D-41 covers GPL only, so whether an LGPL package may stay in the default install is **pending Q-537 (1)**, Atish's decision. If it may not, only `zero_points()` in `backend/app/core/hunts/runaways/sample.py` changes.
+One runtime dependency is under the **LGPL**: `gaiadr3-zeropoint` 0.1.0 (LGPL-3.0-or-later, `backend/pyproject.toml`), the Gaia DR3 parallax zero-point of the H8 hunt. Atish allowed it in the default install as an unmodified, pinned dependency (Q-537 (1), 12 Dec 2026, amending D-41).
 
 ### Flagged: licences that are not OSI-approved
 
