@@ -1,0 +1,310 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "hunt-selection.schema.json",
+  "title": "HuntSelectionFile",
+  "description": "selection.json of a hunt's export bundle (A22.7.5, issue #247): the selection function of one hunt in one run. Every key is always present; what is not known is null or empty and has its own line in `missing`. Shape choices in Q-539.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run_id",
+    "hunt",
+    "hunt_version",
+    "state",
+    "synthetic",
+    "region",
+    "input_releases",
+    "cuts",
+    "queries",
+    "expected_count",
+    "magnitude_limits",
+    "snr_limits",
+    "required_quality_flags",
+    "calibration_id",
+    "published_selection_function",
+    "coverage",
+    "pending_decisions",
+    "missing"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "hunt-selection/1"
+    },
+    "run_id": {
+      "$ref": "run.schema.json#/definitions/RunId"
+    },
+    "hunt": {
+      "$ref": "hunt-register.schema.json#/definitions/HuntId"
+    },
+    "hunt_version": {
+      "$ref": "hunt-row.schema.json#/definitions/HuntVersion"
+    },
+    "state": {
+      "$ref": "hunt-rows.schema.json#/definitions/HuntState"
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "region": {
+      "$ref": "run.schema.json#/definitions/RunRegion"
+    },
+    "input_releases": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "cuts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/HuntSelectionFileCut"
+      }
+    },
+    "queries": {
+      "type": "array",
+      "description": "Only the queries known to have been sent.",
+      "items": {
+        "$ref": "#/definitions/HuntSelectionQuery"
+      }
+    },
+    "expected_count": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "magnitude_limits": {
+      "type": "array",
+      "description": "Names of the cuts that limit a magnitude.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "snr_limits": {
+      "type": "array",
+      "description": "Names of the cuts that limit a signal-to-noise.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required_quality_flags": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "calibration_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "published_selection_function": {
+      "$ref": "#/definitions/HuntSelectionPublished"
+    },
+    "coverage": {
+      "$ref": "#/definitions/HuntSelectionArea"
+    },
+    "pending_decisions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "missing": {
+      "type": "array",
+      "description": "Hunt codes (A22.7.4) and `<file>: <reason>` lines.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "definitions": {
+    "HuntSelectionFileCut": {
+      "title": "HuntSelectionFileCut",
+      "description": "One cut. `adql` is its ADQL clause, or null when none was given: the exact clause sent when `queries` lists a query, otherwise the clause the hunt defines, not known to have been sent. A rule applied to measured values is tagged derived, with its `formula`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "op",
+        "value",
+        "adql",
+        "tap_url",
+        "release",
+        "tag",
+        "formula",
+        "source"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "op": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "value": {
+          "$ref": "hunt-rows.schema.json#/definitions/HuntCutValue"
+        },
+        "adql": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "tap_url": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "release": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "tag": {
+          "type": "string",
+          "const": "derived"
+        },
+        "formula": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "HuntSelectionQuery": {
+      "title": "HuntSelectionQuery",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "adql",
+        "tap_url",
+        "table",
+        "fetched_at"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["count", "sample"]
+        },
+        "adql": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tap_url": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "table": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "fetched_at": {
+          "type": ["string", "null"],
+          "minLength": 1
+        }
+      }
+    },
+    "HuntSelectionArea": {
+      "title": "HuntSelectionArea",
+      "description": "The area searched. `moc` is the file beside this one, or null when no honest MOC can be written. The square counts are null for a catalogue hunt, which reports the whole patch (Q-497).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "moc",
+        "max_depth",
+        "squares_covered",
+        "squares_total",
+        "not_covered"
+      ],
+      "properties": {
+        "moc": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "coverage.moc.fits"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_depth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 29
+        },
+        "squares_covered": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "squares_total": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "not_covered": {
+          "type": "array",
+          "items": {
+            "$ref": "hunt-rows.schema.json#/definitions/HuntNotCovered"
+          }
+        }
+      }
+    },
+    "HuntSelectionPublished": {
+      "title": "HuntSelectionPublished",
+      "description": "Whether a published selection function (for example GaiaUnlimited) was applied.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["applied", "name"],
+      "properties": {
+        "applied": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": ["string", "null"],
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

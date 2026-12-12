@@ -695,6 +695,7 @@ export interface ContractSchemas {
   huntRow: HuntRow;
   huntRows: HuntRows;
   huntCalibration: HuntCalibration;
+  huntSelection: HuntSelectionFile;
 }
 /**
  * What is known about one object (R3.2). Served by GET /v1/objects/{id}/card (D-16). Single source of the contract (D-18).
@@ -2323,6 +2324,82 @@ export interface HuntCalibrationMethod {
 export interface HuntCalibrationProvenance {
   tag: 'model_dependent';
   assumption: string;
+}
+/**
+ * selection.json of a hunt's export bundle (A22.7.5, issue #247): the selection function of one hunt in one run. Every key is always present; what is not known is null or empty and has its own line in `missing`. Shape choices in Q-539.
+ */
+export interface HuntSelectionFile {
+  schema: 'hunt-selection/1';
+  run_id: RunId;
+  hunt: HuntId;
+  hunt_version: HuntVersion;
+  state: HuntState;
+  synthetic: boolean;
+  region: RunRegion;
+  input_releases: string[];
+  cuts: HuntSelectionFileCut[];
+  /**
+   * Only the queries known to have been sent.
+   */
+  queries: HuntSelectionQuery[];
+  expected_count: number | null;
+  /**
+   * Names of the cuts that limit a magnitude.
+   */
+  magnitude_limits: string[];
+  /**
+   * Names of the cuts that limit a signal-to-noise.
+   */
+  snr_limits: string[];
+  required_quality_flags: string[] | null;
+  calibration_id: string | null;
+  published_selection_function: HuntSelectionPublished;
+  coverage: HuntSelectionArea;
+  pending_decisions: {
+    [k: string]: string;
+  };
+  /**
+   * Hunt codes (A22.7.4) and `<file>: <reason>` lines.
+   */
+  missing: string[];
+}
+/**
+ * One cut. `adql` is its ADQL clause, or null when none was given: the exact clause sent when `queries` lists a query, otherwise the clause the hunt defines, not known to have been sent. A rule applied to measured values is tagged derived, with its `formula`.
+ */
+export interface HuntSelectionFileCut {
+  name: string;
+  op: string | null;
+  value: HuntCutValue;
+  adql: string | null;
+  tap_url: string | null;
+  release: string | null;
+  tag: 'derived';
+  formula: string;
+  source: string;
+}
+export interface HuntSelectionQuery {
+  kind: 'count' | 'sample';
+  adql: string;
+  tap_url: string | null;
+  table: string | null;
+  fetched_at: string | null;
+}
+/**
+ * Whether a published selection function (for example GaiaUnlimited) was applied.
+ */
+export interface HuntSelectionPublished {
+  applied: boolean;
+  name: string | null;
+}
+/**
+ * The area searched. `moc` is the file beside this one, or null when no honest MOC can be written. The square counts are null for a catalogue hunt, which reports the whole patch (Q-497).
+ */
+export interface HuntSelectionArea {
+  moc: 'coverage.moc.fits' | null;
+  max_depth: number;
+  squares_covered: number | null;
+  squares_total: number | null;
+  not_covered: HuntNotCovered[];
 }
 
 export const TAGS: readonly Tag[] = [

@@ -1,0 +1,60 @@
+{
+  "calibration_id": null,
+  "coverage": {
+    "max_depth": 14,
+    "moc": "coverage.moc.fits",
+    "not_covered": [],
+    "squares_covered": 4,
+    "squares_total": 4
+  },
+  "cuts": [
+    {
+      "adql": null,
+      "formula": "visits gte 2",
+      "name": "visits",
+      "op": "gte",
+      "release": null,
+      "source": "synthetic fixture: run record selection (hunt asteroids 1.0.0)",
+      "tag": "derived",
+      "tap_url": null,
+      "value": 2
+    }
+  ],
+  "expected_count": null,
+  "hunt": "asteroids",
+  "hunt_version": "1.0.0",
+  "input_releases": [
+    "SPHEREx QR3"
+  ],
+  "magnitude_limits": [],
+  "missing": [
+    "selection.json: no ADQL was given for cut visits",
+    "selection.json: no TAP URL was given for cut visits",
+    "selection.json: no calibration id was given",
+    "selection.json: no expected count was given",
+    "selection.json: no magnitude limit is among the cuts",
+    "selection.json: no query was given",
+    "selection.json: no record of pending decisions was given",
+    "selection.json: no release was given for cut visits",
+    "selection.json: no signal-to-noise limit is among the cuts",
+    "selection.json: the required quality flags were not given"
+  ],
+  "pending_decisions": {},
+  "published_selection_function": {
+    "applied": false,
+    "name": null
+  },
+  "queries": [],
+  "region": {
+    "dec": 2.0,
+    "height_deg": 3.0,
+    "ra": 150.0,
+    "width_deg": 3.0
+  },
+  "required_quality_flags": null,
+  "run_id": "run-20261117T080000-f1f1f1",
+  "schema": "hunt-selection/1",
+  "snr_limits": [],
+  "state": "done",
+  "synthetic": true
+}
