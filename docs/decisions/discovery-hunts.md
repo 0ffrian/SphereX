@@ -1,8 +1,8 @@
 # Decisions: Discovery hunts
 
-> **Part of:** the decision log ([index](README.md)) · **Holds:** the decisions of [A22.15](../architecture/discovery-hunts.md#a2215-decisions) (R-0 to R-28, R-51 to R-54 and the PD rows), registered by HN-0 (issue #203) as Q-487 to Q-528; Q-529 is the register of issue #221, Q-530 the row shape of issue #224, Q-531 the codes of issue #222, Q-532 the frame limit and sort of issue #223, Q-533 the run and plan shapes of issue #245, Q-534 the calibration table of issue #251 and Q-536 the bundle files of issue #248 · **Authority:** highest; an entry here wins over [rendering/](../rendering/README.md) and [architecture/](../architecture/README.md) (see the index for precedence)
+> **Part of:** the decision log ([index](README.md)) · **Holds:** the decisions of [A22.15](../architecture/discovery-hunts.md#a2215-decisions) (R-0 to R-28, R-51 to R-54 and the PD rows), registered by HN-0 (issue #203) as Q-487 to Q-528; Q-529 is the register of issue #221, Q-530 the row shape of issue #224, Q-531 the codes of issue #222, Q-532 the frame limit and sort of issue #223, Q-533 the run and plan shapes of issue #245, Q-534 the calibration table of issue #251, Q-536 the bundle files of issue #248, Q-537 the H8 sample of issue #228 and Q-538 the H8 speeds and selection of issue #229 · **Authority:** highest; an entry here wins over [rendering/](../rendering/README.md) and [architecture/](../architecture/README.md) (see the index for precedence)
 
-Each entry except Q-529 to Q-536 is the A22.15 row **verbatim**, so where wording is later corrected, correct both. **Not registered yet:** R-29 to R-49 (they wait for V37, ticket #195; HN-0 registers them when it closes), R-50 (a process note, not a decision), and PD-1 and PD-2 (superseded by R-0). Cross-references inside the text (R-n, PD-n) stay as written; the table below maps them to their IDs.
+Each entry except Q-529 to Q-538 is the A22.15 row **verbatim**, so where wording is later corrected, correct both. **Not registered yet:** R-29 to R-49 (they wait for V37, ticket #195; HN-0 registers them when it closes), R-50 (a process note, not a decision), and PD-1 and PD-2 (superseded by R-0). Cross-references inside the text (R-n, PD-n) stay as written; the table below maps them to their IDs.
 
 ## Map from A22.15 to this log
 
@@ -268,3 +268,23 @@ Each entry except Q-529 to Q-536 is the A22.15 row **verbatim**, so where wordin
 | RUWE + excess noise | 6,278 | 5 | 0 | 0 |
 | parallax / error + excess noise | 1,014 | 5 | 0 | 0 |
 | all three | 1,014 | 5 | 0 | 0 |
+
+## H8 speeds and selection (issue #229)
+
+| ID | Decision | Owner | Status |
+|---|---|---|---|
+| Q-538 | **H8 speed and selection choices the spec does not state** ([A22.9.8](../architecture/discovery-hunts.md#a2298-h8-runaway-stars) steps 3 and 4, R-43; issue #229, `core/hunts/runaways/`): the six points below. Atish to confirm before the trace-back (HN-6) reads the candidates. | Atish | Open (built) |
+
+### Q-538 points
+
+1. **Assumed values** (`runaways/config.py`, hunt version 0.2.0).
+   - **Galaxy model.** The constants are fit A5 of Reid et al. 2019 (ApJ 885, 131, Table 3): R0 = 8.15 kpc, circular speed 236 km/s, solar motion (U, V, W) = (10.6, 10.7, 7.6) km/s. The rotation curve is taken as flat and the Sun as lying in the plane. The fit's source streaming motions are not applied. The errors of these constants and the correlations between Gaia's astrometric quantities are not propagated.
+   - **Significance.** R-43 asks for significance (speed / error) and gives no number. A candidate needs 3 or more, and no source sets this limit. The speed itself must be strictly above 25 km/s (2D) or 30 km/s (3D).
+   - **Upper main sequence.** Absolute G below 1.0, with no extinction correction, and `bp_rp` below 0.5. A star with no G or colour cannot be a candidate and is counted (`n_without_colour`).
+   - **Fast stars.** The threshold is the median plus 5 x 1.4826 x the median absolute deviation of the patch's 2D peculiar speeds. A patch with fewer than 20 stars with a speed (assumed), or with a zero deviation, gets no fast list, and the reason is recorded.
+   - The other assumed values in the file belong to the sample and are in Q-537 points 2 to 4.
+2. **Distance is 1/parallax for now**, with the zero-point corrected parallax where there is one, and a range from the 16th and 84th percentiles of the draws. A22.9.8 step 2 asks for Bayesian distances (Bailer-Jones, under "Data in"); they are not built.
+3. **Speeds are tagged `model_dependent`**, following Q-521 and A22.8.1 ("a speed from motion and parallax"). Issue #229 and the rows in `shared/fixtures/hunts/runaways/` say `derived`; neither is changed here. The Output line of A22.9.8 now says `model_dependent`.
+4. **Fast stars need no significance and use the 2D speed only**, even when a radial velocity exists. A star moving mostly along the line of sight is therefore missed from the fast list.
+5. **Blue horizontal-branch halo stars can pass as candidates**, since they fall inside the colour and magnitude box. The selection says so in its warnings; no cut removes them.
+6. **With a radial velocity, only the 3D speed and its significance are cut.** A noisy radial velocity can therefore drop an upper-main-sequence star that passes the 2D speed and significance cuts. The rule is unchanged; the selection counts such stars (`n_passed_2d_failed_3d`) and says so in its warnings.
